@@ -26,6 +26,7 @@ return RectorConfig::configure()
         \Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictReturnsRector::class,
         \Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector::class,
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnNullableTypeRector::class,
+        \Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector::class,
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector::class,
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector::class,
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictConstantReturnRector::class,
@@ -46,10 +47,44 @@ return RectorConfig::configure()
         \Rector\DeadCode\Rector\If_\RemoveDeadInstanceOfRector::class => [
             __DIR__ . '/protected/humhub/modules/user/models/Group.php',
         ],
+        // YII_ENV_TEST and counts narrowed by docblocks are not always true
+        \Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector::class,
+        \Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector::class => [
+            __DIR__ . '/protected/humhub/libs/UUID.php',
+        ],
+        // the untyped property can be null
+        \Rector\DeadCode\Rector\If_\RemoveTypedPropertyDeadInstanceOfRector::class => [
+            __DIR__ . '/protected/humhub/modules/admin/models/forms/ApproveUserForm.php',
+        ],
+        // commented asserts between the assigns
+        \Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector::class => [
+            __DIR__ . '/protected/humhub/modules/content/tests/codeception/unit/ContentContainerAccessControllerTest.php',
+        ],
+        // stub of a console controller, the method is called
+        \Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector::class => [
+            __DIR__ . '/protected/humhub/modules/file/tests/codeception/unit/FileAccessTest.php',
+        ],
+        // called on another instance of the class
+        \Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector::class => [
+            __DIR__ . '/protected/humhub/modules/notification/services/GroupingService.php',
+        ],
+        \Rector\DeadCode\Rector\Class_\RemoveParentDelegatingClassMethodRector::class => [
+            __DIR__ . '/protected/humhub/modules/user/models/ProfileField.php',
+        ],
+        \Rector\DeadCode\Rector\Expression\RemoveDeadStmtRector::class => [
+            __DIR__ . '/protected/humhub/widgets/Icon.php',
+        ],
+        // read before it is set
+        \Rector\TypeDeclaration\Rector\Class_\PropertyTypeFromStrictSetterGetterRector::class => [
+            __DIR__ . '/protected/humhub/components/ViewMeta.php',
+        ],
         \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class => [
             __DIR__ . '/protected/humhub/modules/space/tests/codeception/functional/MailInviteCest.php',
         ],
         __DIR__ . '/protected/humhub/config/*',
+        // Codeception file
+        __DIR__ . '/protected/humhub/tests/c3.php',
+        __DIR__ . '/protected/humhub/modules/*/tests/c3.php',
         __DIR__ . '/protected/humhub/messages/*',
         __DIR__ . '/protected/humhub/modules/*/messages/*',
         __DIR__ . '/protected/humhub/modules/*/config.php',
