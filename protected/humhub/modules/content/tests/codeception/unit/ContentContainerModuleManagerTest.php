@@ -2,9 +2,11 @@
 
 namespace humhub\modules\content\tests\codeception\unit;
 
+use humhub\libs\UUID;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\components\ContentContainerModule;
 use humhub\modules\content\components\ContentContainerModuleManager;
+use humhub\modules\content\models\ContentContainerModuleState;
 use humhub\modules\space\models\Space;
 use ReflectionProperty;
 use tests\codeception\_support\HumHubDbTestCase;
@@ -67,5 +69,27 @@ class ContentContainerModuleManagerTest extends HumHubDbTestCase
 
         $this->assertFalse($this->moduleManager->isEnabled(self::MODULE_ID));
         $this->assertNotContains(self::MODULE_ID, $this->moduleManager->getEnabled());
+    }
+
+    public function testDisableModuleSkipsOrphanedContainer(): void
+    {
+        $this->assertTrue($this->moduleManager->enable(self::MODULE_ID));
+
+        // A container record whose space no longer exists, with the module enabled in it
+        Yii::$app->db->createCommand()->insert('contentcontainer', [
+            'guid' => UUID::v4(),
+            'class' => Space::class,
+            'pk' => 999999,
+        ])->execute();
+        $state = new ContentContainerModuleState([
+            'contentcontainer_id' => (int)Yii::$app->db->getLastInsertID(),
+            'module_id' => self::MODULE_ID,
+            'module_state' => ContentContainerModuleState::STATE_ENABLED,
+        ]);
+        $this->assertTrue($state->save());
+
+        Yii::$app->getModule(self::MODULE_ID)->disable();
+
+        $this->assertSame(0, (int)ContentContainerModuleState::find()->where(['module_id' => self::MODULE_ID])->count());
     }
 }
