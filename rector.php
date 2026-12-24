@@ -69,6 +69,7 @@ return RectorConfig::configure()
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertNotOperatorRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector::class,
+        \Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector::class,
     ])
     ->withConfiguredRule(
         RenameClassRector::class,

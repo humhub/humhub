@@ -6,6 +6,8 @@
  * @license   https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 /**
  * @noinspection PhpIllegalPsrClassPathInspection
  */
