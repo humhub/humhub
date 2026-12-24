@@ -11,7 +11,7 @@ HumHub Changelog
 - Fix #8992: No image preview for photos with a padded ICC profile (e.g. Samsung Galaxy) with libpng 1.6.47 or later; with Imagick before 3.8.1 their upload failed
 - Fix #9003: "Duplicate entry" error when two processes mapped the same record in `record_map` at the same time
 - Fix #9007: User and Space list modals now display 10 items per page by default
-- Fix: Disabling a module failed when a content container record pointed to a deleted user or space
+- Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 
 1.19.6 (December 17, 2026)
 --------------------------
