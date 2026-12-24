@@ -42,7 +42,7 @@ class UserSessionServiceTest extends HumHubDbTestCase
 
         $this->assertSame(
             [hash('sha256', 'current'), hash('sha256', 'other-a'), hash('sha256', 'other-b')],
-            array_map(fn($s) => $s->key, $sessions),
+            array_map(fn(\humhub\modules\user\models\UserSession $s): string => $s->key, $sessions),
         );
         $this->assertTrue($sessions[0]->isCurrent);
         $this->assertFalse($sessions[1]->isCurrent);

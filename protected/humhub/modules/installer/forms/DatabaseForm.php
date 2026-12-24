@@ -222,7 +222,7 @@ class DatabaseForm extends Model
         $optionalAttributes = array_filter(array_values(array_diff([
             'port',
             'password',
-        ], $this->fixedAttributes)), fn($attribute): bool => !empty($this->{$attribute}));
+        ], $this->fixedAttributes)), fn(string $attribute): bool => !empty($this->{$attribute}));
 
         return ArrayHelper::merge(
             $this->getAttributes(

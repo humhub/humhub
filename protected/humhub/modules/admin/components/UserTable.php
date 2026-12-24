@@ -165,7 +165,7 @@ class UserTable extends DataTable
                 'image' => $model->getProfileImage()->getUrl(),
                 'url' => $model->status == User::STATUS_ENABLED ? $model->getUrl() : null,
             ],
-            'groups' => array_map(static fn($group): array => ['text' => $group->name, 'value' => (string)$group->id], $model->groups),
+            'groups' => array_map(static fn(\humhub\modules\user\models\Group $group): array => ['text' => $group->name, 'value' => (string)$group->id], $model->groups),
             'lastLogin' => $model->last_login
                 ? self::dateCell($model->last_login)
                 : ['text' => Yii::t('AdminModule.user', 'never')],

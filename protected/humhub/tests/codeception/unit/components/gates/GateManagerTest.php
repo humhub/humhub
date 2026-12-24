@@ -51,7 +51,7 @@ class GateManagerTest extends HumHubDbTestCase
         $manager = new GateManager();
         // Other modules (e.g. the user module) may register additional gates through the
         // same event, so only assert presence and relative order of the test gates.
-        $ids = array_map(fn($gate) => $gate->getId(), $manager->getGates());
+        $ids = array_map(fn(\humhub\components\gates\UserGateInterface $gate): string => $gate->getId(), $manager->getGates());
 
         $this->assertContains('early', $ids);
         $this->assertContains('late', $ids);
@@ -67,7 +67,7 @@ class GateManagerTest extends HumHubDbTestCase
 
         $manager->deregister('a');
 
-        $ids = array_map(fn($gate) => $gate->getId(), $manager->getGates());
+        $ids = array_map(fn(\humhub\components\gates\UserGateInterface $gate): string => $gate->getId(), $manager->getGates());
         $this->assertContains('b', $ids);
         $this->assertNotContains('a', $ids);
     }

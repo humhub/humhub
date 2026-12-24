@@ -438,7 +438,7 @@ class AuthorizeController extends Controller
      */
     private function scopeIdsOf(AuthorizationRequestInterface $authRequest): array
     {
-        return array_map(static fn($scope) => $scope->getIdentifier(), $authRequest->getScopes());
+        return array_map(static fn(\League\OAuth2\Server\Entities\ScopeEntityInterface $scope): string => $scope->getIdentifier(), $authRequest->getScopes());
     }
 
     /**
@@ -468,7 +468,7 @@ class AuthorizeController extends Controller
             return $allowed;
         }
 
-        $requested = array_map(static fn($scope) => $scope->getIdentifier(), $authRequest->getScopes());
+        $requested = array_map(static fn(\League\OAuth2\Server\Entities\ScopeEntityInterface $scope): string => $scope->getIdentifier(), $authRequest->getScopes());
         return array_values(array_intersect($requested, $allowed));
     }
 
@@ -477,7 +477,7 @@ class AuthorizeController extends Controller
         $uri = $this->redirectUri($authRequest);
         $query = http_build_query(array_filter(
             ['error' => $error, 'state' => $authRequest->getState()],
-            static fn($value): bool => $value !== null && $value !== '',
+            static fn(?string $value): bool => $value !== null && $value !== '',
         ));
 
         return ResponseBridge::toYii(

@@ -150,7 +150,7 @@ class EnumFilter extends ConfigurableFilter
             }
         }
 
-        return array_filter(['type' => 'select', 'options' => $options !== [] ? $options : null], static fn($item): bool => $item !== null);
+        return array_filter(['type' => 'select', 'options' => $options !== [] ? $options : null], static fn(string|array|null $item): bool => $item !== null);
     }
 
     protected function accepts(string $value): bool

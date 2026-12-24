@@ -143,7 +143,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $clientEntity = new ClientEntity($grant->client);
 
         $scopes = $repository->finalizeScopes([new ScopeEntity('full')], 'authorization_code', $clientEntity, $grant->guid);
-        $this->assertSame(['full'], array_map(fn($s) => $s->getIdentifier(), $scopes));
+        $this->assertSame(['full'], array_map(fn(\League\OAuth2\Server\Entities\ScopeEntityInterface $s): string => $s->getIdentifier(), $scopes));
 
         $this->expectException(OAuthServerException::class);
         $repository->finalizeScopes([new ScopeEntity('full')], 'authorization_code', $clientEntity, 'no-such-grant');
@@ -259,11 +259,11 @@ class RepositoriesTest extends HumHubDbTestCase
         $entity = new ClientEntity($client);
 
         $scopes = $repository->finalizeScopes([new ScopeEntity('content:read'), new ScopeEntity('content:write')], 'authorization_code', $entity, $grant->guid);
-        $this->assertSame(['content:read'], array_map(fn($s) => $s->getIdentifier(), $scopes));
+        $this->assertSame(['content:read'], array_map(fn(\League\OAuth2\Server\Entities\ScopeEntityInterface $s): string => $s->getIdentifier(), $scopes));
 
         // The grant decides, not the requested list
         $scopes = $repository->finalizeScopes([new ScopeEntity('content:write')], 'refresh_token', $entity, $grant->guid);
-        $this->assertSame(['content:read'], array_map(fn($s) => $s->getIdentifier(), $scopes));
+        $this->assertSame(['content:read'], array_map(fn(\League\OAuth2\Server\Entities\ScopeEntityInterface $s): string => $s->getIdentifier(), $scopes));
 
         $client->updateAttributes(['scopes' => json_encode([])]);
         $this->assertSame([], $repository->finalizeScopes([new ScopeEntity('content:read')], 'refresh_token', $entity, $grant->guid));

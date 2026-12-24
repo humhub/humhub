@@ -179,7 +179,7 @@ class PasswordLoginUserSourceTest extends HumHubDbTestCase
         $this->registerSource('sso', ['oauth']);
 
         $clientIds = static fn(User $user): array => array_map(
-            static fn($client) => $client->getId(),
+            static fn(\yii\authclient\ClientInterface $client) => $client->getId(),
             (new AuthClientUserService($user))->getClients(),
         );
 

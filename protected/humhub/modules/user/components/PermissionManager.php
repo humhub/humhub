@@ -154,7 +154,7 @@ class PermissionManager extends Component
         return Yii::$app->runtimeCache->getOrSet('PermissionManagerSubjectGroups' . $subject->id, function () use ($subject) {
             $groups = $subject->groups;
 
-            $parentGroupIds = array_filter(array_map(fn($group) => $group->parent_group_id, $groups));
+            $parentGroupIds = array_filter(array_map(fn(\humhub\modules\user\models\Group $group) => $group->parent_group_id, $groups));
             if ($parentGroupIds !== []) {
                 $groups = array_merge($groups, Group::findAll(['id' => $parentGroupIds]));
             }

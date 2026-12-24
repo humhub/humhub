@@ -198,7 +198,7 @@ class ContentContainerStreamTest extends HumHubDbTestCase
 
         $wallEntries = $action->getStreamQuery()->all();
 
-        return array_map(static fn($entry) => $entry->id, $wallEntries);
+        return array_map(static fn(\humhub\modules\content\models\Content $entry) => $entry->id, $wallEntries);
     }
 
     private function createPrivatePost()

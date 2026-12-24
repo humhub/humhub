@@ -177,7 +177,7 @@ class MercurePushDriverTest extends HumHubDbTestCase
         $category = MercurePushDriver::class . '::warnAboutOmittedTopics';
         $countWarnings = static fn(): int => count(array_filter(
             Yii::getLogger()->messages,
-            static fn($message): bool => $message[2] === $category,
+            static fn(array $message): bool => $message[2] === $category,
         ));
         $initialCount = $countWarnings();
         $ownerIds = [500001, 500002];

@@ -58,7 +58,7 @@ class UserPickerTest extends HumHubDbTestCase
             'keyword' => 'User3',
             'fillQuery' => User::find(),
         ]);
-        $this->assertEquals(['User3'], array_map(fn($user) => User::findOne(['id' => $user['id']])->username, $users));
+        $this->assertEquals(['User3'], array_map(fn(array $user) => User::findOne(['id' => $user['id']])->username, $users));
     }
 
 }

@@ -48,7 +48,7 @@ class AuthCodeRepository implements AuthCodeRepositoryInterface
             (new AuthCode([
                 'id' => $authCodeEntity->getIdentifier(),
                 'grant_id' => $grant->id,
-                'openid' => (int)in_array(ScopeRegistry::OPENID, array_map(static fn($scope) => $scope->getIdentifier(), $authCodeEntity->getScopes()), true),
+                'openid' => (int)in_array(ScopeRegistry::OPENID, array_map(static fn(\League\OAuth2\Server\Entities\ScopeEntityInterface $scope): string => $scope->getIdentifier(), $authCodeEntity->getScopes()), true),
                 'nonce' => $this->signIn->nonce,
                 'auth_time' => $this->signIn->authTime,
                 'expires_at' => $authCodeEntity->getExpiryDateTime()->getTimestamp(),

@@ -174,7 +174,7 @@ final readonly class MessageParam
         int $contentLength = self::CONTENT_LENGTH,
         bool $emphasizeContent = false,
     ): array {
-        return array_map(static fn($value) => match (true) {
+        return array_map(static fn(\humhub\modules\notification\components\MessageParam|string|int|float|bool|null $value): string|int|float|bool|null => match (true) {
             $value instanceof self => $value->render($format, $contentLength, $emphasizeContent),
             is_string($value) => self::text($value)->render($format),
             default => $value,
@@ -192,7 +192,7 @@ final readonly class MessageParam
      */
     public static function renderRedacted(callable $message, array $params, MessageFormat $format, bool $emphasizeContent = false): ?string
     {
-        $rendered = array_map(static fn($value) => match (true) {
+        $rendered = array_map(static fn(\humhub\modules\notification\components\MessageParam|string|int|float|bool|null $value): string|int|float|bool|null => match (true) {
             $value instanceof self => $value->user || $value->redactable
                 ? $value->render($format, emphasizeContent: $emphasizeContent, redacted: true)
                 : self::REDACTED,

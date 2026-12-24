@@ -357,7 +357,7 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->impersonate('User1');
 
         $stream = new ContentContainerStream('stream', Yii::$app->controller, ['contentContainer' => $space, 'limit' => 10]);
-        $ids = array_map(static fn($entry) => $entry->id, $stream->getStreamQuery()->all());
+        $ids = array_map(static fn(\humhub\modules\content\models\Content $entry) => $entry->id, $stream->getStreamQuery()->all());
 
         $this->assertSame($allowPrivateContentAccess, in_array($pinnedContent->id, $ids), 'Pinned private content');
         $this->assertSame($allowPrivateContentAccess, in_array($draft->id, $ids), 'Private draft');

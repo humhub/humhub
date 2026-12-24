@@ -222,7 +222,7 @@ abstract class BaseSettingsManager extends Component
             $this->_loaded = [];
             $settings = &$this->_loaded;
 
-            array_map(static function ($record) use (&$settings): void {
+            array_map(static function (\yii\db\ActiveRecord|array $record) use (&$settings): void {
                 $settings[$record->name] = $record->value;
             }, $this->find()->all());
 

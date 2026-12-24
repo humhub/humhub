@@ -93,7 +93,7 @@ class DataTableTest extends HumHubDbTestCase
         });
 
         $table = new UserTable();
-        $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'language', 'createdAt', 'storage'], array_map(static fn($column) => $column->key, $table->getColumns()));
+        $this->assertSame(['name', 'username', 'groups', 'source', 'status', 'lastLogin', 'language', 'createdAt', 'storage'], array_map(static fn(\humhub\components\table\ColumnDefinition $column): string => $column->key, $table->getColumns()));
 
         $row = $table->row(User::findOne(2));
         $this->assertSame(['text' => 'en-US'], $row['cells']->language);

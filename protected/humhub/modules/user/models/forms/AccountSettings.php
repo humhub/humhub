@@ -103,7 +103,7 @@ class AccountSettings extends Model
      */
     public function safeAttributes()
     {
-        return array_values(array_filter(parent::safeAttributes(), fn($attribute): bool => match ($attribute) {
+        return array_values(array_filter(parent::safeAttributes(), fn(string $attribute): bool => match ($attribute) {
             'username' => $this->canChangeUsername(),
             'email' => $this->canChangeEmail(),
             default => true,

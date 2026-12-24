@@ -17,7 +17,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
      * if a user follows another user, the public posts are included
      * the private not
      */
-    public function testUserFollow()
+    public function testUserFollow(): void
     {
         $this->becomeUser('User1');
 
@@ -48,7 +48,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
      * if a user follows a space is the PUBLIC  post included
      * the private not
      */
-    public function testSpaceFollow()
+    public function testSpaceFollow(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);
@@ -78,7 +78,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
      * When member of a space, public & private content should returned.
      * When no member no content should be returned.
      */
-    public function testSpaceMembership()
+    public function testSpaceMembership(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 1]);
@@ -108,7 +108,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
     /**
      * Own profile content should appear with visibility Private & Public
      */
-    public function testOwnContent()
+    public function testOwnContent(): void
     {
         $this->becomeUser('Admin');
 
@@ -139,6 +139,6 @@ class DashboardStreamActionTest extends HumHubDbTestCase
         $action->init();
 
         $streamEntries = $action->getStreamQuery()->all();
-        return array_map(static fn($entry) => $entry->id, $streamEntries);
+        return array_map(static fn(\humhub\modules\content\models\Content $entry) => $entry->id, $streamEntries);
     }
 }

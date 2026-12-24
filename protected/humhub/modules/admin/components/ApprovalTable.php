@@ -138,7 +138,7 @@ class ApprovalTable extends DataTable
                 'subtitle' => $model->email,
                 'image' => $model->getProfileImage()->getUrl(),
             ],
-            'groups' => array_map(static fn($group): array => ['text' => $group->name], $model->groups),
+            'groups' => array_map(static fn(\humhub\modules\user\models\Group $group): array => ['text' => $group->name], $model->groups),
             'invitedBy' => $model->originator !== null ? ['text' => $model->originator->displayName] : null,
             'messages' => ['text' => (string)$messages],
             'createdAt' => $model->created_at ? [

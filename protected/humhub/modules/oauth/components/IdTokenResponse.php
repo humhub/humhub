@@ -40,7 +40,7 @@ final class IdTokenResponse extends BearerTokenResponse
         return ['id_token' => (new IdTokenService())->create(
             $user,
             $accessToken->getClient()->getIdentifier(),
-            array_map(static fn($scope) => $scope->getIdentifier(), $accessToken->getScopes()),
+            array_map(static fn(\League\OAuth2\Server\Entities\ScopeEntityInterface $scope): string => $scope->getIdentifier(), $accessToken->getScopes()),
             $accessToken->getExpiryDateTime(),
             $this->signIn->authTime,
             $this->signIn->nonce,

@@ -59,7 +59,7 @@ class FilterBlock extends Widget
         Html::addCssClass($this->options, 'filter-block');
 
         // A filter without a title of its own (a field below the block's title) is named by the block's
-        $filters = array_map(function ($filter) {
+        $filters = array_map(function (array $filter): array {
             $filter['title'] ??= $this->title;
             return $filter;
         }, $this->filters);

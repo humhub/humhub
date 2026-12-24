@@ -226,7 +226,7 @@ final class NotificationSpaceService
             $this->setSpaceSetting($user, $space);
         }
 
-        $spaceIds = array_map(fn($space) => $space->id, $spaces);
+        $spaceIds = array_map(fn(\yii\db\ActiveRecord|array $space) => $space->id, $spaces);
 
         // Update non selected membership spaces
         Membership::updateAll(['send_notifications' => 0], [

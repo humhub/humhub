@@ -163,7 +163,7 @@ class UserController extends Controller
     public function actionDeleteDisabled(array $exceptUserIds = [])
     {
         $query = User::find()->where(['status' => User::STATUS_DEACTIVATED])->andWhere(['not in', 'id', $exceptUserIds]);
-        $users = array_map(fn($user): array => ['id' => $user->id, 'username' => $user->username, 'email' => $user->email], $query->all());
+        $users = array_map(fn(\yii\db\ActiveRecord|array $user): array => ['id' => $user->id, 'username' => $user->username, 'email' => $user->email], $query->all());
 
         if (count($users) === 0) {
             $this->stdout(
@@ -214,7 +214,7 @@ class UserController extends Controller
         $query = User::find()->where(['status' => User::STATUS_SOFT_DELETED])
             ->andWhere(['not in', 'id', $exceptUserIds]);
 
-        $users = array_map(fn($user): array => ['id' => $user->id, 'username' => $user->username, 'email' => $user->email], $query->all());
+        $users = array_map(fn(\yii\db\ActiveRecord|array $user): array => ['id' => $user->id, 'username' => $user->username, 'email' => $user->email], $query->all());
 
         if (count($users) === 0) {
             $this->stdout(

@@ -44,7 +44,7 @@ class ThemeController extends Controller
 
         $themes = [];
         foreach (ThemeHelper::getThemes() as $theme) {
-            $parents = array_map(fn($t) => $t->name, $theme->getParents());
+            $parents = array_map(fn(\humhub\components\Theme $t) => $t->name, $theme->getParents());
             $themes[] = [$theme->name, implode(' > ', $parents), $theme->getBasePath()];
         }
 

@@ -182,7 +182,7 @@ class ActiveQueryContent extends ActiveQuery
                 $this->andWhere(['content.id' => $contentTagQuery]);
             }
         } elseif ($mode == 'OR') {
-            $names = array_map(fn($v) => $v->name, $contentTags);
+            $names = array_map(fn(\humhub\modules\content\models\ContentTag $v) => $v->name, $contentTags);
 
             $this->joinWith('content.tags');
             $this->andWhere(['IS NOT', 'content_tag.id', new Expression('NULL')]);

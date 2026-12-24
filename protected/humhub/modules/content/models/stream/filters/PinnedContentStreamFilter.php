@@ -81,6 +81,6 @@ class PinnedContentStreamFilter extends StreamQueryFilter
         $pinnedQuery->andWhere(['content.contentcontainer_id' => $this->container->contentcontainer_id]);
         $pinnedQuery->limit(1000);
         $this->pinnedContent = $pinnedQuery->all();
-        return array_map(fn($content) => $content->id, $this->pinnedContent);
+        return array_map(fn(\yii\db\ActiveRecord|array $content) => $content->id, $this->pinnedContent);
     }
 }
