@@ -108,7 +108,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         Image::$driver = [Image::DRIVER_GD2];
         Image::setImagine(null);
 
-        $this->restoreDriver = static function () use ($driver) {
+        $this->restoreDriver = static function () use ($driver): void {
             Image::$driver = $driver;
             Image::setImagine(null);
         };
