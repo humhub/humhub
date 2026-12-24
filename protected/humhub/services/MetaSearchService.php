@@ -91,7 +91,7 @@ class MetaSearchService
     {
         $url ??= $this->getUrl();
 
-        if (!is_string($url) || Url::isRelative($url)) {
+        if (Url::isRelative($url)) {
             return null;
         }
 

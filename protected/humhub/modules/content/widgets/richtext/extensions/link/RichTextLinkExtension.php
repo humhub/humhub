@@ -43,9 +43,6 @@ class RichTextLinkExtension extends RichTextContentExtension
         return (new static(['key' => $extension]))->replaceExtension($text, $callback);
     }
 
-    /**
-     * @return string
-     */
     public function initMatch(array $match): RichTextExtensionMatch
     {
         return new RichTextLinkExtensionMatch(['match' => $match]);

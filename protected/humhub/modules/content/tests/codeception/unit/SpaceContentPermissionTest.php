@@ -40,25 +40,19 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->space->save();
 
         $this->privatePost = new Post();
-        if (version_compare(PHP_VERSION, '7.4', '<')) {
-            $this->privatePost->silentContentCreation = true;
-        }
         $this->privatePost->message = 'Private Space1 Post';
         $this->privatePost->content->setContainer($this->space);
         $this->privatePost->content->visibility = Content::VISIBILITY_PRIVATE;
         $this->privatePost->save();
 
         $this->publicPost = new Post();
-        if (version_compare(PHP_VERSION, '7.4', '<')) {
-            $this->publicPost->silentContentCreation = true;
-        }
         $this->publicPost->message = 'Public Space1 Post';
         $this->publicPost->content->setContainer($this->space);
         $this->publicPost->content->visibility = Content::VISIBILITY_PUBLIC;
         $this->publicPost->save();
     }
 
-    public function testOwnerPermissions()
+    public function testOwnerPermissions(): void
     {
         $this->assertTrue($this->privatePost->content->canView());
         $this->assertTrue($this->privatePost->content->canEdit());
@@ -74,7 +68,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->assertTrue($this->publicPost->content->canEdit());
     }
 
-    public function testModeratorPermission()
+    public function testModeratorPermission(): void
     {
         $user2 = User::findOne(['id' => 3]);
         $this->assertTrue($this->privatePost->content->canView($user2));
@@ -99,7 +93,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->assertTrue($this->privatePost->content->canEdit());
     }
 
-    public function testMemberPermission()
+    public function testMemberPermission(): void
     {
         $user1 = User::findOne(['id' => 2]);
         $this->assertTrue($this->privatePost->content->canView($user1));
@@ -124,7 +118,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->privatePost->content->canEdit());
     }
 
-    public function testUserPermission()
+    public function testUserPermission(): void
     {
         $user3 = User::findOne(['id' => 4]);
         $this->assertFalse($this->privatePost->content->canView($user3));
@@ -150,7 +144,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
 
     }
 
-    public function testGuestPermission()
+    public function testGuestPermission(): void
     {
 
         // Disable guest access

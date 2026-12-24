@@ -26,10 +26,7 @@ class OnlineModuleManagerTest extends HumHubDbTestCase
     private const COMMUNITY_NOT_INSTALLED_ID = 'fake_community_module_for_test';
     private const REGULAR_NOT_INSTALLED_ID = 'fake_regular_module_for_test';
 
-    /**
-     * @var Module
-     */
-    private $marketplaceModule;
+    private Module $marketplaceModule;
 
     protected function setUp(): void
     {

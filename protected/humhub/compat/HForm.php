@@ -391,7 +391,7 @@ class HForm extends \yii\base\Component
      *
      * @return array The associated array of options.
      */
-    private function getOptionsFromDefinition(array $definition)
+    private function getOptionsFromDefinition(array $definition): array
     {
         $options = [];
 

@@ -22,7 +22,7 @@ class MimeHelperTest extends Unit
      * Test valid extension
      */
     #[DataProvider('dataValidExtension')]
-    public function testValidExtension($expected, $actual): void
+    public function testValidExtension(string $expected, string $actual): void
     {
         $this->assertEquals($expected, MimeHelper::getMimeIconClassByExtension($actual));
     }
@@ -31,7 +31,7 @@ class MimeHelperTest extends Unit
      * Test valid extension
      */
     #[DataProvider('dataValidExtension')]
-    public function testValidExtensionFileObject($expected, $actual): void
+    public function testValidExtensionFileObject(string $expected, string $actual): void
     {
         $temp = new File();
         $temp->file_name = uniqid() . '.' . $actual;
@@ -76,7 +76,7 @@ class MimeHelperTest extends Unit
     }
 
     #[DataProvider('dataIconNames')]
-    public function testIconNameByExtension($expected, $extension): void
+    public function testIconNameByExtension(string $expected, string $extension): void
     {
         $this->assertSame($expected, MimeHelper::getIconNameByExtension($extension));
     }

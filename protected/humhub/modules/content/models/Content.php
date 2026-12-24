@@ -489,7 +489,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
     public function softDelete(): bool
     {
         $record = $this->getPolymorphicRelation();
-        return $record instanceof ContentActiveRecord ? $record->softDelete() : false;
+        return $record instanceof ContentActiveRecord && $record->softDelete();
     }
 
     /**

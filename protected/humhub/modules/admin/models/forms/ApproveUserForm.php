@@ -78,7 +78,7 @@ class ApproveUserForm extends Model
             $this->user = reset($users);
         }
 
-        parent::__construct([]);
+        parent::__construct();
     }
 
     /**

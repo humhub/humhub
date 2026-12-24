@@ -18,9 +18,6 @@ abstract class RichTextContentExtension extends Model implements RichTextExtensi
         return $text;
     }
 
-    /**
-     * @return string
-     */
     abstract public function initMatch(array $match): RichTextExtensionMatch;
 
     /**

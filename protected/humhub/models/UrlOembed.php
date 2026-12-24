@@ -502,7 +502,6 @@ class UrlOembed extends ActiveRecord
      * Check the domain is always allowed to display for current User
      *
      * @param string $url Domain or full URL
-     * @return array
      */
     public static function isAllowedDomain(string $url): bool
     {
