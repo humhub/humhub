@@ -212,7 +212,7 @@ class InstallationStateTest extends HumHubDbTestCase
                 'password' => $db->password,
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A database without tables is not an outage');
                 $this->assertTrue($state->hasState(InstallationState::STATE_DATABASE_CONFIGURED));
                 $this->assertFalse($state->hasState(InstallationState::STATE_DATABASE_CREATED));
@@ -233,7 +233,7 @@ class InstallationStateTest extends HumHubDbTestCase
                 'username' => 'humhub',
                 'password' => 'humhub',
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $module = Yii::$app->getModule('installer');
                 $controller = new SetupController('setup', $module);
                 $originalController = Yii::$app->controller;

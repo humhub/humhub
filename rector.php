@@ -69,6 +69,7 @@ return RectorConfig::configure()
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertNotOperatorRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector::class,
+        \Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector::class,
         \Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector::class,
     ])
     ->withConfiguredRule(
