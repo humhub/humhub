@@ -7,6 +7,8 @@
  *
  */
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\content;
 
 use humhub\modules\content\models\Content;

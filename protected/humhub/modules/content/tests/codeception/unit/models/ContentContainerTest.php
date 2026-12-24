@@ -7,6 +7,8 @@
  *
  */
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\content;
 
 use humhub\libs\UUID;
