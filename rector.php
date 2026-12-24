@@ -14,6 +14,11 @@ return RectorConfig::configure()
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector::class,
         \Rector\DeadCode\Rector\StaticCall\RemoveParentCallWithoutParentRector::class,
         \Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector::class,
+        // migrations record historical database values, a later class rename must not change them
+        \Rector\Php55\Rector\String_\StringClassNameToClassConstantRector::class => [
+            __DIR__ . '/protected/humhub/migrations/*',
+            __DIR__ . '/protected/humhub/modules/*/migrations/*',
+        ],
         \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class => [
             __DIR__ . '/protected/humhub/modules/space/tests/codeception/functional/MailInviteCest.php',
         ],
