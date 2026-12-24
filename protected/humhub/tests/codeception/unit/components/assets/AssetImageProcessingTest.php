@@ -48,7 +48,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testUploadIsStoredWithinMasterOptionsOnItsFirstWrite()
+    public function testUploadIsStoredWithinMasterOptionsOnItsFirstWrite(): void
     {
         $image = $this->createAssetImage(['masterOptions' => ['maxWidth' => 100, 'maxHeight' => 50]]);
         $fs = $this->useRecordingFilesystem($image);
@@ -60,7 +60,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([100, 50], $this->getStoredSize($image));
     }
 
-    public function testUploadWithoutMasterOptionsIsStoredUnchanged()
+    public function testUploadWithoutMasterOptionsIsStoredUnchanged(): void
     {
         $image = $this->createAssetImage();
         $fs = $this->useRecordingFilesystem($image);
@@ -70,7 +70,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([[400, 200]], $fs->getWrittenSizes(self::FILE));
     }
 
-    public function testCropIsLimitedToTheImage()
+    public function testCropIsLimitedToTheImage(): void
     {
         // The GD driver creates a crop of the requested size, also beyond the image (Imagick clips it)
         $this->useGdDriver();
@@ -90,7 +90,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([50, 100], $this->getStoredSize($image));
     }
 
-    public function testCropIsStoredWithinMasterOptions()
+    public function testCropIsStoredWithinMasterOptions(): void
     {
         $image = $this->createAssetImage(['masterOptions' => ['maxWidth' => 100, 'maxHeight' => 50]]);
         $this->useRecordingFilesystem($image);

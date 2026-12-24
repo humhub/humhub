@@ -61,7 +61,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         );
     }
 
-    public function testNameOfAMentionedUserAddsNoMarkdown()
+    public function testNameOfAMentionedUserAddsNoMarkdown(): void
     {
         $user = User::findOne(['username' => 'User2']);
         $user->profile->updateAttributes([
@@ -78,7 +78,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         }
     }
 
-    public function testNameOfAMentionedSpaceAddsNoMarkdown()
+    public function testNameOfAMentionedSpaceAddsNoMarkdown(): void
     {
         // A reader who may see the space, which is visible for registered users only
         $this->becomeUser('Admin');
@@ -91,7 +91,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         );
     }
 
-    public function testLegacyMentionAddsNoMarkdown()
+    public function testLegacyMentionAddsNoMarkdown(): void
     {
         Yii::$app->getModule('content')->settings->set(RichTextCompatibilityExtension::DB_SETTING_KEY, 1);
         // A reader who may see the space, which is visible for registered users only
@@ -105,7 +105,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         );
     }
 
-    public function testMentionOfAPrivateSpaceShowsItsNameToMembersOnly()
+    public function testMentionOfAPrivateSpaceShowsItsNameToMembersOnly(): void
     {
         // Space 5 is private, User1 is a member of it, User2 not
         $space = Space::findOne(['id' => 5]);
@@ -125,7 +125,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         }
     }
 
-    public function testLegacyMentionOfAPrivateSpaceShowsItsNameToMembersOnly()
+    public function testLegacyMentionOfAPrivateSpaceShowsItsNameToMembersOnly(): void
     {
         Yii::$app->getModule('content')->settings->set(RichTextCompatibilityExtension::DB_SETTING_KEY, 1);
         $space = Space::findOne(['id' => 5]);
@@ -137,7 +137,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         $this->assertSame('Hello bye', $this->outputAll('Hello @-s' . $space->guid . ' bye'));
     }
 
-    public function testMentionsOfATextAreLookedUpTogether()
+    public function testMentionsOfATextAreLookedUpTogether(): void
     {
         $user = User::findOne(['username' => 'User2']);
         $space = Space::findOne(['id' => 1]);
@@ -157,7 +157,7 @@ class MentioningExtensionTest extends HumHubDbTestCase
         ]);
     }
 
-    public function testLegacyMentionsOfATextAreLookedUpTogether()
+    public function testLegacyMentionsOfATextAreLookedUpTogether(): void
     {
         Yii::$app->getModule('content')->settings->set(RichTextCompatibilityExtension::DB_SETTING_KEY, 1);
         $user = User::findOne(['username' => 'User2']);

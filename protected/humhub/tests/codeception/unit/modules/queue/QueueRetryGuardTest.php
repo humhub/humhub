@@ -53,7 +53,7 @@ class QueueRetryGuardTest extends HumHubDbTestCase
     public function testOtherJobRunsOnlyOnce(): void
     {
         $job = new class extends BaseObject implements JobInterface {
-            public function execute($queue)
+            public function execute($queue): void
             {
             }
         };
@@ -83,7 +83,7 @@ class QueueRetryGuardTest extends HumHubDbTestCase
                 parent::__construct();
             }
 
-            public function execute($queue)
+            public function execute($queue): void
             {
             }
 

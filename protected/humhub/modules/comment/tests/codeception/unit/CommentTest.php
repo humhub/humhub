@@ -30,7 +30,7 @@ use Yii;
 
 class CommentTest extends HumHubDbTestCase
 {
-    public function testCreateComment()
+    public function testCreateComment(): void
     {
         // Post 11 is a private Post in Space 2 (id 2), followed by Admin (id 1).
         // Admin needs to be a member of Space 2 to actually be allowed to view the
@@ -55,7 +55,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
     }
 
-    public function testNewCommentLiveEventGoesToTheContentContainer()
+    public function testNewCommentLiveEventGoesToTheContentContainer(): void
     {
         // Post 11 is a private Post in Space 2 (space id 2, contentcontainer id 5)
         $this->becomeUser('User2');
@@ -71,7 +71,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertEquals($comment->content->contentcontainer_id, $live->contentcontainer_id);
     }
 
-    public function testHiddenFollowerIsNotifiedOfNewComment()
+    public function testHiddenFollowerIsNotifiedOfNewComment(): void
     {
         Space::findOne(['id' => 2])->addMember(1, 1, true);
 
@@ -91,7 +91,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertHasNotification(NewCommentNotification::class, $comment, 3, 1);
     }
 
-    public function testBlockedUserCannotCommentOrEditComment()
+    public function testBlockedUserCannotCommentOrEditComment(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('comment');
@@ -120,7 +120,7 @@ class CommentTest extends HumHubDbTestCase
         }
     }
 
-    public function testDeleteUser()
+    public function testDeleteUser(): void
     {
         $this->becomeUser('User2');
 
@@ -137,7 +137,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertNull(Comment::findOne(['id' => $comment->id]));
     }
 
-    public function testDeleteCommentedContent()
+    public function testDeleteCommentedContent(): void
     {
         $this->becomeUser('User2');
 
@@ -154,7 +154,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertNull(Comment::findOne(['id' => $comment->id]));
     }
 
-    public function testNotificationHtmlForPostWithoutText()
+    public function testNotificationHtmlForPostWithoutText(): void
     {
         $this->becomeUser('User2');
 
@@ -173,7 +173,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertStringEndsWith('commented on Post.', $html);
     }
 
-    public function testNotificationHtmlForDeletedRecord()
+    public function testNotificationHtmlForDeletedRecord(): void
     {
         $this->becomeUser('User2');
 
@@ -195,7 +195,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertStringContainsString('[Deleted]', $html);
     }
 
-    public function testEveryoneGetsOneNotificationTheBestMatchingOne()
+    public function testEveryoneGetsOneNotificationTheBestMatchingOne(): void
     {
         // post 2: public post of Admin, who follows it; AdminNotMember follows it too
         $post = Post::findOne(['id' => 2]);
@@ -230,7 +230,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertHasNotification(NewCommentNotification::class, $reply, 3, 8);
     }
 
-    public function testAMentionedAuthorOfTheRepliedToCommentGetsTheMentionOnly()
+    public function testAMentionedAuthorOfTheRepliedToCommentGetsTheMentionOnly(): void
     {
         $contentId = Post::findOne(['id' => 2])->content->id;
         $this->becomeUser('User1');
@@ -251,7 +251,7 @@ class CommentTest extends HumHubDbTestCase
         ], $this->notificationsBy(3));
     }
 
-    public function testTheCommenterGetsNothing()
+    public function testTheCommenterGetsNothing(): void
     {
         // Admin answers on their own post, to their own comment, mentioning themselves
         $contentId = Post::findOne(['id' => 2])->content->id;
@@ -267,7 +267,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertSame([], $this->notificationsBy(1));
     }
 
-    public function testAMentionAddedByAnEditIsNotified()
+    public function testAMentionAddedByAnEditIsNotified(): void
     {
         $this->becomeUser('User2');
         $comment = new Comment(['message' => 'Hi', 'content_id' => Post::findOne(['id' => 2])->content->id]);
@@ -279,7 +279,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertHasNotification(MentionedNotification::class, $comment, 3, 2);
     }
 
-    public function testTheContentAuthorAndTheFollowersReadDifferentSentences()
+    public function testTheContentAuthorAndTheFollowersReadDifferentSentences(): void
     {
         // post 2: public post of Admin, who follows it
         $post = Post::findOne(['id' => 2]);
@@ -298,7 +298,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertSame($name . ' commented on Post "' . $post->message . '"', $follower->asMailSubject());
     }
 
-    public function testReplyNotification()
+    public function testReplyNotification(): void
     {
         $contentId = Post::findOne(['id' => 2])->content->id;
         $this->becomeUser('User1');
@@ -339,7 +339,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertSame($first->id, NotificationManager::load($remaining)->getReply()->id);
     }
 
-    public function testCommentsOnOneContentGroup()
+    public function testCommentsOnOneContentGroup(): void
     {
         // post 2: public post of Admin, who follows it
         $contentId = Post::findOne(['id' => 2])->content->id;
@@ -368,7 +368,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertSame($second->getUrl(), $notification->getUrl());
     }
 
-    public function testSubjectForANonOwnerOutsideOfASpace()
+    public function testSubjectForANonOwnerOutsideOfASpace(): void
     {
         // post 2: Admin's post on their profile; User1 is not its author
         $this->becomeUser('User2');
@@ -391,7 +391,7 @@ class CommentTest extends HumHubDbTestCase
         );
     }
 
-    public function testGetCommentLimited()
+    public function testGetCommentLimited(): void
     {
         $this->becomeUser('User2');
 
@@ -430,7 +430,7 @@ class CommentTest extends HumHubDbTestCase
 
     }
 
-    public function testGetSiblingsWithNegativeLimit()
+    public function testGetSiblingsWithNegativeLimit(): void
     {
         $this->becomeUser('User2');
 
@@ -445,7 +445,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertCount(2, $service->getSiblings(0, 2));
     }
 
-    public function testGetCommentLimitedWithHighlightedComment()
+    public function testGetCommentLimitedWithHighlightedComment(): void
     {
         $this->becomeUser('User2');
 
@@ -474,7 +474,7 @@ class CommentTest extends HumHubDbTestCase
         $this->assertEquals('Test comment B', $comments[1]->message);
     }
 
-    public function testGetCommentCount()
+    public function testGetCommentCount(): void
     {
         $this->becomeUser('User2');
 
@@ -514,7 +514,7 @@ class CommentTest extends HumHubDbTestCase
 
     }
 
-    public function testParentCommentValidation()
+    public function testParentCommentValidation(): void
     {
         $this->becomeUser('User2');
 

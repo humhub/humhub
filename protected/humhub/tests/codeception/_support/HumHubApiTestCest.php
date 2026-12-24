@@ -17,7 +17,7 @@ class HumHubApiTestCest
      */
     protected $recordDefinitionFunction;
 
-    public function _before()
+    public function _before(): void
     {
         $this->enableRestModule();
     }

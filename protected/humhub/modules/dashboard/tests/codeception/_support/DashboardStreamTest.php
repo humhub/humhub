@@ -17,30 +17,30 @@ use yii\base\Exception;
 
 class DashboardStreamTest extends HumHubDbTestCase
 {
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         Content::deleteAll();
     }
 
-    public function _after()
+    public function _after(): void
     {
         $this->disableAutoIncludeProfilePosts();
         $this->enableFriendships(false);
         parent::_after();
     }
 
-    public function disableAutoIncludeProfilePosts()
+    public function disableAutoIncludeProfilePosts(): void
     {
         Yii::$app->getModule('dashboard')->autoIncludeProfilePosts = null;
     }
 
-    public function enableAutoIncludeProfilePostsAll()
+    public function enableAutoIncludeProfilePostsAll(): void
     {
         Yii::$app->getModule('dashboard')->autoIncludeProfilePosts = Module::STREAM_AUTO_INCLUDE_PROFILE_POSTS_ALWAYS;
     }
 
-    public function enableAutoIncludeProfilePostsAdmin()
+    public function enableAutoIncludeProfilePostsAdmin(): void
     {
         Yii::$app->getModule('dashboard')->autoIncludeProfilePosts = Module::STREAM_AUTO_INCLUDE_PROFILE_POSTS_ADMIN_ONLY;
     }

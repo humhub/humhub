@@ -26,7 +26,7 @@ class ContentModelTest extends HumHubDbTestCase
      */
     public $space;
 
-    public function _before()
+    public function _before(): void
     {
         parent::_before();
         $this->becomeUser('User2');

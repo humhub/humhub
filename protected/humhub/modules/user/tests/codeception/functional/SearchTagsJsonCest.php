@@ -14,7 +14,7 @@ use yii\helpers\Url;
 
 class SearchTagsJsonCest
 {
-    public function testKeywordIsNotReturnedAsMarkup(FunctionalTester $I)
+    public function testKeywordIsNotReturnedAsMarkup(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a json response does not contain user input as html tags');
 

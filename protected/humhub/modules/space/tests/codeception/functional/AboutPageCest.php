@@ -13,7 +13,7 @@ use space\FunctionalTester;
 
 class AboutPageCest
 {
-    public function testHideFollowers(FunctionalTester $I)
+    public function testHideFollowers(FunctionalTester $I): void
     {
         $I->wantTo('ensure the About page does not list the followers of a space that hides them');
 

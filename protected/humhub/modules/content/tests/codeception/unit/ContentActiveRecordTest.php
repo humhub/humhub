@@ -21,7 +21,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ContentActiveRecordTest extends HumHubDbTestCase
 {
-    public function testConstructor()
+    public function testConstructor(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);
@@ -39,7 +39,7 @@ class ContentActiveRecordTest extends HumHubDbTestCase
         $this->assertEquals('Hello!', $post3->message);
     }
 
-    public function testManagePermission()
+    public function testManagePermission(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 3]);

@@ -17,7 +17,7 @@ class ProfileStreamTest extends HumHubDbTestCase
      */
     protected $user;
 
-    public function _before()
+    public function _before(): void
     {
         Post::deleteAll();
         Content::deleteAll();

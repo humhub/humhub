@@ -10,7 +10,7 @@ use yii\helpers\Url;
 
 class MailingServerCest
 {
-    public function testMailServerSettingsAreForSystemAdminsOnly(FunctionalTester $I)
+    public function testMailServerSettingsAreForSystemAdminsOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the mail server settings are reserved for system administrators');
 
@@ -41,7 +41,7 @@ class MailingServerCest
         $I->see('Mail Transport Type');
     }
 
-    public function testDsnWithCommandIsRejected(FunctionalTester $I)
+    public function testDsnWithCommandIsRejected(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a DSN running a command on the server cannot be saved');
 
