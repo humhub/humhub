@@ -15,7 +15,7 @@ if (Yii::$app->img->logo->exists()) {
     $img = Html::img(Yii::$app->img->logo->getUrl(['maxWidth' => $maxWidth, 'maxHeight' => $maxHeight]), [
         'id' => $id,
         'class' => $class,
-        'alt' => Yii::t('base', 'Logo of {appName}', ['appName' => Html::encode(Yii::$app->name)]),
+        'alt' => Yii::t('base', 'Logo of {appName}', ['appName' => Yii::$app->name]),
     ]);
 }
 ?>

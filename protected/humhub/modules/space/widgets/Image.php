@@ -61,7 +61,7 @@ class Image extends BaseImage
 
         $imageHtmlOptions['class'] .= " space-profile-image-" . $this->space->id . " rounded profile-user-photo";
         $imageHtmlOptions['style'] .= " width: " . $this->width . "px; height: " . $this->height . "px;";
-        $imageHtmlOptions['alt'] = Html::encode($this->space->name);
+        $imageHtmlOptions['alt'] = $this->space->name;
 
         $imageHtmlOptions['data-contentcontainer-id'] = $this->space->contentcontainer_id;
 
