@@ -9,6 +9,7 @@ use humhub\helpers\ThemeHelper;
 use PHPUnit\Framework\Assert;
 use RuntimeException;
 use Yii;
+use yii\helpers\Url;
 
 /**
  * Checks a fixed set of pages with axe-core (npm dev dependency) against WCAG 2.2 A/AA, each in the light and the
@@ -143,6 +144,18 @@ class A11yCest
             $I->amOnRoute([$route]);
             $this->check($I, $name);
         }
+
+        // A row of the user table expanded (its record detail), then the "Show all" dialog of its
+        // groups (`ListModal`), loaded as the detail's button does
+        $I->amOnRoute(['/admin/user/list']);
+        $I->waitForElementVisible('.data-table tbody .data-table-details-toggle', 30);
+        $userId = (int)$I->executeJS('return document.querySelector(".data-table tbody tr[data-id]").dataset.id;');
+        $I->jsClick('.data-table tbody .data-table-details-toggle');
+        $I->waitForElementVisible('.data-table-record-detail', 30);
+        $this->check($I, 'admin-users-row-detail');
+        $I->executeJS('humhub.require("ui.modal").global.load(' . json_encode(Url::to(['/admin/user/groups', 'id' => $userId])) . ');');
+        $I->waitForElementVisible('.modal.show .list-modal', 30);
+        $this->check($I, 'admin-users-list-modal');
 
         // Opened menus of the top bar; a menu the theme does not have is left out
         foreach (['notifications-menu' => '#icon-notifications', 'space-menu' => '#space-menu',

@@ -117,6 +117,8 @@ const keySlug = (filter) => String(filter.key).replace(/[^A-Za-z0-9_-]+/g, '-').
  * - URL sync (`syncUrl`, default `true`): applied values are written back with
  *   `history.replaceState` (defaults omitted, other parameters kept, no history entries, so
  *   nothing competes with PJAX's `popstate`; PJAX's own `history.state.url` is kept current).
+ *   Never in a dialog (an island inside a `.modal`): the bar neither reads nor writes the page's
+ *   address there.
  * - Text filters apply after `TEXT_DEBOUNCE_MS`, all others at once. A hidden filter is dropped
  *   as soon as a visible one changes.
  * - A `modelValue` changed from outside (to something other than the applied values) replaces
@@ -187,10 +189,14 @@ export default {
         fixed: { type: Object, default: () => ({}) },
     },
     emits: ['update:modelValue'],
+    inject: {
+        // The island this bar is part of (runtime/mount.js)
+        islandElement: { default: null },
+    },
     data() {
         const own = this.filters.filter((filter) => !Object.hasOwn(this.fixed, filter.key));
         const base = sanitizeValues(own, { ...defaultValues(this.filters), ...this.modelValue });
-        const initial = { ...(this.syncUrl ? readValues(own, window.location.search, base) : base), ...this.fixed };
+        const initial = { ...(this.syncsUrl() ? readValues(own, window.location.search, base) : base), ...this.fixed };
         return {
             draft: initial,
             remoteOptions: {},
@@ -443,8 +449,12 @@ export default {
             this.writeUrl();
             this.$emit('update:modelValue', { ...this.applied });
         },
+        // In a dialog the page's address is not this bar's: no URL sync there
+        syncsUrl() {
+            return this.syncUrl && !this.islandElement?.closest?.('.modal');
+        },
         writeUrl() {
-            if (!this.syncUrl) {
+            if (!this.syncsUrl()) {
                 return;
             }
             const { pathname, search, hash } = window.location;

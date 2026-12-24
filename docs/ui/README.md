@@ -92,6 +92,7 @@ Small building blocks used everywhere.
 | [Badges & Status](badges.md) | Status badges, priority, tags, count badges, dots | in progress | Both |
 | [Accordion](accordion.md) | Groups that open in place, with unsaved-changes tracking | in progress | Both (proposed) |
 | [Dialog](dialog.md) | Confirm, form, tabbed and multi-step dialogs | in review | Both |
+| [List Modal](list-modal.md) | A dialog listing people, spaces or other entries, each linked to its record | in progress | PHP |
 | [Context Menu](context-menu.md) | The ⋮ menu for one item or area | in progress | Both |
 
 ### Forms

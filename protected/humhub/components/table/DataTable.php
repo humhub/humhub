@@ -11,6 +11,7 @@ namespace humhub\components\table;
 use humhub\components\listing\FilterableList;
 use humhub\components\listing\ListContext;
 use yii\base\Component;
+use yii\helpers\Url;
 
 /**
  * The server side of a table of records shown by the `DataTable` Vue component
@@ -58,6 +59,11 @@ abstract class DataTable extends Component
     private array $actions = [];
 
     private ?FilterableList $list = null;
+
+    /**
+     * Whether the rows have a detail ({@see self::hasRowDetail()}), asked once per table
+     */
+    private ?bool $rowDetail = null;
 
     /**
      * @inheritdoc
@@ -115,6 +121,36 @@ abstract class DataTable extends Component
     protected function rowId($model): int|string
     {
         return $model->id;
+    }
+
+    /**
+     * A route or a local URL of a record's row detail: what the table does not show in columns
+     * (e.g. an order's items, totals and notes), as an HTML fragment the row loads when it is
+     * expanded with its chevron. `null` (the default) for a row without one.
+     *
+     * The route answers a view fragment without layout (`renderPartial()` or
+     * `renderAjaxContent()`) and checks the viewer's permission on the record itself; see
+     * docs/ui/data-table.md, "Row detail".
+     *
+     * @since 1.20
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        return null;
+    }
+
+    /**
+     * Whether the table's rows have a detail ({@see self::rowDetailUrl()}), so that the table has
+     * the chevron column at every width. By default, whether the table's class overrides
+     * `rowDetailUrl()`; a base table overriding it for some of its subclasses only overrides this
+     * too. When it is `false`, {@see row()} does not ask `rowDetailUrl()`: the rows have no
+     * `detailUrl` (it is asked once per table).
+     *
+     * @since 1.20
+     */
+    protected function hasRowDetail(): bool
+    {
+        return (new \ReflectionMethod($this, 'rowDetailUrl'))->getDeclaringClass()->getName() !== self::class;
     }
 
     public function getList(): FilterableList
@@ -182,7 +218,8 @@ abstract class DataTable extends Component
 
     /**
      * The row of a record: `{id, cells: {<column>: cell}, actions: [{id, url}]}` — the actions
-     * this record offers, in their order.
+     * this record offers, in their order — and, for a record with a row detail
+     * ({@see self::rowDetailUrl()}), its `detailUrl`.
      */
     public function row($model): array
     {
@@ -202,23 +239,58 @@ abstract class DataTable extends Component
             }
         }
 
-        return [
+        $result = [
             'id' => $this->rowId($model),
             'cells' => (object)$row,
             'actions' => $actions,
         ];
+
+        // A table without row details is not asked for one per row
+        if ($this->rowDetail ??= $this->hasRowDetail()) {
+            $detailUrl = $this->rowDetailUrl($model);
+            if ($detailUrl !== null && $detailUrl !== '' && $detailUrl !== []) {
+                $result['detailUrl'] = Url::to($detailUrl);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * The text shown when the table has no rows and no filter is set, instead of the default
+     * "No results found!" (e.g. "So far, no one has answered"); `null` for the default. While
+     * filters are set, an empty table says "No results found!" with "Clear filters".
+     *
+     * @since 1.20
+     */
+    public function emptyText(): ?string
+    {
+        return null;
     }
 
     /**
      * The definitions the `DataTable` component takes: `columns`, `actions` and the list's
-     * `filters` (see {@see FilterableList::definitions()}).
+     * `filters` (see {@see FilterableList::definitions()}) — `rowDetail` for a table with
+     * row details ({@see self::hasRowDetail()}): the chevron column is then part of the table,
+     * whatever the rows of a page — and `emptyText` for a table with its own ({@see self::emptyText()}).
      */
     public function definitions(ListContext $context): array
     {
-        return [
+        $definitions = [
             'columns' => array_map(static fn(ColumnDefinition $column): array => $column->toArray(), $this->getColumns()),
             'actions' => array_map(static fn(RowAction $action): array => $action->toArray(), $this->getActions()),
             'filters' => $this->getList()->definitions($context),
         ];
+
+        if ($this->rowDetail ??= $this->hasRowDetail()) {
+            $definitions['rowDetail'] = true;
+        }
+
+        $emptyText = $this->emptyText();
+        if ($emptyText !== null && $emptyText !== '') {
+            $definitions['emptyText'] = $emptyText;
+        }
+
+        return $definitions;
     }
 }

@@ -46,7 +46,8 @@ filter type.
 - **Live:** every change applies immediately. Text is debounced; all other types apply at once.
   The owner reloads the list.
 - **URL sync:** applied values are mirrored into the page URL, so a filtered list can be bookmarked
-  and shared and survives a reload.
+  and shared and survives a reload. Not in a dialog: a bar whose island is inside a `.modal` neither
+  reads the page URL nor writes it (a bar inside a Vue `UiModal` of an island sets `syncUrl: false`).
 - **Equal cells:** filters share a row in equal widths, with 4 → 2 → 1 per row depending on the
   bar's own width (see Mobile).
 - **Clear all** resets every filter to its default and keeps fixed context such as the current

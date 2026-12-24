@@ -90,9 +90,7 @@ class SpaceTable extends DataTable
                 ->where(['space_id' => $model->id, 'status' => Membership::STATUS_MEMBER])
                 ->count()],
             'owner' => $owner !== null ? ['text' => $owner->displayName] : null,
-            'visibility' => [$model->visibility == Space::VISIBILITY_NONE
-                ? ['text' => Yii::t('SpaceModule.base', 'Private'), 'value' => AdminSpaceList::VISIBILITY_PRIVATE]
-                : ['text' => Yii::t('SpaceModule.base', 'Public'), 'value' => AdminSpaceList::VISIBILITY_PUBLIC]],
+            'visibility' => [self::visibilityCell($model)],
             'status' => self::statusCell((int)$model->status),
             'createdAt' => $model->created_at ? [
                 'value' => Yii::$app->formatter->asDatetime($model->created_at, 'php:c'),
@@ -124,14 +122,36 @@ class SpaceTable extends DataTable
     }
 
     /**
-     * The space's status as a badge setting the list's `status` filter.
+     * The space's visibility as a badge setting the list's `visibility` filter
+     *
+     * @internal also the badge of the "Visibility" fact of {@see \humhub\modules\admin\widgets\SpaceDetail}
      */
-    private static function statusCell(int $status): ?array
+    public static function visibilityCell(Space $space): array
+    {
+        return $space->visibility == Space::VISIBILITY_NONE
+            ? ['text' => Yii::t('SpaceModule.base', 'Private'), 'value' => AdminSpaceList::VISIBILITY_PRIVATE]
+            : ['text' => Yii::t('SpaceModule.base', 'Public'), 'value' => AdminSpaceList::VISIBILITY_PUBLIC];
+    }
+
+    /**
+     * The space's status as a badge setting the list's `status` filter.
+     *
+     * @internal also the badge of the "Status" fact of {@see \humhub\modules\admin\widgets\SpaceDetail}
+     */
+    public static function statusCell(int $status): ?array
     {
         return match ($status) {
             Space::STATUS_ENABLED => [['text' => Yii::t('AdminModule.space', 'Active'), 'value' => AdminSpaceList::STATUS_ACTIVE, 'tone' => 'success']],
             Space::STATUS_ARCHIVED => [['text' => Yii::t('SpaceModule.base', 'Archived'), 'value' => AdminSpaceList::STATUS_ARCHIVED]],
             default => null,
         };
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        return ['/admin/space/detail', 'id' => $model->id];
     }
 }

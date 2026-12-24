@@ -14,11 +14,16 @@ use humhub\components\listing\ListContext;
 use humhub\components\table\ColumnDefinition;
 use humhub\components\table\DataTable;
 use humhub\components\table\RowAction;
+use humhub\modules\admin\components\GroupMemberTable;
+use humhub\modules\admin\components\GroupTable;
 use humhub\modules\admin\components\UserTable;
+use humhub\modules\user\models\Group;
+use humhub\modules\user\models\GroupUser;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
 use yii\base\Event;
+use yii\helpers\Url;
 
 /**
  * The server side of a data table (`humhub\components\table\DataTable`), on the administration's
@@ -84,11 +89,23 @@ class DataTableTest extends HumHubDbTestCase
         Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event): void {
             /** @var DataTable $table */
             $table = $event->sender;
-            $table->addColumn(new ColumnDefinition('language', ColumnDefinition::TYPE_TEXT, 'Language', priority: 3, sortOrder: 350,
-                value: static fn(User $user): array => ['text' => $user->language]));
-            $table->addAction(new RowAction('reset-twofa', 'Reset 2FA', RowAction::KIND_POST,
+            $table->addColumn(new ColumnDefinition(
+                'language',
+                ColumnDefinition::TYPE_TEXT,
+                'Language',
+                priority: 3,
+                sortOrder: 350,
+                value: static fn(User $user): array => ['text' => $user->language],
+            ));
+            $table->addAction(new RowAction(
+                'reset-twofa',
+                'Reset 2FA',
+                RowAction::KIND_POST,
                 static fn(User $user): array => ['/twofa/admin/reset-user', 'id' => $user->id],
-                confirm: 'Sure?', visible: static fn(User $user): bool => $user->id !== 1, sortOrder: 150));
+                confirm: 'Sure?',
+                visible: static fn(User $user): bool => $user->id !== 1,
+                sortOrder: 150,
+            ));
             $table->removeAction('impersonate');
         });
 
@@ -133,5 +150,111 @@ class DataTableTest extends HumHubDbTestCase
         $actions = (new UserTable())->definitions(ListContext::forCurrentUser())['actions'];
 
         return array_column($actions, 'confirm', 'id')['impersonate'];
+    }
+
+    public function testARowHasADetailUrlOnlyWhenTheTableGivesOne(): void
+    {
+        $this->becomeUser('Admin');
+
+        // A table without row details
+        $memberTable = new GroupMemberTable(['group' => Group::findOne(1)]);
+        $this->assertArrayNotHasKey('detailUrl', $memberTable->row(GroupUser::findOne(['group_id' => 1])));
+        // The users' table has them (`admin\widgets\UserDetail`)
+        $this->assertSame(Url::to(['/admin/user/detail', 'id' => 3]), (new UserTable())->row(User::findOne(3))['detailUrl']);
+
+        // A table with a detail for some of its rows
+        $table = new class extends UserTable {
+            protected function rowDetailUrl($model): array|string|null
+            {
+                return $model->id === 3 ? ['/admin/user/detail', 'id' => $model->id] : null;
+            }
+        };
+
+        $row = $table->row(User::findOne(3));
+        $this->assertSame(Url::to(['/admin/user/detail', 'id' => 3]), $row['detailUrl']);
+        $this->assertSame(['id', 'cells', 'actions', 'detailUrl'], array_keys($row));
+        $this->assertSame(['id', 'cells', 'actions'], array_keys($table->row(User::findOne(2))));
+
+        // The table says so in its definitions, whatever its rows
+        $this->assertTrue($table->definitions(ListContext::forCurrentUser())['rowDetail']);
+        $this->assertSame(['columns', 'actions', 'filters'], array_keys($memberTable->definitions(ListContext::forCurrentUser())));
+
+        // The groups' table has them too (`admin\widgets\GroupDetail`)
+        $this->assertSame(Url::to(['/admin/group/detail', 'id' => 2]), (new GroupTable())->row(Group::findOne(2))['detailUrl']);
+    }
+
+    public function testTheManagersOfAGroupAreNamedInTheTooltipOfTheirNumber(): void
+    {
+        $this->becomeUser('Admin');
+        $group = Group::findOne(2);
+        GroupUser::updateAll(['is_group_manager' => 0], ['group_id' => $group->id]);
+        $table = new GroupTable();
+
+        $this->assertSame(['text' => '0'], $table->row($group)['cells']->managers);
+
+        $users = User::find()->orderBy('id')->limit(GroupTable::MANAGER_NAMES + 2)->all();
+        foreach ($users as $user) {
+            if (!$group->addUser($user, true)) {
+                GroupUser::updateAll(['is_group_manager' => 1], ['group_id' => $group->id, 'user_id' => $user->id]);
+            }
+        }
+        $cell = $table->row(Group::findOne($group->id))['cells']->managers;
+
+        $this->assertSame((string)count($users), $cell['text']);
+        $this->assertStringEndsWith(' and 2 more', $cell['tooltip']);
+        $this->assertCount(GroupTable::MANAGER_NAMES, explode(', ', substr($cell['tooltip'], 0, -strlen(' and 2 more'))));
+    }
+
+    public function testATableDecidesWhetherItHasRowDetails(): void
+    {
+        $this->becomeUser('Admin');
+
+        // A table overriding `rowDetailUrl()` for some of its kind only says it has none
+        $table = new class extends UserTable {
+            protected function hasRowDetail(): bool
+            {
+                return false;
+            }
+        };
+        $this->assertArrayNotHasKey('rowDetail', $table->definitions(ListContext::forCurrentUser()));
+    }
+
+    public function testATableWithoutRowDetailsIsNotAskedForOne(): void
+    {
+        $this->becomeUser('Admin');
+
+        $table = new class extends UserTable {
+            public int $asked = 0;
+
+            protected function hasRowDetail(): bool
+            {
+                return false;
+            }
+
+            protected function rowDetailUrl($model): array|string|null
+            {
+                $this->asked++;
+                return ['/admin/user/detail', 'id' => $model->id];
+            }
+        };
+        $row = $table->row(User::findOne(['username' => 'User1']));
+
+        $this->assertArrayNotHasKey('detailUrl', $row);
+        $this->assertSame(0, $table->asked);
+    }
+
+    public function testATableCanHaveItsOwnEmptyText(): void
+    {
+        $this->becomeUser('Admin');
+
+        $this->assertArrayNotHasKey('emptyText', (new UserTable())->definitions(ListContext::forCurrentUser()), 'The default text of the component');
+
+        $table = new class extends UserTable {
+            public function emptyText(): ?string
+            {
+                return 'So far, no one has answered';
+            }
+        };
+        $this->assertSame('So far, no one has answered', $table->definitions(ListContext::forCurrentUser())['emptyText']);
     }
 }

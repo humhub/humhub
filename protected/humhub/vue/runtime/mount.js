@@ -112,6 +112,8 @@ const createIsland = (name, component, element) => {
     // Every registered component is known in every island: islands nest each other by name
     registeredNames().forEach((registered) => app.component(registered, componentOf(registered)));
     app.directive('additions', additions);
+    // The island's element, for a component that depends on where it is (e.g. in a dialog: `inject: ['islandElement']`)
+    app.provide('islandElement', element);
     app.config.errorHandler = (error, instance, info) => {
         log.error('Vue component error in "' + name + '" (' + info + ')', error);
     };

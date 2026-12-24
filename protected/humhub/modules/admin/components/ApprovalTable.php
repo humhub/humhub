@@ -58,7 +58,7 @@ class ApprovalTable extends DataTable
         $sortOrder = 500;
         foreach (self::registrationFields() as $field) {
             $columns[] = new ColumnDefinition(
-                'profile_' . $field->internal_name,
+                self::profileColumnKey($field),
                 ColumnDefinition::TYPE_TEXT,
                 Yii::t($field->getTranslationCategory(), $field->title),
                 priority: 3,
@@ -150,6 +150,14 @@ class ApprovalTable extends DataTable
     }
 
     /**
+     * @inheritdoc
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        return ['/admin/approval/detail', 'id' => $model->id];
+    }
+
+    /**
      * Whether the viewer may see the registrations awaiting approval: those who may manage users
      * (also group managers, for the users of their groups).
      */
@@ -159,9 +167,22 @@ class ApprovalTable extends DataTable
     }
 
     /**
-     * @return ProfileField[] the profile fields asked at the registration, but the name
+     * The key of the column of a profile field asked at the registration
+     *
+     * @internal also the `column` of its fact in `admin\widgets\ApprovalDetail`
+     * @since 1.20
      */
-    private static function registrationFields(): array
+    public static function profileColumnKey(ProfileField $field): string
+    {
+        return 'profile_' . $field->internal_name;
+    }
+
+    /**
+     * @return ProfileField[] the profile fields asked at the registration, but the name
+     * @internal used by `admin\widgets\ApprovalDetail`
+     * @since 1.20 public
+     */
+    public static function registrationFields(): array
     {
         return ProfileField::find()
             ->joinWith('category')

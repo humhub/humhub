@@ -19,7 +19,9 @@ use Closure;
  * - `badge`: one or several neutral badges (`[{text, value}]`), each a button setting the column's
  *   `filter` when it has one; or a status badge (`{text, tone}`, the tone `success`, `info`, `warning`, `danger` or
  *   `neutral`)
- * - `number`, `date`, `text`: one value (`{text}`, a tooltip `title`; a date also `value`)
+ * - `number`, `date`, `text`: one value (`{text}`, a tooltip `title`; a date also `value`); a number
+ *   or text may carry a `tooltip` instead, e.g. the first names behind a count: core's tooltip on a
+ *   tab stop of its own (never the only place of that information)
  *
  * The cells come from the table ({@see DataTable::cells()}); a column a module adds brings its own
  * cell with `value` (`fn($model): ?array`). A column other than the main one is optional: shown

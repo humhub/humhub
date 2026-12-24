@@ -187,6 +187,15 @@ class UserTable extends DataTable
     }
 
     /**
+     * @inheritdoc
+     */
+    protected function rowDetailUrl($model): array|string|null
+    {
+        /** @var User $model */
+        return $this->canManage($model) ? ['/admin/user/detail', 'id' => $model->id] : null;
+    }
+
+    /**
      * A user the viewer may manage — edit, enable / disable, delete: anyone, except a user with admin
      * permissions the viewer lacks, e.g. a System Administrator (the web actions answer 403 then).
      */
@@ -206,8 +215,10 @@ class UserTable extends DataTable
 
     /**
      * The account's status as a badge setting the list's `status` filter.
+     *
+     * @internal also the badge of the "Status" fact of {@see \humhub\modules\admin\widgets\UserDetail}
      */
-    private static function statusCell(int $status): ?array
+    public static function statusCell(int $status): ?array
     {
         return match ($status) {
             User::STATUS_ENABLED => [['text' => Yii::t('AdminModule.user', 'Enabled'), 'value' => AdminUserList::STATUS_ENABLED, 'tone' => 'success']],
@@ -217,7 +228,12 @@ class UserTable extends DataTable
         };
     }
 
-    private static function sourceTitle(?string $source): string
+    /**
+     * The title of an account's source (e.g. LDAP)
+     *
+     * @internal also the "Source" fact of {@see \humhub\modules\admin\widgets\UserDetail}
+     */
+    public static function sourceTitle(?string $source): string
     {
         /** @var UserSourceCollection $collection */
         $collection = Yii::$app->userSourceCollection;

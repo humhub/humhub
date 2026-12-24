@@ -21,6 +21,19 @@ $data-table-hover-bg: var(--bs-accent-bg-subtle) !default;
 $data-table-hover-border-color: var(--bs-accent) !default;
 $data-table-hover-transition: box-shadow .15s ease-in-out !default;
 $data-table-details-bg: var(--bs-tertiary-bg) !default;
+// The details open and close in the time and easing of Bootstrap's collapse (`$transition-collapse`: `height .35s ease`)
+$data-table-details-duration: nth($transition-collapse, 2) !default;
+$data-table-details-easing: nth($transition-collapse, 3) !default;
+$data-table-detail-gap: $spacer * .75 !default; // Between the folded columns and the row's own detail
+// A record detail's sections: side by side, at most three per line, each at least this wide
+$data-table-record-section-width: 16rem !default;
+$data-table-record-section-gap: $spacer * .75 !default;
+$data-table-record-section-padding: $spacer * .75 !default;
+$data-table-record-section-bg: var(--bs-body-bg) !default; // A box on the details' background
+$data-table-record-section-border-color: var(--bs-border-color) !default;
+$data-table-record-narrow-width: 30rem !default; // Below it, a record detail shows its facts and a link only
+// The chevron hovered or pressed: no fill (it sits on the row's own hover fill), a bevel (a light top edge, a dark bottom one)
+$data-table-details-toggle-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), inset 0 -1px 0 rgba(0, 0, 0, .16) !default;
 // A selected row (Bootstrap's `.table-active`)
 $data-table-selected-bg: rgba(var(--bs-accent-rgb), .08) !default;
 // Cells: Bootstrap's padding around each (1rem between columns), the side columns (checkbox, details,
@@ -28,7 +41,8 @@ $data-table-selected-bg: rgba(var(--bs-accent-rgb), .08) !default;
 // The widths are plain rem or px values: DataTable.vue reads them
 $data-table-cell-padding-y: $table-cell-padding-y !default;
 $data-table-cell-padding-x: $table-cell-padding-x !default;
-$data-table-side-column-width: 2rem !default; // A checkbox, or the small details button
+$data-table-side-column-width: 2rem !default; // A checkbox
+$data-table-details-column-width: 3.5rem !default; // The chevron (an icon button, as the row menu's) and the cell's padding
 $data-table-actions-column-width: 3.5rem !default; // The row menu's button and the cell's padding
 // A column of short values (`ColumnDefinition::$narrow`), e.g. a version
 $data-table-narrow-column-width: 7rem !default;
@@ -103,7 +117,7 @@ data-table {
             --hh-data-table-ring: transparent;
             box-shadow:
                 inset 0 1px 0 var(--hh-data-table-ring),
-                inset 0 -1px 0 var(--hh-data-table-ring),
+                inset 0 -1px 0 var(--hh-data-table-ring-bottom, var(--hh-data-table-ring)),
                 inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
             @include transition($data-table-hover-transition);
 
@@ -111,7 +125,7 @@ data-table {
                 box-shadow:
                     inset 1px 0 0 var(--hh-data-table-ring),
                     inset 0 1px 0 var(--hh-data-table-ring),
-                    inset 0 -1px 0 var(--hh-data-table-ring),
+                    inset 0 -1px 0 var(--hh-data-table-ring-bottom, var(--hh-data-table-ring)),
                     inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
             }
 
@@ -119,7 +133,7 @@ data-table {
                 box-shadow:
                     inset -1px 0 0 var(--hh-data-table-ring),
                     inset 0 1px 0 var(--hh-data-table-ring),
-                    inset 0 -1px 0 var(--hh-data-table-ring),
+                    inset 0 -1px 0 var(--hh-data-table-ring-bottom, var(--hh-data-table-ring)),
                     inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg)));
             }
         }
@@ -137,6 +151,33 @@ data-table {
         > tbody > tr > :last-child {
             border-top-right-radius: $data-table-row-border-radius;
             border-bottom-right-radius: $data-table-row-border-radius;
+        }
+
+        // An expanded row keeps the hover look and is one block with its details below: no line
+        // and no rounded corners between them, the outline going on around the details.
+        // The square corners rely on coming after the `:first-child` / `:last-child` radii above
+        > tbody > tr.is-expanded > * {
+            --hh-data-table-ring: #{$data-table-hover-border-color};
+            --hh-data-table-ring-bottom: transparent;
+
+            border-bottom-right-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        // A selected row keeps its own fill while expanded
+        > tbody > tr.is-expanded:not(.table-active) > * {
+            --bs-table-bg-state: var(--bs-table-hover-bg);
+        }
+
+        // The cell's padding inside its body, whose height opens and closes the details
+        > tbody > tr.data-table-row-details > td {
+            padding: 0;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+            box-shadow:
+                inset 1px 0 0 #{$data-table-hover-border-color},
+                inset -1px 0 0 #{$data-table-hover-border-color},
+                inset 0 -1px 0 #{$data-table-hover-border-color};
         }
 
         // A reload: the shown rows dimmed until the answer replaces them
@@ -191,13 +232,17 @@ data-table {
     // component computes), the main column twice as wide as each other one of the rest
     .data-table {
         --hh-data-table-side-column-width: #{$data-table-side-column-width};
+        --hh-data-table-details-column-width: #{$data-table-details-column-width};
         --hh-data-table-narrow-column-width: #{$data-table-narrow-column-width};
         --hh-data-table-actions-column-width: #{$data-table-actions-column-width};
     }
 
-    .data-table col.data-table-col-select,
-    .data-table col.data-table-col-details {
+    .data-table col.data-table-col-select {
         width: var(--hh-data-table-side-column-width);
+    }
+
+    .data-table col.data-table-col-details {
+        width: var(--hh-data-table-details-column-width);
     }
 
     .data-table col.data-table-col-narrow {
@@ -208,9 +253,9 @@ data-table {
         width: var(--hh-data-table-actions-column-width);
     }
 
-    // The checkbox and the chevron fill their narrow column
-    .data-table :is(td, th).data-table-col-select,
-    .data-table td.data-table-col-details {
+    // The checkbox fills its narrow column; the chevron keeps the cell's padding, so it stands off
+    // the row's edge as the row menu's ⋮ does on the other side
+    .data-table :is(td, th).data-table-col-select {
         padding-inline: 0;
         text-align: center;
     }
@@ -219,9 +264,21 @@ data-table {
         margin: 0;
     }
 
-    // The actions' dropdown must not be cut off by the cell
-    .data-table td.data-table-col-actions {
+    // The actions' dropdown must not be cut off by the cell, nor a theme's wider icon button (the chevron, the ⋮):
+    // clipped, the cell's ellipsis showed a dot beside it
+    .data-table :is(td.data-table-col-actions, td.data-table-col-details) {
         overflow: visible;
+    }
+
+    // The chevron: the ghost icon button without its hover fill, raised by a bevel instead
+    .data-table .btn.data-table-details-toggle {
+        --bs-btn-hover-bg: transparent;
+        --bs-btn-active-bg: transparent;
+
+        &:hover,
+        &:active {
+            box-shadow: $data-table-details-toggle-hover-shadow;
+        }
     }
 
     // The row menu's ⋮: a square ghost button (`.btn-icon-only`)
@@ -287,11 +344,18 @@ data-table {
         min-width: 0;
     }
 
+    // Cut off on their own box, so that `ui.tooltip` sees it (`data-tooltip="overflow"`)
     .data-table-main-name,
-    .data-table-main-subtitle {
+    .data-table-main-subtitle,
+    .data-table-text {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    // A text cell's text: a block, not cut off by the cell around it
+    .data-table-text {
+        display: block;
     }
 
     .data-table-main-name {
@@ -324,10 +388,55 @@ data-table {
         }
     }
 
-    // A click on the row opens its record, or (without one) toggles its details
-    .data-table-row-link,
-    .data-table-row-toggle {
-        cursor: pointer;
+    // The padding inside the body whose height opens and closes, as Bootstrap's `.accordion-body`
+    .data-table-row-details-content {
+        padding: $data-table-cell-padding-y $data-table-cell-padding-x;
+    }
+
+    // The details open and close as an accordion: the body's one grid row runs from `0fr` to `1fr`
+    // (its content's height) in the classes of Vue's `<Transition name="data-table-row-details">`
+    // (DataTable.vue). Vue takes the duration from the row itself, which fades in the same time.
+    .data-table-row-details-body {
+        display: grid;
+        grid-template-rows: 1fr;
+        @include transition(grid-template-rows $data-table-details-duration $data-table-details-easing);
+
+        > .data-table-row-details-content {
+            min-height: 0;
+        }
+    }
+
+    .data-table-row-details-enter-active,
+    .data-table-row-details-leave-active {
+        @include transition(opacity $data-table-details-duration $data-table-details-easing);
+
+        .data-table-row-details-content {
+            overflow: hidden;
+            @include transition(padding-block $data-table-details-duration $data-table-details-easing);
+        }
+    }
+
+    .data-table-row-details-enter-from,
+    .data-table-row-details-leave-to {
+        opacity: 0;
+
+        .data-table-row-details-body {
+            grid-template-rows: 0fr;
+        }
+
+        // `0fr` leaves the padding: it closes too
+        .data-table-row-details-content {
+            padding-block: 0;
+        }
+    }
+
+    // The chevron turns as an accordion's (Bootstrap's `$accordion-icon-transform` and `-transition`)
+    .data-table-details-toggle .ti {
+        @include transition($accordion-icon-transition);
+    }
+
+    .data-table-details-toggle[aria-expanded="true"] .ti {
+        transform: $accordion-icon-transform;
     }
 
     .data-table-row-details > td {
@@ -346,6 +455,201 @@ data-table {
 
         dd {
             margin: 0;
+        }
+    }
+
+    // A row's own detail (the server's HTML, below the folded columns), over the whole row: its
+    // text wraps, unlike the cells'; content wider than the row scrolls instead of being cut off
+    .data-table-row-detail {
+        // Room for the focus ring of a control at the detail's edge (the scrolling would cut it
+        // off), taken back by the margin so nothing moves
+        --hh-data-table-detail-ring-room: calc(var(--bs-focus-ring-width) + var(--hh-focus-ring-offset));
+
+        min-width: 0;
+        margin: calc(var(--hh-data-table-detail-ring-room) * -1);
+        padding: var(--hh-data-table-detail-ring-room);
+        overflow-x: auto;
+        overflow-wrap: anywhere;
+        white-space: normal;
+
+        dl + & {
+            margin-top: calc(#{$data-table-detail-gap} - var(--hh-data-table-detail-ring-room));
+        }
+
+        > .data-table-row-detail-content > :last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    // A record's detail (`humhub\widgets\DataTableRecordDetail`): titled sections, side by side,
+    // as many as fit but at most three per line; inside a section of facts, two columns of label /
+    // value pairs. Narrow (below `$data-table-record-narrow-width`): only the facts and a link to
+    // the record.
+    .data-table-record-detail {
+        container: data-table-record / inline-size;
+    }
+
+    .data-table-record-sections {
+        --hh-data-table-record-gap: #{$data-table-record-section-gap};
+        display: grid;
+        // `auto-fit`: the tracks no box uses collapse, so two boxes share the width half and half, one takes it all
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(max(#{$data-table-record-section-width}, calc((100% - 2 * var(--hh-data-table-record-gap)) / 3)), 1fr)
+        );
+        gap: var(--hh-data-table-record-gap);
+    }
+
+    .data-table-record-section {
+        min-width: 0;
+        padding: $data-table-record-section-padding;
+        background: $data-table-record-section-bg;
+        border: var(--bs-border-width) solid $data-table-record-section-border-color;
+        border-radius: var(--bs-border-radius);
+
+        // A small title in capitals above its facts, as in the design (DSv2): Meta at 600, the emphasis colour; the
+        // title of a section inside it (h5) the same, below the facts before it
+        h4,
+        h5 {
+            @include hh-text-style(meta);
+            margin: 0 0 $spacer * .5;
+            font-weight: $font-weight-semibold;
+            color: var(--bs-emphasis-color);
+            text-transform: uppercase;
+        }
+
+        dl + h5,
+        p + h5 {
+            margin-top: $spacer;
+        }
+
+        p {
+            margin: 0;
+        }
+    }
+
+    // A section's title with the info icon of its `help`
+    .data-table-record-section-title {
+        display: flex;
+        align-items: center;
+        gap: $spacer * .25;
+        margin: 0 0 $spacer * .5;
+
+        h4 {
+            margin: 0;
+        }
+    }
+
+    // In the details cell, to outrank the folded columns' own `dl` rule: two columns, the label
+    // above its value, each as wide as its content as long as both fit (a short column leaves its
+    // room to a long value instead of cutting it off)
+    .data-table-row-details > td .data-table-record-facts {
+        grid-template-columns: repeat(2, minmax(0, max-content));
+        gap: $spacer * .5 $spacer;
+
+        > .is-wide {
+            grid-column: 1 / -1;
+        }
+
+        // The label smaller than its value, as in the design (DSv2)
+        dt {
+            @include hh-text-style(meta);
+            color: var(--bs-secondary-color);
+        }
+
+        dd {
+            min-width: 0;
+        }
+    }
+
+    // A value and a list item's name stay on one line, cut off with an ellipsis, the full text in
+    // the tooltip (`data-tooltip="overflow"`) and in the DOM; a wide value (a message) on three lines
+    .data-table-record-value,
+    .data-table-record-item-name {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // A badge is not cut off
+    .data-table-record-value.is-badge {
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .data-table-row-details > td .is-wide .data-table-record-value:not(.is-badge) {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        white-space: normal;
+    }
+
+    // A text without a label (a Space's About): five lines at most
+    .data-table-row-details > td .data-table-record-text {
+        display: -webkit-box;
+        margin: 0;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+        white-space: pre-line;
+    }
+
+    .data-table-record-section.is-list {
+        ul {
+            margin: 0 0 $spacer * .5;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            // The images are rendered at the dialog's size (32px); a list shows them smaller
+            --hh-content-container-image-width: 1.5rem;
+            --hh-content-container-image-height: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: $spacer * .5;
+            padding: $spacer * .125 0;
+
+            > :not(.data-table-record-item-name) {
+                flex-shrink: 0;
+            }
+        }
+
+        // A value at the end of the line (a price): never wrapped, the name is cut first
+        .data-table-record-item-value {
+            margin-inline-start: auto;
+            white-space: nowrap;
+        }
+    }
+
+    .data-table-record-link {
+        display: none;
+        margin: $spacer * .5 0 0;
+    }
+
+    @container data-table-record (max-width: #{$data-table-record-narrow-width}) {
+        .data-table-record-section.is-list {
+            display: none;
+        }
+
+        // One column: each value has the section's width
+        .data-table-row-details > td .data-table-record-facts {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .data-table-record-link {
+            display: block;
+        }
+    }
+
+    .data-table-row-detail-loading .placeholder {
+        display: block;
+
+        + .placeholder {
+            margin-top: $spacer * .5;
         }
     }
 
