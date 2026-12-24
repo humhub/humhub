@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: The unsent text of a create form no longer shows up in the create form of another content type
 - Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
 - Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
 - Fix #9006: The pager shows chevrons for the first, previous, next and last page, no longer the same icon for first and previous, and for next and last

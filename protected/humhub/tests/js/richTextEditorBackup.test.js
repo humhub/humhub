@@ -41,12 +41,13 @@ const { RichTextEditor } = globalThis.humhub.modules['ui.richtext.prosemirror'];
 
 // Renders the field as the PHP widget does (the saved text in the mount element, the input
 // next to it) and boots the editor on it
-const mount = (savedText = '', { id = 'post_input_1', backupInterval = 3, parent = document.body } = {}) => {
+const mount = (savedText = '', { id = 'post_input_1', name = 'Post[message]', backupInterval = 3, parent = document.body } = {}) => {
     document.getElementById(id)?.remove();
     document.getElementById(id + '_input')?.remove();
 
     const input = document.createElement('textarea');
     input.id = id + '_input';
+    input.name = name;
     const node = document.createElement('div');
     node.id = id;
     const saved = document.createElement('div');
@@ -98,6 +99,15 @@ describe('RichTextEditor draft backup', () => {
         window.history.replaceState({}, '', '/s/test2/');
 
         expect(mount().editor.serialize()).toBe('');
+    });
+
+    it('keeps the draft to the content type of the create form', () => {
+        // A module's create form may reuse the post form's editor id
+        type(mount('', { id: 'contentForm_message' }), 'typed in the post form');
+        vi.advanceTimersByTime(3000);
+
+        expect(mount('', { id: 'contentForm_message', name: 'Poll[description]' }).editor.serialize()).toBe('');
+        expect(mount('', { id: 'contentForm_message' }).editor.serialize()).toBe('typed in the post form');
     });
 
     it('keeps the draft to the user who typed it', () => {
