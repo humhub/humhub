@@ -76,7 +76,7 @@ class SwitchToHumHubThemeMigrationTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testColorsOfOldLessThemeAreTakenOver()
+    public function testColorsOfOldLessThemeAreTakenOver(): void
     {
         $this->activateOldTheme([
             'primary' => '#B91E69',
@@ -95,7 +95,7 @@ class SwitchToHumHubThemeMigrationTest extends HumHubDbTestCase
         }
     }
 
-    public function testLessExpressionFallsBackToActiveTheme()
+    public function testLessExpressionFallsBackToActiveTheme(): void
     {
         $expected = Yii::$app->view->theme->variables->get('default');
         $this->activateOldTheme([
@@ -109,7 +109,7 @@ class SwitchToHumHubThemeMigrationTest extends HumHubDbTestCase
         $this->assertSame($expected, Yii::$app->settings->get('themeLightColor'));
     }
 
-    public function testOldLessThemeFoldersAreRetired()
+    public function testOldLessThemeFoldersAreRetired(): void
     {
         $this->activateOldTheme(['primary' => '#B91E69']);
 

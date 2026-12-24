@@ -16,7 +16,7 @@ use yii\helpers\Url;
 
 class CreateSpaceCest
 {
-    public function testCreatorGetsModulesStep(FunctionalTester $I)
+    public function testCreatorGetsModulesStep(FunctionalTester $I): void
     {
         $I->wantTo('ensure the creator of a space gets the modules step after the creation');
 
@@ -39,7 +39,7 @@ class CreateSpaceCest
         $I->see('Invite members');
     }
 
-    public function testModulesStepRequiresSpaceAdmin(FunctionalTester $I)
+    public function testModulesStepRequiresSpaceAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure only admins of a space get the modules step of the space creation');
 

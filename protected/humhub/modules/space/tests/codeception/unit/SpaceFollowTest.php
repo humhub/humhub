@@ -11,7 +11,7 @@ use humhub\modules\user\models\Follow;
 
 class SpaceFollowTest extends HumHubDbTestCase
 {
-    public function testSpaceFollow()
+    public function testSpaceFollow(): void
     {
         $this->becomeUser('User1');
         $userId = Yii::$app->user->id;

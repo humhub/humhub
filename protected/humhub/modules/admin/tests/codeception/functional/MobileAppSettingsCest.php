@@ -6,7 +6,7 @@ use admin\FunctionalTester;
 
 class MobileAppSettingsCest
 {
-    public function testDebugPageIsRemoved(FunctionalTester $I)
+    public function testDebugPageIsRemoved(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the mobile app settings have no debug page');
 

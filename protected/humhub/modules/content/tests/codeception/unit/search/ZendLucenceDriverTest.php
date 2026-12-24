@@ -17,7 +17,7 @@ class ZendLucenceDriverTest extends AbstractDriverTestSuite
     /**
      * @skip This driver cannot find URL
      */
-    public function testUrlKeywords()
+    public function testUrlKeywords(): void
     {
     }
 }

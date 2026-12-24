@@ -6,7 +6,7 @@ use admin\FunctionalTester;
 
 class PostOnlyActionsCest
 {
-    public function testClearCacheRequiresPost(FunctionalTester $I)
+    public function testClearCacheRequiresPost(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the caches are only flushed by a POST request');
 
@@ -18,7 +18,7 @@ class PostOnlyActionsCest
         $I->seeElement('form[action*="clear-cache"][method="post"]');
     }
 
-    public function testDatabaseMigrationRequiresPost(FunctionalTester $I)
+    public function testDatabaseMigrationRequiresPost(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the database migration only runs on a POST request');
 
@@ -30,7 +30,7 @@ class PostOnlyActionsCest
         $I->seeResponseCodeIs(200);
     }
 
-    public function testMailServerTestRequiresPost(FunctionalTester $I)
+    public function testMailServerTestRequiresPost(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the test e-mail is only sent by a POST request');
 

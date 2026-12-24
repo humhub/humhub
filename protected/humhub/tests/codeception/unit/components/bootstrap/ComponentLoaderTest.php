@@ -36,7 +36,7 @@ class ComponentLoaderTest extends Unit
         parent::tearDown();
     }
 
-    public function testDsnIsUsed()
+    public function testDsnIsUsed(): void
     {
         $definition = $this->getMailerDefinition('smtp://user:pass@smtp.example.com:25');
 
@@ -44,7 +44,7 @@ class ComponentLoaderTest extends Unit
         $this->assertArrayNotHasKey('useFileTransport', $definition);
     }
 
-    public function testStoredDsnWithCommandIsNotUsed()
+    public function testStoredDsnWithCommandIsNotUsed(): void
     {
         $definition = $this->getMailerDefinition('failover(smtp://smtp.example.com sendmail://default?command=/bin/true%20-t)');
 
@@ -52,7 +52,7 @@ class ComponentLoaderTest extends Unit
         $this->assertTrue($definition['useFileTransport']);
     }
 
-    public function testFixedDsnWithCommandIsUsed()
+    public function testFixedDsnWithCommandIsUsed(): void
     {
         $definition = $this->getMailerDefinition('sendmail://default?command=/usr/sbin/sendmail%20-t%20-i', true);
 
