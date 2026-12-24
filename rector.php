@@ -27,42 +27,17 @@ return RectorConfig::configure()
         __DIR__ . '/protected/humhub/modules/*/config.php',
     ])
     ->withPhpSets()
-    ->withTypeCoverageLevel(0)
-    ->withDeadCodeLevel(0)
+    ->withPreparedSets(deadCode: true, typeDeclarations: true)
     ->withCodeQualityLevel(0)
     ->withRules([
         \Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector::class,
         \Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector::class,
         \Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector::class,
-        \Rector\DeadCode\Rector\Cast\RecastingRemovalRector::class,
-        \Rector\DeadCode\Rector\If_\RemoveDeadInstanceOfRector::class,
-        \Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector::class,
-        \Rector\DeadCode\Rector\Plus\RemoveDeadZeroAndOneOperationRector::class,
-        \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class,
-        \Rector\DeadCode\Rector\Ternary\RemoveUselessTernaryRector::class,
-        \Rector\DeadCode\Rector\TryCatch\RemoveDeadTryCatchRector::class,
         \humhub\libs\rector\ForceExplicitNullableParamRector::class,
-        \Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector::class,
-        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector::class,
-        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector::class,
-        \Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector::class,
-        \Rector\DeadCode\Rector\ClassMethod\RemoveUselessUnionReturnDocblockRector::class,
-        \Rector\DeadCode\Rector\ClassMethod\RemoveMixedDocblockOverruledByNativeTypeRector::class,
-    ])
-    ->withRules([
-        \Rector\DeadCode\Rector\ClassConst\RemoveUnusedPrivateClassConstantRector::class,
-        \Rector\DeadCode\Rector\Closure\RemoveUnusedClosureVariableUseRector::class,
-        \Rector\DeadCode\Rector\Property\RemoveUnusedPrivatePropertyRector::class,
     ])
     ->withRules([
         \Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector::class,
-        \Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector::class,
-        \Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector::class,
-        \Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRector::class,
         \Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector::class,
-        \Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector::class,
-        \Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector::class,
-        \Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\ClassMethod\DataProviderArrayItemsNewLinedRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector::class,
