@@ -107,7 +107,7 @@ class Tabs extends \yii\bootstrap5\Tabs
         return !($actionId && !(Yii::$app->controller->action->id == $actionId));
     }
 
-    public function addItem($item)
+    public function addItem($item): void
     {
         $this->items[] = $item;
     }

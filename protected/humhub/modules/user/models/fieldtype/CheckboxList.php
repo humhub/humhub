@@ -129,7 +129,7 @@ class CheckboxList extends BaseType
         return parent::save();
     }
 
-    public function delete()
+    public function delete(): void
     {
         // Try create column name
         if (Profile::columnExists($this->profileField->internal_name)) {

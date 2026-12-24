@@ -39,7 +39,7 @@ class SpaceController extends Behavior
     /**
      * @inheritdoc
      */
-    public function attach($owner)
+    public function attach($owner): void
     {
         parent::attach($owner);
 
@@ -63,7 +63,7 @@ class SpaceController extends Behavior
     /**
      * @throws HttpException
      */
-    public function beforeAction($action)
+    public function beforeAction($action): void
     {
         $this->updateLastVisit();
 

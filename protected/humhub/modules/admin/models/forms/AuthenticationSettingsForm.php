@@ -42,7 +42,7 @@ class AuthenticationSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

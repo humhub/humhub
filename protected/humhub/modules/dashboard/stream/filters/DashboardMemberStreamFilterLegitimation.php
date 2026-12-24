@@ -34,7 +34,7 @@ class DashboardMemberStreamFilterLegitimation extends StreamQueryFilter
     /**
      * @inheritDoc
      */
-    public function apply()
+    public function apply(): void
     {
         $ccIds = Yii::$app->getModule('live')->getLegitimateContentContainerIds($this->user, false);
 

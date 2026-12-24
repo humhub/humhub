@@ -21,7 +21,7 @@ class ProfileStreamQuery extends ContentContainerStreamQuery
     /**
      * @inheritdoc
      */
-    public function beforeApplyFilters()
+    public function beforeApplyFilters(): void
     {
         $this->removeFilterHandler(ContentContainerStreamFilter::class);
 

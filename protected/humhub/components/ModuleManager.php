@@ -144,7 +144,7 @@ class ModuleManager extends Component
      *
      * Loads all enabled moduleId's from database
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -170,7 +170,7 @@ class ModuleManager extends Component
      * @see ModuleAutoLoader::bootstrap
      *
      */
-    public function registerBulk(array $configs)
+    public function registerBulk(array $configs): void
     {
         foreach ($configs as $basePath => $config) {
             $this->register($basePath, $config);
@@ -689,7 +689,7 @@ class ModuleManager extends Component
     /**
      * Flushes module manager cache
      */
-    public function flushCache()
+    public function flushCache(): void
     {
         Yii::$app->cache->delete(ModuleDiscoveryService::CACHE_ID);
         Yii::$app->runtimeCache->delete(Module::CACHE_KEY_IS_ENABLED);

@@ -27,7 +27,7 @@ class AdminClientCardActions extends CardHeaderActions
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->addEntry(new MenuLink([
             'id' => 'add-client',

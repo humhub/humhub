@@ -107,7 +107,7 @@ class View extends \yii\web\View
      * @param string $title
      * @param bool $prepend
      */
-    public function setPageTitle($title, $prepend = false)
+    public function setPageTitle($title, $prepend = false): void
     {
         $this->_pageTitle = ($prepend) ? $title . ' - ' . $this->_pageTitle : $title;
     }
@@ -142,7 +142,7 @@ class View extends \yii\web\View
      * ]);
      * ```
      */
-    public function registerJsConfig($module, $params = null)
+    public function registerJsConfig($module, $params = null): void
     {
         if (is_array($module)) {
             foreach ($module as $moduleId => $value) {
@@ -417,7 +417,7 @@ class View extends \yii\web\View
     /**
      * @inheritdoc
      */
-    public function registerJsFile($url, $options = [], $key = null)
+    public function registerJsFile($url, $options = [], $key = null): void
     {
         // An ES module is one module per URL: the modules importing it name it without a query
         $cacheBustedUrl = ($options['type'] ?? null) === 'module' ? $url : $this->addCacheBustQuery($url);
@@ -434,7 +434,7 @@ class View extends \yii\web\View
     /**
      * @inheritdoc
      */
-    public function registerCssFile($url, $options = [], $key = null)
+    public function registerCssFile($url, $options = [], $key = null): void
     {
         $cacheBustedUrl = $this->addCacheBustQuery($url);
         foreach (static::$preload as $fileName) {
@@ -480,32 +480,32 @@ class View extends \yii\web\View
         return $url;
     }
 
-    public function setStatusMessage($type, $message)
+    public function setStatusMessage($type, $message): void
     {
         Yii::$app->getSession()->setFlash('view-status', [$type => $message]);
     }
 
-    public function saved()
+    public function saved(): void
     {
         $this->success(Yii::t('base', 'Saved'));
     }
 
-    public function info($message)
+    public function info($message): void
     {
         $this->setStatusMessage('info', $message);
     }
 
-    public function success($message)
+    public function success($message): void
     {
         $this->setStatusMessage('success', $message);
     }
 
-    public function error($message)
+    public function error($message): void
     {
         $this->setStatusMessage('error', $message);
     }
 
-    public function warn($message)
+    public function warn($message): void
     {
         $this->setStatusMessage('warn', $message);
     }
@@ -639,7 +639,7 @@ class View extends \yii\web\View
      * Sets the currently active viewContext.
      * @since 1.7
      */
-    public function setViewContext($vctx)
+    public function setViewContext($vctx): void
     {
         static::$viewContext = $vctx;
     }

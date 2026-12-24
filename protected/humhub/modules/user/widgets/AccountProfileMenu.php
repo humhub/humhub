@@ -24,7 +24,7 @@ class AccountProfileMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $categories = Yii::$app->user->getIdentity()->profile->getFormCategories();
         $current = (int)Yii::$app->request->get('category', array_key_first($categories) ?? 0);

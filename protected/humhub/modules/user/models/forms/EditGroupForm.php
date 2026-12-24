@@ -30,7 +30,7 @@ class EditGroupForm extends Group
     /**
      * @inheritdoc
      */
-    public function afterFind()
+    public function afterFind(): void
     {
         parent::afterFind();
 
@@ -85,7 +85,7 @@ class EditGroupForm extends Group
         return $scenarios;
     }
 
-    public function validateTypeGroups()
+    public function validateTypeGroups(): void
     {
         if ($this->type === self::TYPE_SUBGROUP) {
             $this->parent = (array)$this->parent;
@@ -147,7 +147,7 @@ class EditGroupForm extends Group
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if (Yii::$app->user->can(ManageGroups::class)) {
             $this->updateManagers();

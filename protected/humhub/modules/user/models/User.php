@@ -248,7 +248,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * Validate attribute username
      * @param string $attribute
      */
-    public function validateForbiddenUsername($attribute, $params)
+    public function validateForbiddenUsername($attribute, $params): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
@@ -264,7 +264,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      *
      * @param string $attribute
      */
-    public function validateTimeZone($attribute, $params)
+    public function validateTimeZone($attribute, $params): void
     {
         if (!in_array($this->$attribute, DateTimeZone::listIdentifiers())) {
             $this->$attribute = null;
@@ -648,7 +648,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * After Save Addons
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         // Make sure we get an direct User model instance
         // (e.g. not UserEditForm) for search rebuild
@@ -1030,7 +1030,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      * @param bool true - force user to change password, false - don't require to change password
      * @since 1.8
      */
-    public function setMustChangePassword($state = true)
+    public function setMustChangePassword($state = true): void
     {
         if ($state) {
             $this->getSettings()->set('mustChangePassword', true);

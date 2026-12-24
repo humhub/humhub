@@ -40,7 +40,7 @@ class FileManager extends Component
      * @param string|array|File $files of File records or comma separeted list of file guids or single File record
      * @param bool $steal steal when already assigned to other record
      */
-    public function attach($files, $steal = false)
+    public function attach($files, $steal = false): void
     {
         if (!$files) {
             return;

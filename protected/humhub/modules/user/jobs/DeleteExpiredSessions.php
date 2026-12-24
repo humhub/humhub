@@ -22,7 +22,7 @@ class DeleteExpiredSessions extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         foreach (Session::find()->where(['<', 'expire', time()])->each() as $session) {
             $session->delete();

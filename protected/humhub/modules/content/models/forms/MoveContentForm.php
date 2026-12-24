@@ -29,7 +29,7 @@ class MoveContentForm extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->content = Content::findOne(['id' => $this->id]);
     }
@@ -52,7 +52,7 @@ class MoveContentForm extends Model
         ];
     }
 
-    public function validateTarget($attribute, $params, $validator)
+    public function validateTarget($attribute, $params, $validator): void
     {
         $targetContainer = $this->getTargetContainer();
 

@@ -49,7 +49,7 @@ class FileContent extends File
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         parent::afterSave($insert, $changedAttributes);
         $this->setStoredFileContent($this->newFileContent, true);

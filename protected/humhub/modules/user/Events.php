@@ -70,7 +70,7 @@ class Events extends BaseObject
         SudoMode::forCurrentUser()?->recordConfirmation();
     }
 
-    public static function onContentDelete($event)
+    public static function onContentDelete($event): void
     {
         /** @var ContentActiveRecord $content */
         $content = $event->sender;
@@ -84,7 +84,7 @@ class Events extends BaseObject
      *
      * @param \yii\base\Event $event
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         $integrityController = $event->sender;
 
@@ -186,7 +186,7 @@ class Events extends BaseObject
      *
      * @param \yii\base\Event $event
      */
-    public static function onHourlyCron($event)
+    public static function onHourlyCron($event): void
     {
         Yii::$app->queue->push(new jobs\DeleteExpiredSessions());
     }
@@ -196,7 +196,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onTopMenuInit($event)
+    public static function onTopMenuInit($event): void
     {
         if (Yii::$app->user->isGuest) {
             return;

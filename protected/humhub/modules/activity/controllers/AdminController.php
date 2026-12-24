@@ -39,7 +39,7 @@ class AdminController extends Controller
         ]);
     }
 
-    public function actionResetAllUsers()
+    public function actionResetAllUsers(): void
     {
         $this->forcePostRequest();
         $model = new MailSummaryForm();

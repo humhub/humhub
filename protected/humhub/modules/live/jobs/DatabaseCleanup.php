@@ -24,7 +24,7 @@ class DatabaseCleanup extends LongRunningActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         if (Yii::$app->live->driver instanceof Poll) {
             Live::deleteAll(['<', 'created_at', time() - Yii::$app->live->driver->maxLiveEventAge]);

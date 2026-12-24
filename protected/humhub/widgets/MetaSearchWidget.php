@@ -63,7 +63,7 @@ class MetaSearchWidget extends JsWidget
      *
      * @param string|MetaSearchProviderInterface $searchProvider
      */
-    public function addProvider($provider)
+    public function addProvider($provider): void
     {
         $this->providers[] = $provider;
     }

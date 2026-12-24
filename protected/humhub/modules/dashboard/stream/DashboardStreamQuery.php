@@ -18,7 +18,7 @@ class DashboardStreamQuery extends ContentContainerStreamQuery
     /**
      * @inheritDoc
      */
-    public function beforeApplyFilters()
+    public function beforeApplyFilters(): void
     {
         if (empty($this->user)) {
             $this->addFilterHandler(Module::getModuleInstance()->guestFilterClass);

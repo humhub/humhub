@@ -32,7 +32,7 @@ class Application extends \yii\console\Application implements ApplicationInterfa
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (version_compare(PHP_VERSION, $this->minSupportedPhpVersion, '<')) {
             throw new Exception(sprintf(

@@ -26,7 +26,7 @@ use yii\base\BaseObject;
 
 class Events extends BaseObject
 {
-    public static function onWallEntryControlsInit($event)
+    public static function onWallEntryControlsInit($event): void
     {
         /** @var ContentActiveRecord $record */
         $record = $event->sender->object;
@@ -36,7 +36,7 @@ class Events extends BaseObject
         }
     }
 
-    public static function onSpaceSettingMenuInit($event)
+    public static function onSpaceSettingMenuInit($event): void
     {
         /** @var DefaultMenu $menu */
         $menu = $event->sender;
@@ -54,7 +54,7 @@ class Events extends BaseObject
     /**
      * @param $event UserEvent
      */
-    public static function onProfileSettingMenuInit($event)
+    public static function onProfileSettingMenuInit($event): void
     {
         if (Yii::$app->user->isGuest || !Yii::$app->getModule('user')->settings->get('auth.allowUserTopics', true)) {
             return;
@@ -75,14 +75,14 @@ class Events extends BaseObject
         }
     }
 
-    public static function onDashboardSidebarInit($event)
+    public static function onDashboardSidebarInit($event): void
     {
         /** @var DashboardSidebar $sidebar */
         $sidebar = $event->sender;
         $sidebar->addWidget(TopicSidebar::class, [], ['sortOrder' => 100]);
     }
 
-    public static function onSpaceSidebarInit($event)
+    public static function onSpaceSidebarInit($event): void
     {
         /** @var SpaceSidebar $sidebar */
         $sidebar = $event->sender;

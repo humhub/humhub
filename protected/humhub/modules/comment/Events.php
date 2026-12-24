@@ -14,7 +14,7 @@ use yii\base\Event;
 
 class Events extends Component
 {
-    public static function onContentDelete(Event $event)
+    public static function onContentDelete(Event $event): void
     {
         /** @var ContentActiveRecord $sender */
         $sender = $event->sender;
@@ -28,7 +28,7 @@ class Events extends Component
      * On hard delete of a Content record without a polymorphic content object
      * (e.g. cleaned up by the IntegrityController), delete all its comments too.
      */
-    public static function onContentHardDelete(ContentEvent $event)
+    public static function onContentHardDelete(ContentEvent $event): void
     {
         foreach (Comment::findAll(['content_id' => $event->content->id]) as $comment) {
             $comment->delete();
@@ -44,7 +44,7 @@ class Events extends Component
         return true;
     }
 
-    public static function onIntegrityCheck(Event $event)
+    public static function onIntegrityCheck(Event $event): void
     {
         $integrityController = $event->sender;
         $integrityController->showTestHeadline('Comment Module (' . Comment::find()->count() . ' entries)');
@@ -77,7 +77,7 @@ class Events extends Component
      *
      * @param Event $event
      */
-    public static function onWallEntryLinksInit($event)
+    public static function onWallEntryLinksInit($event): void
     {
         if ($event->sender->object->content === null) {
             return;
@@ -98,7 +98,7 @@ class Events extends Component
      *
      * @param Event $event
      */
-    public static function onWallEntryAddonInit($event)
+    public static function onWallEntryAddonInit($event): void
     {
         /** @var WallEntryAddons $wallEntryAddons */
         $wallEntryAddons = $event->sender;
@@ -126,7 +126,7 @@ class Events extends Component
      * @param Event $event
      * @since 1.20
      */
-    public static function onFileChanged($event)
+    public static function onFileChanged($event): void
     {
         /** @var File $file */
         $file = $event->sender;

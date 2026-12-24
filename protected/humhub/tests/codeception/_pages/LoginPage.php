@@ -28,7 +28,7 @@ class LoginPage extends BasePage
      * @param string $username
      * @param string $password
      */
-    public function login($username, $password)
+    public function login($username, $password): void
     {
         if (method_exists($this->actor, 'executeJS')) {
             // `humhub.user.login.js` pre-fills the field with the value remembered in the session
@@ -55,7 +55,7 @@ class LoginPage extends BasePage
         $this->actor->click('#login-button');
     }
 
-    public function selfInvite($email)
+    public function selfInvite($email): void
     {
         $this->actor->amOnRoute('/' . $this->registerRoute);
         $this->actor->fillField('Invite[email]', $email);

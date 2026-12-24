@@ -47,7 +47,7 @@ class UserDeleteForm extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if ($this->user->status == User::STATUS_SOFT_DELETED) {
             $this->deleteContributions = true;

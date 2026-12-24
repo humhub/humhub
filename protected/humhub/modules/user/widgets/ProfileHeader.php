@@ -37,7 +37,7 @@ class ProfileHeader extends Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         /**
          * Try to autodetect current user by controller

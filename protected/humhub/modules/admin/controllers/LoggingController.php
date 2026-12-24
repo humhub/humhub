@@ -28,7 +28,7 @@ class LoggingController extends Controller
      */
     public $adminOnly = false;
 
-    public function init()
+    public function init(): void
     {
         $this->appendPageTitle(Yii::t('AdminModule.base', 'Logging'));
         $this->subLayout = '@admin/views/layouts/information';

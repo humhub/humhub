@@ -17,7 +17,7 @@ class PurgeDeletedContents extends LongRunningActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         foreach (Content::findAll(['content.state' => Content::STATE_DELETED]) as $content) {
             $record = $content->getPolymorphicRelation();

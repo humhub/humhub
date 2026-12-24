@@ -21,7 +21,7 @@ class DisableModuleJob extends ActiveJob implements ExclusiveJobInterface
         return "module.$this->moduleId.disable";
     }
 
-    public function run()
+    public function run(): void
     {
         Yii::$app->moduleManager->getModule($this->moduleId)->disable();
     }

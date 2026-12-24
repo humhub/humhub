@@ -283,7 +283,7 @@ class AcceptanceTester extends BaseTester
         }
     }
 
-    public function enableModule($guid, $moduleId)
+    public function enableModule($guid, $moduleId): void
     {
         $this->amOnSpace($guid, '/space/manage/module');
         $this->seeElement('.enable-module-' . $moduleId);

@@ -57,7 +57,7 @@ class WallEntryIcons extends BaseStack
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         // Before EVENT_INIT, so a module can remove one of them
         $this->addWidget(UpdatedIcon::class, ['model' => $this->object], ['sortOrder' => 100]);

@@ -24,7 +24,7 @@ class AppearanceMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $canEditSettings = Yii::$app->user->can(ManageSettings::class);
 

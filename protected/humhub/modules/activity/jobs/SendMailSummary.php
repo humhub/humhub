@@ -30,7 +30,7 @@ class SendMailSummary extends LongRunningActiveJob implements ExclusiveJobInterf
         return static::class . $this->interval;
     }
 
-    public function run()
+    public function run(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('activity');

@@ -28,7 +28,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onConsoleApplicationInit($event)
+    public static function onConsoleApplicationInit($event): void
     {
         if (!Module::isMarketplaceEnabled()) {
             return;
@@ -38,14 +38,14 @@ class Events extends BaseObject
         $application->controllerMap['module'] = commands\MarketplaceController::class;
     }
 
-    public static function onHourlyCron()
+    public static function onHourlyCron(): void
     {
         Yii::$app->queue->push(new jobs\PeActiveCheckJob());
         Yii::$app->queue->push(new jobs\ModuleCleanupsJob());
         Yii::$app->queue->push(new jobs\RefreshPendingModuleUpdateCountJob());
     }
 
-    public static function onAccountTopMenuInit($event)
+    public static function onAccountTopMenuInit($event): void
     {
         if (!Module::isMarketplaceEnabled()
             || !Yii::$app->user->isAdmin()
@@ -68,7 +68,7 @@ class Events extends BaseObject
         ]));
     }
 
-    public static function onMetaSearchInit($event)
+    public static function onMetaSearchInit($event): void
     {
         if (!Module::isMarketplaceEnabled()
             || !Yii::$app->user->isAdmin()

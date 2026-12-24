@@ -103,7 +103,7 @@ class Module extends \humhub\components\Module
         return $legitimation;
     }
 
-    public function refreshLegitimateContentContainerIds(User $user)
+    public function refreshLegitimateContentContainerIds(User $user): void
     {
         Yii::$app->cache->delete(self::$legitimateCachePrefix . $user->id);
         $this->getLegitimateContentContainerIds($user);

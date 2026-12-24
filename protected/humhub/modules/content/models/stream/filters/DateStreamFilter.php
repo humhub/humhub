@@ -49,14 +49,14 @@ class DateStreamFilter extends StreamQueryFilter
         ];
     }
 
-    public function validateDateFrom()
+    public function validateDateFrom(): void
     {
         if ($this->isFilteredFrom() && $this->isFilteredTo() && $this->dateFrom > $this->dateTo) {
             $this->addError(self::CATEGORY_FROM, Yii::t('ContentModule.base', 'Date "From" should be before "To"!'));
         }
     }
 
-    public function apply()
+    public function apply(): void
     {
         if ($this->isFilteredFrom()) {
             $this->query->andWhere(['>=', 'content.created_at', $this->dateFrom . ' 00:00:00']);

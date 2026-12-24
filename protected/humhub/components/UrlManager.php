@@ -24,7 +24,7 @@ class UrlManager extends \yii\web\UrlManager
      */
     public static $cachedLastContainerRecord;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

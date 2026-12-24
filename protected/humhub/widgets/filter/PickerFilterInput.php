@@ -99,7 +99,7 @@ class PickerFilterInput extends FilterInput
     /**
      * @inheritdoc
      */
-    public function prepareOptions()
+    public function prepareOptions(): void
     {
         parent::prepareOptions();
 

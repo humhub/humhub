@@ -49,7 +49,7 @@ class QueueHelper extends BaseObject
         return true;
     }
 
-    public static function markAsQueued($jobQueueId, ExclusiveJobInterface $job)
+    public static function markAsQueued($jobQueueId, ExclusiveJobInterface $job): void
     {
         $queueExclusive = QueueExclusive::findOne(['id' => $job->getExclusiveJobId()]);
         if ($queueExclusive === null) {

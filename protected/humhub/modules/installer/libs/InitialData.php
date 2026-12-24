@@ -30,7 +30,7 @@ use yii\helpers\Url;
  */
 class InitialData
 {
-    public static function bootstrap()
+    public static function bootstrap(): void
     {
         // Seems database is already initialized
         if (Yii::$app->settings->get('paginationSize') == 10) {

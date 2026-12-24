@@ -54,7 +54,7 @@ class UploadAction extends Action
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         Yii::$app->response->format = 'json';
     }

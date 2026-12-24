@@ -87,7 +87,7 @@ class ApproveUserForm extends Model
      * @throws ForbiddenHttpException
      * @throws NotFoundHttpException
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -340,7 +340,7 @@ class ApproveUserForm extends Model
      * Sets the subject and message attribute texts for user decline
      * @return void
      */
-    public function setSendMessageDefaults()
+    public function setSendMessageDefaults(): void
     {
         Yii::$app->i18n->setUserLocale($this->user);
 
@@ -372,7 +372,7 @@ class ApproveUserForm extends Model
      * Sets the subject and message attribute texts for user approval
      * @return void
      */
-    public function setApprovalDefaults()
+    public function setApprovalDefaults(): void
     {
         Yii::$app->i18n->setUserLocale($this->user);
 
@@ -409,7 +409,7 @@ class ApproveUserForm extends Model
      * Sets the subject and message attribute texts for user decline
      * @return void
      */
-    public function setDeclineDefaults()
+    public function setDeclineDefaults(): void
     {
         Yii::$app->i18n->setUserLocale($this->user);
 

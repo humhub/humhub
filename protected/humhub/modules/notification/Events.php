@@ -36,7 +36,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         $integrityChecker = $event->sender;
         $integrityChecker->showTestHeadline('Notification Module (' . Notification::find()->count() . ' entries)');
@@ -65,7 +65,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onCronDailyRun($event)
+    public static function onCronDailyRun($event): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('notification');
@@ -89,7 +89,7 @@ class Events extends BaseObject
      * @param Event $event
      * @since 1.20
      */
-    public static function onCronHourlyRun($event)
+    public static function onCronHourlyRun($event): void
     {
         $controller = $event->sender;
 
@@ -111,7 +111,7 @@ class Events extends BaseObject
         ]);
     }
 
-    public static function onLayoutAddons($event)
+    public static function onLayoutAddons($event): void
     {
         if (Yii::$app->request->isPjax) {
             $event->sender->addWidget(widgets\UpdateNotificationCount::class);

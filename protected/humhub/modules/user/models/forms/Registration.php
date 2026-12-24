@@ -81,7 +81,7 @@ class Registration extends HForm
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (Yii::$app->getModule('user')->settings->get('auth.needApproval')) {
             $this->enableUserApproval = true;

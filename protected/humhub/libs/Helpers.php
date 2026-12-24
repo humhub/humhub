@@ -177,7 +177,7 @@ class Helpers
      *
      * @since 1.2.1
      */
-    public static function SqlMode($event)
+    public static function SqlMode($event): void
     {
         /* set sql_mode only for mysql */
         if ($event->sender->driverName == 'mysql') {

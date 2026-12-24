@@ -119,7 +119,7 @@ class LdapSettings extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->loadSaved();
@@ -148,7 +148,7 @@ class LdapSettings extends Model
      *
      * @param string $attribute
      */
-    public function validateStoredPassword($attribute)
+    public function validateStoredPassword($attribute): void
     {
         /** @var SettingsManager $settings */
         $settings = Yii::$app->getModule('ldap')->settings;
@@ -217,7 +217,7 @@ class LdapSettings extends Model
      *
      * @return bool|void
      */
-    public function loadSaved()
+    public function loadSaved(): void
     {
         /** @var SettingsManager $settings */
         $settings = Yii::$app->getModule('ldap')->settings;

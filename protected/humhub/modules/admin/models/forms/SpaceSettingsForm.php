@@ -135,7 +135,7 @@ class SpaceSettingsForm extends Model
     /**
      * This validator function checks the defaultSpaceGuid.
      */
-    public function checkSpaceGuid($attribute, $params)
+    public function checkSpaceGuid($attribute, $params): void
     {
         if (!empty($this->defaultSpaceGuid)) {
             foreach ($this->defaultSpaceGuid as $spaceGuid) {

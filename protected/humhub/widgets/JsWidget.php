@@ -113,7 +113,7 @@ class JsWidget extends Widget
      * Sets some default data options required by all widgets as the widget implementation
      * and the widget events and initialization trigger.
      */
-    public function setDefaultOptions()
+    public function setDefaultOptions(): void
     {
         // Set event data
         foreach ($this->events as $event => $handler) {

@@ -26,7 +26,7 @@ class AuthenticationController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->setActionTitles([
             'basic' => Yii::t('AdminModule.base', 'Basic'),

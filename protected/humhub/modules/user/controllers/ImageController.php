@@ -25,7 +25,7 @@ class ImageController extends ContainerImageController
 {
     public $validContentContainerClasses = [User::class];
 
-    public function init()
+    public function init(): void
     {
         $legacyUserGuid = Yii::$app->request->get('userGuid');
 

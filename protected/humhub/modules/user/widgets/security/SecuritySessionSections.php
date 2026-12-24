@@ -17,7 +17,7 @@ use humhub\modules\user\widgets\SettingsSectionStack;
  */
 class SecuritySessionSections extends SettingsSectionStack
 {
-    public function init()
+    public function init(): void
     {
         $this->addWidget(BrowserSessionsSection::class, [], ['sortOrder' => 100]);
 

@@ -33,7 +33,7 @@ class Menu extends LeftNavigation
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (!$this->space) {
             $this->space = ContentContainerHelper::getCurrent(Space::class);

@@ -71,7 +71,7 @@ class ViewMeta extends BaseObject
     /**
      * Called by View to register Tags before rendering
      */
-    public function registerMetaTags()
+    public function registerMetaTags(): void
     {
         $this->setDefaults();
         $this->addMetaTags();
@@ -79,7 +79,7 @@ class ViewMeta extends BaseObject
         $this->registerTwitterMetaTags();
     }
 
-    public function setContent(ContentActiveRecord $content)
+    public function setContent(ContentActiveRecord $content): void
     {
         $this->content = $content;
     }

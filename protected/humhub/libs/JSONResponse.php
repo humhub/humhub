@@ -43,7 +43,7 @@ class JSONResponse extends BaseObject
         return $this;
     }
 
-    public function success($success = true)
+    public function success($success = true): void
     {
         $this->result[static::RESULT_KEY_SUCCESS] = $success;
     }

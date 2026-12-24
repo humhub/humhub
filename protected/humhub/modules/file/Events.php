@@ -32,7 +32,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onWallEntryAddonInit($event)
+    public static function onWallEntryAddonInit($event): void
     {
         $event->sender->addWidget(widgets\ShowFiles::class, ['object' => $event->sender->object], ['sortOrder' => 5]);
     }
@@ -44,7 +44,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onCronDailyRun($event)
+    public static function onCronDailyRun($event): void
     {
 
         $controller = $event->sender;
@@ -64,7 +64,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         $integrityController = $event->sender;
         $integrityController->showTestHeadline('File Module (' . File::find()->count() . ' entries)');
@@ -83,7 +83,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onBeforeActiveRecordDelete($event)
+    public static function onBeforeActiveRecordDelete($event): void
     {
         /** @var ActiveRecord $record */
         $record = $event->sender;

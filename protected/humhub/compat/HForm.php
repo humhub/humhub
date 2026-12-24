@@ -137,7 +137,7 @@ class HForm extends \yii\base\Component
         return !$hasErrors;
     }
 
-    public function clearErrors()
+    public function clearErrors(): void
     {
         if ($this->primaryModel !== null) {
             $this->primaryModel->clearErrors();

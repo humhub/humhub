@@ -362,7 +362,7 @@ class Module extends \humhub\components\Module
      * Set default group
      * @param int
      */
-    public function setDefaultGroup($id)
+    public function setDefaultGroup($id): void
     {
         $group = Group::findOne(['id' => $id]);
         if ($group && !$group->is_admin_group && !$group->is_default_group) {

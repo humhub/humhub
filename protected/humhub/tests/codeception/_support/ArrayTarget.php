@@ -21,13 +21,13 @@ class ArrayTarget extends Target
     /**
      * @inheritDoc
      */
-    public function export()
+    public function export(): void
     {
         $this->messageStore = array_merge($this->messageStore, $this->messages);
         $this->messages = [];
     }
 
-    public function flush()
+    public function flush(): void
     {
         $this->messageStore = [];
     }

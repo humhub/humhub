@@ -79,7 +79,7 @@ class Topic extends ContentTag
      * @param Content $content target content
      * @param int[]|int|Topic|Topic[] $topics either a single or array of topics or topic Ids to add.
      */
-    public static function attach(ContentOwner $contentOwner, $topics)
+    public static function attach(ContentOwner $contentOwner, $topics): void
     {
         $content = $contentOwner->getContent();
 
@@ -121,7 +121,7 @@ class Topic extends ContentTag
         (new ContentTagService($content))->addTags($result);
     }
 
-    public static function convertToGlobal(?string $containerType = null, ?string $topicName = null)
+    public static function convertToGlobal(?string $containerType = null, ?string $topicName = null): void
     {
         $transaction = Yii::$app->db->beginTransaction();
         try {

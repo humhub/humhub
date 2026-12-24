@@ -35,7 +35,7 @@ class SpaceMemberTable extends DataTableWidget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->title = Yii::t('SpaceModule.manage', 'Members');

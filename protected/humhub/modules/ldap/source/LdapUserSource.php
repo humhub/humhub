@@ -42,7 +42,7 @@ class LdapUserSource extends BaseUserSource
      */
     public ?string $connectionId = null;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

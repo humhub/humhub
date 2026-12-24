@@ -72,7 +72,7 @@ class OnlineModuleManager extends Component
      * @throws InvalidConfigException
      * @throws ServerErrorHttpException
      */
-    public function install($moduleId)
+    public function install($moduleId): void
     {
         /** @var Module $marketplaceModule */
         $marketplaceModule = Yii::$app->getModule('marketplace');
@@ -274,7 +274,7 @@ class OnlineModuleManager extends Component
      * @throws HttpException
      * @throws InvalidConfigException
      */
-    public function update($moduleId)
+    public function update($moduleId): void
     {
         if (!$this->isMarketplaceModule($moduleId)) {
             $this->throwError($moduleId, 'Module is not located in the marketplace module directory.');

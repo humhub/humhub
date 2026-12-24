@@ -34,7 +34,7 @@ class ApprovalController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->subLayout = '@admin/views/layouts/user';
         $this->appendPageTitle(Yii::t('AdminModule.base', 'Approval'));

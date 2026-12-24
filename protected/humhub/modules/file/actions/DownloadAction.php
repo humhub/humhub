@@ -63,7 +63,7 @@ class DownloadAction extends Action
      * @inheritdoc
      * @throws HttpException
      */
-    public function init()
+    public function init(): void
     {
         $guid = Yii::$app->request->get('guid');
         $token = Yii::$app->request->get('token');
@@ -110,7 +110,7 @@ class DownloadAction extends Action
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $fileName = $this->getFileName();
         $mimeType = $this->file->store->mimeType($this->variant);

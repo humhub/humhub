@@ -21,7 +21,7 @@ use Yii;
  */
 class Events
 {
-    public static function onDashboardSidebarInit($event)
+    public static function onDashboardSidebarInit($event): void
     {
         if (Yii::$app->user->isGuest) {
             return;
@@ -34,7 +34,7 @@ class Events
         }
     }
 
-    public static function onUserBeforeLogin($event)
+    public static function onUserBeforeLogin($event): void
     {
         $user = $event->identity;
 

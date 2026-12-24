@@ -52,7 +52,7 @@ class UserController extends Controller
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -475,7 +475,7 @@ class UserController extends Controller
         return $this->render('delete', ['model' => $model]);
     }
 
-    public function checkUserAccess(?User $user = null)
+    public function checkUserAccess(?User $user = null): void
     {
         if (!$user instanceof User) {
             throw new HttpException(404, Yii::t('AdminModule.user', 'User not found!'));

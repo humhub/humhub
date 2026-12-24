@@ -23,7 +23,7 @@ class HttpClient extends Client
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         $this->transport = new CurlTransport();
         parent::init();
@@ -32,7 +32,7 @@ class HttpClient extends Client
     /**
      * @inheritDoc
      */
-    public function beforeSend($request)
+    public function beforeSend($request): void
     {
         $request->setOptions(CURLHelper::getOptions());
         parent::beforeSend($request);

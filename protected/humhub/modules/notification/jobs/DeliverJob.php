@@ -79,7 +79,7 @@ class DeliverJob extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $user = User::findOne(['id' => $this->userId]);
         if ($user === null) {

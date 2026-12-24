@@ -130,7 +130,7 @@ class UUIDValidator extends StringValidator
      */
     public ?bool $formatWithCurlyBrackets = false;
 
-    public function init()
+    public function init(): void
     {
         $this->message ??= Yii::t('base', '{attribute} must be a string (UUID) or null; {type} given.');
 
@@ -147,7 +147,7 @@ class UUIDValidator extends StringValidator
         parent::init();
     }
 
-    public function validateAttribute($model, $attribute)
+    public function validateAttribute($model, $attribute): void
     {
         $value = $model->$attribute;
 

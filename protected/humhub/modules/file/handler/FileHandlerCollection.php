@@ -53,7 +53,7 @@ class FileHandlerCollection extends Component
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -83,7 +83,7 @@ class FileHandlerCollection extends Component
     /**
      * @param \humhub\modules\file\components\BaseFileHandler $handler
      */
-    public function register(BaseFileHandler $handler)
+    public function register(BaseFileHandler $handler): void
     {
         $handler->file = $this->file;
         $this->handlers[] = $handler;

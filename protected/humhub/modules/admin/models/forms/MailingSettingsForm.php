@@ -40,7 +40,7 @@ class MailingSettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -87,7 +87,7 @@ class MailingSettingsForm extends Model
      *
      * @param string $attribute
      */
-    public function validateDsn($attribute)
+    public function validateDsn($attribute): void
     {
         $settingsManager = Yii::$app->settings;
 
@@ -180,7 +180,7 @@ class MailingSettingsForm extends Model
      *
      * @param string $attribute
      */
-    public function validateStoredPassword($attribute)
+    public function validateStoredPassword($attribute): void
     {
         $settingsManager = Yii::$app->settings;
 

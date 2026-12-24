@@ -115,7 +115,7 @@ class ExportResult extends BaseObject
      * @param string $file destination file name (may content path alias).
      * @throws \PhpOffice\PhpSpreadsheet\Writer\Exception
      */
-    public function saveAs($file)
+    public function saveAs($file): void
     {
         $writer = IOFactory::createWriter($this->spreadsheet, ucfirst($this->writerType));
         $writer->save($file);

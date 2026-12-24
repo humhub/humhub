@@ -17,7 +17,7 @@ class ChangeContentVisibilityJob extends LongRunningActiveJob
 
     public int $visibility;
 
-    public function run()
+    public function run(): void
     {
         /** @var Content[] $contents */
         $contents = Content::find()

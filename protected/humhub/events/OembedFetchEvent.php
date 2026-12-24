@@ -18,13 +18,13 @@ class OembedFetchEvent extends Event
         return $this->result;
     }
 
-    public function setProviders($providers)
+    public function setProviders($providers): void
     {
         $this->providers = $providers;
         $this->setResult();
     }
 
-    public function setResult($result = null)
+    public function setResult($result = null): void
     {
         if ($result) {
             $this->result = $result;

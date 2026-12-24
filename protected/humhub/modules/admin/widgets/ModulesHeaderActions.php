@@ -29,7 +29,7 @@ class ModulesHeaderActions extends PageHeaderActions
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (MarketplaceModule::isMarketplaceEnabled() && Yii::$app->user->can(ManageModules::class)) {
             $this->addEntry(new MenuLink([

@@ -18,7 +18,7 @@ class PublishScheduledContents extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         $now = new DateTime('now', new DateTimeZone('UTC'));
 

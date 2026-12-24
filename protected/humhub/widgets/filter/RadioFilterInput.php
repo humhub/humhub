@@ -36,7 +36,7 @@ class RadioFilterInput extends CheckboxFilterInput
      */
     public $radioGroup;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -64,7 +64,7 @@ class RadioFilterInput extends CheckboxFilterInput
     /**
      * @inheritdoc
      */
-    public function prepareOptions()
+    public function prepareOptions(): void
     {
         parent::prepareOptions();
         $this->options['data-action-click'] = $this->clickAction;

@@ -44,7 +44,7 @@ class ImageHelper
      * @param $file File|string
      * @throws InvalidConfigException
      */
-    public static function fixJpegOrientation($image, $file)
+    public static function fixJpegOrientation($image, $file): void
     {
         if ($file instanceof File) {
             if ($file->mime_type !== 'image/jpeg') {
@@ -97,7 +97,7 @@ class ImageHelper
      * @param $file File
      * @since 1.7
      */
-    public static function downscaleImage($file)
+    public static function downscaleImage($file): void
     {
         if (!str_starts_with((string) $file->mime_type, 'image/')) {
             return;

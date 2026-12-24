@@ -46,7 +46,7 @@ class FileValidator extends \yii\validators\FileValidator
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('file');
@@ -98,13 +98,13 @@ class FileValidator extends \yii\validators\FileValidator
     /**
      * @inheritdoc
      */
-    public function validateAttribute($model, $attribute)
+    public function validateAttribute($model, $attribute): void
     {
         $this->validateFileName($model, $attribute);
         parent::validateAttribute($model, $attribute);
     }
 
-    public function validateFileName($model, $attribute)
+    public function validateFileName($model, $attribute): void
     {
         if ($model instanceof File) {
             $pattern = Yii::$app->moduleManager->getModule('file')->fileNameValidationPattern;

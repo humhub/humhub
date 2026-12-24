@@ -163,7 +163,7 @@ class UploadInput extends JsWidget
      */
     public array $fileList = [];
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

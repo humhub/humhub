@@ -166,7 +166,7 @@ class PermissionManager extends Component
     /**
      * Clears access cache
      */
-    public function clear()
+    public function clear(): void
     {
         $this->_access = [];
         $this->_groupPermissions = [];
@@ -184,7 +184,7 @@ class PermissionManager extends Component
      * @throws InvalidConfigException
      * @throws Throwable
      */
-    public function setGroupState($groupId, $permission, $state)
+    public function setGroupState($groupId, $permission, $state): void
     {
         $permission = (is_string($permission)) ? Yii::createObject($permission) : $permission;
         $record = $this->getGroupStateRecord($groupId, $permission);

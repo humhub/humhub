@@ -109,7 +109,7 @@ trait ApplicationTrait
     /**
      * @param string|array $value the homepage URL
      */
-    public function setHomeUrl($value)
+    public function setHomeUrl($value): void
     {
         $this->_homeUrl = $value;
     }

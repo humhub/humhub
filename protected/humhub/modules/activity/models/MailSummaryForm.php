@@ -257,7 +257,7 @@ class MailSummaryForm extends Model
     /**
      * Resets all settings stored for all current user
      */
-    public function resetAllUserSettings()
+    public function resetAllUserSettings(): void
     {
         ContentContainerSetting::deleteAll(['AND',
             ['module_id' => static::getModule()->id],

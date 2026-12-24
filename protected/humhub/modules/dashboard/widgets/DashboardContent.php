@@ -20,7 +20,7 @@ class DashboardContent extends Widget
      */
     public $showProfilePostForm = false;
 
-    public function run()
+    public function run(): void
     {
         if ($this->showProfilePostForm) {
             echo Form::widget(['contentContainer' => $this->contentContainer]);

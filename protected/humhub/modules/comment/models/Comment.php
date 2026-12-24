@@ -89,7 +89,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
         return parent::beforeDelete();
     }
 
-    public function afterDelete()
+    public function afterDelete(): void
     {
         if ($this->parent_comment_id !== null) {
             CommentReplyNotification::revokeReply($this);

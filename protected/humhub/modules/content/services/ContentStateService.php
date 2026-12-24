@@ -27,7 +27,7 @@ class ContentStateService extends Component
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -42,7 +42,7 @@ class ContentStateService extends Component
     /**
      * Allow a state for the Content
      */
-    public function allowState(int $state)
+    public function allowState(int $state): void
     {
         if (!in_array($state, $this->states, true)) {
             $this->states[] = $state;
@@ -52,7 +52,7 @@ class ContentStateService extends Component
     /**
      * Exclude a state from the allowed list
      */
-    public function denyState(int $state)
+    public function denyState(int $state): void
     {
         $stateIndex = array_search($state, $this->states);
         if ($stateIndex !== false) {

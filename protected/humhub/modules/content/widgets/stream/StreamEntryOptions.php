@@ -80,7 +80,7 @@ class StreamEntryOptions extends Model
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         if (!$this->viewContext) {

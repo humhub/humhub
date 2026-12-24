@@ -36,7 +36,7 @@ class ModuleMessageSource extends PhpMessageSource
      * @throws InvalidConfigException
      * @throws \yii\base\Exception
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

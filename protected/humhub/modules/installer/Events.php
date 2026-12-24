@@ -16,7 +16,7 @@ use yii\db\Connection;
  */
 class Events extends BaseObject
 {
-    public static function onConnectionAfterOpen($event)
+    public static function onConnectionAfterOpen($event): void
     {
         /** @var Connection $connection */
         $connection = $event->sender;
