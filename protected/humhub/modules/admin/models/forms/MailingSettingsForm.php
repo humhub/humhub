@@ -109,7 +109,6 @@ class MailingSettingsForm extends Model
      * are found as well. A DSN that Symfony Mailer cannot parse cannot run a command either.
      *
      * @param string $dsn
-     * @return bool
      * @since 1.19.6
      */
     public static function dsnHasCommand(string $dsn): bool

@@ -76,7 +76,6 @@ class ModuleAutoLoaderTest extends Unit
 
     /**
      * Return test cases for module loading by path
-     * @return array
      */
     public function dataModuleLoadingByPath(): array
     {

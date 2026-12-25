@@ -41,7 +41,6 @@ class MimeHelperTest extends Unit
 
     /**
      * Testcases for valid extension
-     * @return array
      */
     public static function dataValidExtension(): array
     {

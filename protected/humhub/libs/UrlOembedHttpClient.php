@@ -55,7 +55,6 @@ class UrlOembedHttpClient implements UrlOembedClient
      * Returns the application name as User-Agent header value, without control characters
      * (e.g. line breaks), which would add further headers or requests.
      *
-     * @return string
      * @since 1.19.6
      */
     protected function getUserAgent(): string
