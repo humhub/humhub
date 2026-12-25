@@ -108,7 +108,6 @@ class MailingSettingsForm extends Model
      * The DSN is parsed by Symfony Mailer itself, so nested DSNs (e.g. `failover(...)`) and encoded option names
      * are found as well. A DSN that Symfony Mailer cannot parse cannot run a command either.
      *
-     * @param string $dsn
      * @since 1.19.6
      */
     public static function dsnHasCommand(string $dsn): bool

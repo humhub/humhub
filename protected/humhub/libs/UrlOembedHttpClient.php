@@ -63,7 +63,6 @@ class UrlOembedHttpClient implements UrlOembedClient
     }
 
     /**
-     * @param $json
      * @return string|null
      */
     protected function parseJson($json)
