@@ -209,7 +209,6 @@ class ImageHelper
      * read from its header. Like [[checkMaxDimensions()]], an image whose dimensions can't be read passes.
      *
      * @param string $content the content of the image file
-     * @return bool
      * @throws Exception if the image has more megapixels than allowed
      * @since 1.20
      */

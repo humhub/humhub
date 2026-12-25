@@ -649,8 +649,6 @@ class Group extends ActiveRecord
      * applies, otherwise e.g. a ManageGroups holder could add himself to a group with ManageSettings.
      * The permissions to create spaces are admin permissions too, but are not counted here: they are
      * given to ordinary users, and holding them grants no administration rights.
-     *
-     * @return bool
      */
     private function canCurrentUserGrantAdminPermissions(): bool
     {
