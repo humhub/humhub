@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #9025: Status messages shown after a redirect are now escaped for the inline script they are output in
 - Fix #9011: The unsent text of a create form no longer shows up in the create form of another content type
 - Fix: Files with brackets in the name or alternative text are attached to the post or comment, and not deleted when it is edited
 - Fix: Old emoji shortcodes are not replaced in links, lists and addresses like `a;b;c` or `00:1a:cd:ee`

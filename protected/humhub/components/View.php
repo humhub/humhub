@@ -536,10 +536,11 @@ class View extends \yii\web\View
                 // message travels as a JSON string literal instead of being HTML-encoded
                 // and interpolated into one - the latter needed a `&quot;` strip to stay
                 // syntactically valid, which silently dropped every double quote from the
-                // message.
+                // message. htmlEncode() keeps a `</script>` in the message from ending the
+                // inline script.
                 $value = trim((string)array_values($viewStatus)[0]);
                 $this->registerJs(
-                    'humhub.modules.ui.status.' . $type . '(' . Json::encode($value) . ')',
+                    'humhub.modules.ui.status.' . $type . '(' . Json::htmlEncode($value) . ')',
                     View::POS_END,
                     'viewStatusMessage',
                 );
