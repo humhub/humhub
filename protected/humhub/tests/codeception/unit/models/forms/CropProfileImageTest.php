@@ -6,6 +6,8 @@
  * @license   https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\models\forms;
 
 use humhub\models\forms\CropProfileImage;

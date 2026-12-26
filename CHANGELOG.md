@@ -5,6 +5,7 @@ HumHub Changelog
 -------------------
 - Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
 - Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
+- Enh #9015: Tests: `declare(strict_types=1)` in the remaining tests
 - Enh #9014: Code: param and return types on closures and arrow functions
 - Enh #9013: Code: `=== []` over `empty()` on arrays
 - Enh #9012: Dev: Rector keeps class names in migrations as strings

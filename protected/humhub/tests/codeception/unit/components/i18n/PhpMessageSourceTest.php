@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\i18n;
 
 use humhub\components\i18n\PhpMessageSource;
