@@ -3,7 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
-- Fix: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
+- Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
 - Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
 - Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
 - Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
