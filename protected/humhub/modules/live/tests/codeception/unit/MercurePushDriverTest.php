@@ -126,7 +126,7 @@ class MercurePushDriverTest extends HumHubDbTestCase
         $exactTopics = array_column($exact->authorization_details[0]->topics, 'match');
         static::assertCount(100, $exactTopics);
         static::assertSame($exactTopics, $legacy->mercure->subscribe);
-        static::assertSame([], array_filter($exact->authorization_details[0]->topics, fn($topic) => isset($topic->match_type)));
+        static::assertSame([], array_filter($exact->authorization_details[0]->topics, fn($topic): bool => isset($topic->match_type)));
 
         $legitimation[Content::VISIBILITY_PUBLIC][] = 200002;
         [$grouped, $legacy] = $this->getSubscriberClaims($legitimation, $ownerId);
@@ -175,9 +175,9 @@ class MercurePushDriverTest extends HumHubDbTestCase
         $previousLogger = Yii::getLogger();
         Yii::setLogger(new Logger(['flushInterval' => 0]));
         $category = MercurePushDriver::class . '::warnAboutOmittedTopics';
-        $countWarnings = static fn() => count(array_filter(
+        $countWarnings = static fn(): int => count(array_filter(
             Yii::getLogger()->messages,
-            static fn($message) => $message[2] === $category,
+            static fn($message): bool => $message[2] === $category,
         ));
         $initialCount = $countWarnings();
         $ownerIds = [500001, 500002];

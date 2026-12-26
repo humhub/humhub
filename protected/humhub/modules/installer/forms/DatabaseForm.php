@@ -71,7 +71,7 @@ class DatabaseForm extends Model
             ['password', 'safe'],
             ['port', 'integer'],
             // The name is put into the DSN and SQL statements as it is
-            ['database', 'match', 'pattern' => '/^[\w$-]+$/u', 'when' => fn($model) => !$model->isFixed('database'), 'enableClientValidation' => false],
+            ['database', 'match', 'pattern' => '/^[\w$-]+$/u', 'when' => fn($model): bool => !$model->isFixed('database'), 'enableClientValidation' => false],
             ['create', 'in', 'range' => [0, 1]],
         ];
     }

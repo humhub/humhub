@@ -320,7 +320,7 @@ class BaseType extends Model
         }
 
         // Show the error at the longest setting
-        $lengths = array_map(fn($value) => strlen(Json::encode($value)), $config);
+        $lengths = array_map(fn($value): int => strlen(Json::encode($value)), $config);
         arsort($lengths);
         $this->addError(array_key_first($lengths), Yii::t('UserModule.profile', 'The field type settings are too long!'));
 
