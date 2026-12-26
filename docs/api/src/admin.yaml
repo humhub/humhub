@@ -524,7 +524,8 @@ paths:
       description: |
         One page of the OAuth clients, for those who may manage the settings. A row's `id` is the
         client's; its cells are `name` (with the client id), `type`, `status` and `createdAt`; the
-        HumHub app offers no actions. Without `sort`, the HumHub app first, then by name.
+        HumHub app offers no actions, nor does a client with full access or without a consent page to
+        anyone but system administrators. Without `sort`, the HumHub app first, then by name.
       parameters:
         - name: q
           in: query

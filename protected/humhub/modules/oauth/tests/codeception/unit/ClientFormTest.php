@@ -200,22 +200,23 @@ class ClientFormTest extends HumHubDbTestCase
         $this->assertTrue($form->validate());
     }
 
-    public function testPrivilegedValuesStayWhenOthersEditTheClient(): void
+    public function testPrivilegedClientsAreManagedBySystemAdminsOnly(): void
     {
-        $form = $this->form(['scopes' => ['full'], 'skipConsent' => true]);
+        $admin = User::findOne(['id' => 1]);
+        $other = User::findOne(['id' => 2]);
+
+        foreach ([['scopes' => ['full']], ['skipConsent' => true]] as $privileged) {
+            $form = $this->form($privileged);
+            $this->assertTrue($form->save());
+            $this->assertTrue($form->client->canBeManagedBy($admin));
+            $this->assertFalse($form->client->canBeManagedBy($other));
+        }
+
+        $form = $this->form();
         $this->assertTrue($form->save());
+        $this->assertTrue($form->client->canBeManagedBy($other));
 
-        $edit = new ClientForm(Client::findOne(['id' => $form->client->id]), User::findOne(['id' => 2]), ['scenario' => ClientForm::SCENARIO_ADMIN]);
-        $this->assertTrue($edit->hasLockedFullAccess());
-        $this->assertSame([], $edit->scopes);
-        // No scope has to be chosen, and none can replace `full`
-        $edit->setAttributes(['name' => 'Renamed', 'scopes' => ['spaces:read']]);
-        $this->assertTrue($edit->save(), implode(', ', $edit->getErrorSummary(true)));
-
-        $client = Client::findOne(['id' => $form->client->id]);
-        $this->assertSame('Renamed', $client->name);
-        $this->assertSame(['full'], $client->getAllowedScopes());
-        $this->assertSame(1, (int)$client->skip_consent);
+        $this->assertFalse(Client::findByClientId(Client::SYSTEM_CLIENT_ID)->canBeManagedBy($admin));
     }
 
     public function testClientIsRestrictedToGroups(): void

@@ -9,7 +9,9 @@
 namespace humhub\modules\oauth\models;
 
 use humhub\components\ActiveRecord;
+use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\Module;
+use humhub\modules\user\models\User;
 use Yii;
 
 /**
@@ -102,6 +104,24 @@ class Client extends ActiveRecord
     public function getAllowedScopes(): array
     {
         return self::decodeList($this->scopes);
+    }
+
+    /**
+     * Whether the client has a value only system administrators may set: `full` or skipping the consent.
+     */
+    public function isPrivileged(): bool
+    {
+        return $this->skip_consent || in_array(ScopeRegistry::FULL, $this->getAllowedScopes(), true);
+    }
+
+    /**
+     * Whether a user who may manage the settings may edit and delete the client: never the system client, a privileged
+     * one only system administrators. Whoever changes its redirect URIs and its secret receives the access its users
+     * granted.
+     */
+    public function canBeManagedBy(User $user): bool
+    {
+        return $this->type !== self::TYPE_SYSTEM && (!$this->isPrivileged() || $user->isSystemAdmin());
     }
 
     /**
