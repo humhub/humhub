@@ -19,6 +19,11 @@ return RectorConfig::configure()
             __DIR__ . '/protected/humhub/migrations/*',
             __DIR__ . '/protected/humhub/modules/*/migrations/*',
         ],
+        // modules extend these classes and override their methods without a return type
+        \Rector\TypeDeclaration\Rector\Class_\AddTestsVoidReturnTypeWhereNoReturnRector::class => [
+            __DIR__ . '/protected/humhub/tests/codeception/_support/*',
+            __DIR__ . '/protected/humhub/modules/*/tests/codeception/_support/*',
+        ],
         \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class => [
             __DIR__ . '/protected/humhub/modules/space/tests/codeception/functional/MailInviteCest.php',
         ],
@@ -78,6 +83,7 @@ return RectorConfig::configure()
         \Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector::class,
         \Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector::class,
+        \Rector\TypeDeclaration\Rector\Class_\AddTestsVoidReturnTypeWhereNoReturnRector::class,
     ])
     // no changes on the current code, registered to keep it that way
     ->withRules([
