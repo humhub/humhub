@@ -25,7 +25,7 @@ permissions:
 
 jobs:
     tests:
-        name: PHP ${{ matrix.php }}-${{ matrix.db.engine }}-${{ matrix.db.version }}
+        name: PHP ${{ matrix.php }}-${{ matrix.db.engine }}-${{ matrix.db.version }} (${{ matrix.shard }}/2)
         env:
             extensions: curl, intl, pdo, pdo_mysql, zip, exif, fileinfo, mbstring, gd, ldap
             key: cache-v2
@@ -48,6 +48,9 @@ jobs:
                 php: ${{ fromJson(inputs.php) }}
 
                 db: ${{ fromJson(inputs.databases) }}
+
+                # Each job runs one half of every suite
+                shard: [1, 2]
 
         services:
             db:
@@ -148,13 +151,13 @@ jobs:
               run: sleep 5 && curl --fail --head http://127.0.0.1:8080/index-test.php
 
             - name: Run test suite
-              run: npx grunt test -build -env=github
+              run: npx grunt test -build -env=github --options="--shard=${{ matrix.shard }}/2"
 
             - name: Upload Codeception Output
               if: failure()
               uses: actions/upload-artifact@v7
               with:
-                name: codeception-output-php${{ matrix.php }}-${{ matrix.db.engine }}-${{ matrix.db.version }}
+                name: codeception-output-php${{ matrix.php }}-${{ matrix.db.engine }}-${{ matrix.db.version }}-${{ matrix.shard }}
                 path: |
                   protected/humhub/tests/codeception/_output/*
                   protected/humhub/modules/*/tests/codeception/_output/*
