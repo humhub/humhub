@@ -47,6 +47,35 @@ class PostHiddenFilesTest extends HumHubDbTestCase
         $this->assertTrue($this->isAttached(Post::findOne(['id' => $post->id]), $file));
     }
 
+    public function testBracketsInTheNameKeepTheFile(): void
+    {
+        $this->becomeUser('User2');
+
+        foreach (['![Photo \\[1\\].jpg](file-guid:%s "Photo [1].jpg")', '[Photo [1].jpg](file-guid:%s)'] as $link) {
+            $file = $this->createFile(['show_in_stream' => 0]);
+            $post = $this->createPost('Text ' . sprintf($link, $file->guid));
+            $this->assertTrue($this->isAttached($post, $file), $link);
+        }
+
+        $file = $this->createFile(['show_in_stream' => 0]);
+        $post = $this->createPost('Text ![Plan](file-guid:' . $file->guid . ')');
+        $this->edit($post, 'Text ![Plan \\[new\\]](file-guid:' . $file->guid . ')');
+        $this->assertInstanceOf(File::class, File::findOne(['guid' => $file->guid]));
+    }
+
+    public function testEditKeepsAFileTheTextStillNames(): void
+    {
+        $this->becomeUser('User2');
+
+        $file = $this->createFile(['show_in_stream' => 0]);
+        $post = $this->createPost('Text ![Plan](file-guid:' . $file->guid . ')');
+
+        // No link for the server, whatever the browser makes of it
+        $this->edit($post, 'Text ![Plan [a [b]]](file-guid:' . strtoupper($file->guid) . ')');
+
+        $this->assertInstanceOf(File::class, File::findOne(['guid' => $file->guid]));
+    }
+
     public function testEditDoesNotAttachHiddenFileMissingInMessage(): void
     {
         $this->becomeUser('User2');

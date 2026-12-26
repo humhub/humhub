@@ -146,7 +146,7 @@ class Comment extends ContentAddonActiveRecord implements ContentOwner
      */
     private function deleteRemovedFiles(?string $oldMessage): void
     {
-        $removedGuids = array_diff(FileExtension::getFileGuids($oldMessage), FileExtension::getFileGuids($this->message));
+        $removedGuids = FileExtension::getRemovedFileGuids($oldMessage, $this->message);
         if ($removedGuids === []) {
             return;
         }

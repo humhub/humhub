@@ -70,6 +70,21 @@ class FileExtension extends RichTextLinkExtension
         return array_values(array_unique($guids));
     }
 
+    /**
+     * Returns the GUIDs of the files an edit removed from a rich text. A GUID the new text still contains in any form
+     * is not one of them, as the files are deleted then.
+     *
+     * @return string[]
+     * @since 1.20
+     */
+    public static function getRemovedFileGuids(?string $oldText, ?string $newText): array
+    {
+        return array_values(array_filter(
+            static::getFileGuids($oldText),
+            static fn(string $guid): bool => stripos((string) $newText, $guid) === false,
+        ));
+    }
+
     public static function buildFileLink(File $file): string
     {
 

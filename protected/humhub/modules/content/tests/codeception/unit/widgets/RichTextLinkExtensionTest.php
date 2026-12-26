@@ -156,6 +156,40 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
         static::assertEquals('extensionId', $matches[0]->getExtensionId());
     }
 
+    public function testParseLinkExtensionWithBracketsInText(): void
+    {
+        $texts = [
+            // As the editor writes the name of a file
+            'Photo \\[1\\].jpg',
+            'a \\] b',
+            'a \\\\',
+            // Also a link in the browser
+            'Photo [1].jpg',
+            '[draft] a [b] [c \\] d]',
+        ];
+
+        foreach ($texts as $label) {
+            foreach (['', '!'] as $prefix) {
+                $text = 'x ' . $prefix . '[' . $label . '](my-extension:extensionId "title") y';
+                $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
+                static::assertCount(1, $matches, $text);
+                static::assertSame($label, $matches[0]->getText());
+                static::assertSame('extensionId', $matches[0]->getExtensionId());
+                static::assertSame('title', $matches[0]->getTitle());
+                static::assertSame('x  y', RichTextLinkExtension::replaceLinkExtension($text, 'my-extension', fn($match): string => ''));
+            }
+        }
+    }
+
+    public function testParseLinkExtensionInTextOfLink(): void
+    {
+        // As in the browser, the inner link is the link
+        $text = '[a [Text](my-extension:inner) b](my-extension:outer)';
+        $matches = RichTextLinkExtension::scanLinkExtension($text, 'my-extension');
+        static::assertCount(1, $matches);
+        static::assertSame('inner', $matches[0]->getExtensionId());
+    }
+
     public function testParseLinkExtensionStartsAtLastUnescapedBracket(): void
     {
         // As in the rich text renderer of the browser, "[a " is no part of the link
@@ -190,6 +224,10 @@ class RichTextLinkExtensionTest extends HumHubDbTestCase
             // Unclosed link extensions
             '![)](my-extension:' . str_repeat('"', 130000),
             '![)](my-extension:' . str_repeat('a', 130000),
+            str_repeat('[a', 65000) . '])',
+            '[' . str_repeat('[a]', 43000) . ')',
+            str_repeat('[[a]', 32000) . ')',
+            '[' . str_repeat('\\]', 65000) . ')',
             str_repeat('[', 100) . ')](my-extension:' . str_repeat('"', 130000),
         ];
 

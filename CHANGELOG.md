@@ -4,6 +4,7 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Fix #9011: The unsent text of a create form no longer shows up in the create form of another content type
+- Fix: Files with brackets in the name or alternative text are attached to the post or comment, and not deleted when it is edited
 - Fix: WebDAV locks need the right to change the file, and the size of the clients' temporary files is limited
 - Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
 - Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
