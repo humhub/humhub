@@ -298,7 +298,6 @@ class GroupController extends Controller
      * Returns the ids of the default spaces of the group the current user may manage,
      * see EditGroupForm::canManageDefaultSpace(), or null if he may manage all of them.
      *
-     * @param EditGroupForm $group
      * @return int[]|null
      */
     private function getManageableDefaultSpaceIds(EditGroupForm $group): ?array

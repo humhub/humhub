@@ -135,7 +135,7 @@ class UserSourceService
     public function canChangePassword(): bool
     {
         $allowed = $this->getUserSource()->getAllowedAuthClientIds();
-        return empty($allowed) || in_array('local', $allowed, true);
+        return $allowed === [] || in_array('local', $allowed, true);
     }
 
     public function canDeleteAccount(): bool
@@ -155,7 +155,7 @@ class UserSourceService
     public function isAuthClientAllowed(string $clientId): bool
     {
         $allowed = $this->getUserSource()->getAllowedAuthClientIds();
-        return empty($allowed) || in_array($clientId, $allowed, true);
+        return $allowed === [] || in_array($clientId, $allowed, true);
     }
 
     /**
