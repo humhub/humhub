@@ -46,7 +46,7 @@ class PickerFilterInput extends FilterInput
     protected function initFromRequest()
     {
         $filters = Yii::$app->request->get($this->category);
-        if (!is_array($filters) || empty($filters)) {
+        if (!is_array($filters) || $filters === []) {
             return;
         }
 

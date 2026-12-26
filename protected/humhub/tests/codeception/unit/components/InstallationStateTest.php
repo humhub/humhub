@@ -204,7 +204,7 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testDatabaseWithoutSettingTableIsNotUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 // A database that exists on every server and has no `setting` table
                 'dsn' => preg_replace('/dbname=[^;]*/', 'dbname=information_schema', $db->dsn),
@@ -212,7 +212,7 @@ class InstallationStateTest extends HumHubDbTestCase
                 'password' => $db->password,
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A database without tables is not an outage');
                 $this->assertTrue($state->hasState(InstallationState::STATE_DATABASE_CONFIGURED));
                 $this->assertFalse($state->hasState(InstallationState::STATE_DATABASE_CREATED));
@@ -227,13 +227,13 @@ class InstallationStateTest extends HumHubDbTestCase
     public function testInstallerIsNotOfferedWhileDatabaseIsUnreachable()
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
                 'username' => 'humhub',
                 'password' => 'humhub',
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $module = Yii::$app->getModule('installer');
                 $controller = new SetupController('setup', $module);
                 $originalController = Yii::$app->controller;

@@ -3,8 +3,12 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
 - Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
 - Enh #9015: Tests: `declare(strict_types=1)` in the remaining tests
+- Enh #9014: Code: param and return types on closures and arrow functions
+- Enh #9013: Code: `=== []` over `empty()` on arrays
+- Enh #9012: Dev: Rector keeps class names in migrations as strings
 - Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
 - Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
 - Fix #9006: The pager shows chevrons for the first, previous, next and last page, no longer the same icon for first and previous, and for next and last
@@ -16,6 +20,7 @@ HumHub Changelog
 - Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
 - Enh #8998: Dev: Codeception tests in CI keep their database in memory
+- Enh: Code: removed `@param` and `@return` tags that repeat the native type
 - Enh #8995: Tests: faster logins of test users
 - Enh #8993: Dev: Codeception tests in CI run without Xdebug, a new push to a pull request cancels its outdated run
 - Chng #8991: Tests: updated PHPUnit to 11 and the Codeception modules, removed unused `codeception/specify`

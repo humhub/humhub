@@ -44,7 +44,7 @@ class ReassignGroupDefaultSpaces extends ActiveJob implements ExclusiveJobInterf
 
         $groupSpaces = $group->groupSpaces;
         if ($this->spaceIds !== null) {
-            $groupSpaces = array_filter($groupSpaces, fn(GroupSpace $groupSpace) => in_array($groupSpace->space_id, $this->spaceIds));
+            $groupSpaces = array_filter($groupSpaces, fn(GroupSpace $groupSpace): bool => in_array($groupSpace->space_id, $this->spaceIds));
         }
 
         foreach ($group->getAllGroupUsers()->each() as $groupUser) {
