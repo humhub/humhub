@@ -73,7 +73,7 @@ class ActiveQueryActivity extends ActiveQuery
     public function excludeBlockedUsers(User $user): static
     {
         $blockedUserIds = $user->getBlockedUserIds();
-        if (!empty($blockedUserIds)) {
+        if ($blockedUserIds !== []) {
             $this->andWhere(['NOT IN', 'activity.created_by', $blockedUserIds]);
         }
 

@@ -61,7 +61,7 @@ class HForm extends \yii\base\Component
 
     public function __construct(public $definition = [], public $primaryModel = null, array $config = [])
     {
-        if (!empty($config)) {
+        if ($config !== []) {
             Yii::configure($this, $config);
         }
 

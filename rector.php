@@ -74,6 +74,7 @@ return RectorConfig::configure()
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertNotOperatorRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector::class,
+        \Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector::class,
     ])
     ->withConfiguredRule(
         RenameClassRector::class,
