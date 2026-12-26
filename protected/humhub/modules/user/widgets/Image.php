@@ -65,7 +65,7 @@ class Image extends BaseImage
 
         $this->imageOptions['data-contentcontainer-id'] = $this->user->contentcontainer_id;
 
-        $this->imageOptions['alt'] = Yii::t('base', 'Profile picture of {displayName}', ['displayName' => Html::encode($this->user->displayName)]);
+        $this->imageOptions['alt'] = Yii::t('base', 'Profile picture of {displayName}', ['displayName' => $this->user->displayName]);
         $html = Html::img($this->user->image, $this->imageOptions);
 
         $isOnlineService = new IsOnlineService($this->user);

@@ -124,6 +124,16 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has((new PreviewImage())->getId()));
     }
 
+    public function testPreviewImageAltIsEncodedOnce()
+    {
+        $file = $this->createImageFile($this->createJpeg(40, 20));
+        $file->file_name = 'Sample "A" & B.jpg';
+
+        $html = (new PreviewImage())->render($file);
+
+        $this->assertStringContainsString('alt="Sample &quot;A&quot; &amp; B.jpg"', $html);
+    }
+
     private function requireImagick(): void
     {
         // The GD driver drops the ICC profile of an image
