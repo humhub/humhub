@@ -332,7 +332,7 @@ class View extends \yii\web\View
             if (!empty($this->js[self::POS_LOAD])) {
                 $scripts[] = implode("\n", $this->js[self::POS_LOAD]);
             }
-            if (!empty($scripts)) {
+            if ($scripts !== []) {
                 $lines[] = Html::script(implode("\n", $scripts));
             }
         } else {

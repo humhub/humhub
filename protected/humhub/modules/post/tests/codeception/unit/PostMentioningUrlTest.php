@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\post;
 
 use humhub\modules\post\widgets\Form;

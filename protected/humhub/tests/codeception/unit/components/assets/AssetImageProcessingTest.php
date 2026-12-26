@@ -6,6 +6,8 @@
  * @license   https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\assets;
 
 use humhub\components\assets\AssetImage;
@@ -125,7 +127,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         Image::$driver = [Image::DRIVER_GD2];
         Image::setImagine(null);
 
-        $this->restoreDriver = static function () use ($driver) {
+        $this->restoreDriver = static function () use ($driver): void {
             Image::$driver = $driver;
             Image::setImagine(null);
         };

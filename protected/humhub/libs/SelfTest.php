@@ -1061,7 +1061,7 @@ class SelfTest
                 }
             }
 
-            if (empty($foundLegacyConfigKeys)) {
+            if ($foundLegacyConfigKeys === []) {
                 $checks[] = [
                     'title' => $title,
                     'state' => 'OK',

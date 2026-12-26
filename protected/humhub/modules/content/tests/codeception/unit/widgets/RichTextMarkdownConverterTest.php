@@ -325,7 +325,7 @@ class RichTextMarkdownConverterTest extends HumHubDbTestCase
                 RichText::convert($text(1), RichText::FORMAT_MARKDOWN);
 
                 $cache->flush();
-                $queriesOfOne = $this->countQueries(fn() => RichText::convert($text(1), RichText::FORMAT_MARKDOWN));
+                $queriesOfOne = $this->countQueries(fn(): string => RichText::convert($text(1), RichText::FORMAT_MARKDOWN));
 
                 $cache->flush();
                 $queriesOfMany = $this->countQueries(function () use ($text, $file): void {

@@ -95,8 +95,9 @@ The client ID is generated. The secret of a confidential client is shown **once*
 saving — copy it then. *Regenerate secret* replaces it; the old secret stops working at once.
 *Delete* removes the client together with all its grants.
 
-Other holders of *Manage settings* do not see *Full access* and *skip consent*; what a system
-administrator set there stays when they edit the client.
+Other holders of *Manage settings* do not see *Full access* and *skip consent*. A client that has
+one of them can only be edited, deactivated or deleted, and its secret regenerated, by a system
+administrator; the others see it in the list and can revoke its grants.
 
 The endpoints a client needs are published as OAuth metadata at
 `<base URL>/.well-known/oauth-authorization-server` (authorization, token and revocation
