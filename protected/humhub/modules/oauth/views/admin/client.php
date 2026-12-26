@@ -2,7 +2,6 @@
 
 use humhub\components\View;
 use humhub\helpers\Html;
-use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\models\forms\ClientForm;
 use humhub\modules\oauth\Module;
 use humhub\widgets\bootstrap\Button;
@@ -44,19 +43,11 @@ $action = $client->isNewRecord ? ['/oauth/admin/client'] : ['/oauth/admin/client
 <?= $form->field($model, 'postLogoutRedirectUris')->textarea(['rows' => 2, 'class' => 'form-control font-monospace'])
     ->hint(Yii::t('OauthModule.base', 'Optional. Where the app may send the user after signing them out of {name}.', ['name' => Html::encode(Yii::$app->name)])) ?>
 <?= $form->field($model, 'confidential')->checkbox() ?>
-<?php if ($model->hasLockedFullAccess()): ?>
-    <div class="mb-3">
-        <label class="form-label"><?= Html::encode($model->getAttributeLabel('scopes')) ?></label>
-        <p><?= Html::encode(ScopeRegistry::get(ScopeRegistry::FULL)->label) ?></p>
-        <div class="form-text"><?= Yii::t('OauthModule.base', 'Set by a system administrator.') ?></div>
-    </div>
-<?php else: ?>
-    <?= $form->field($model, 'scopes')->checkboxList($model->getScopeOptions()) ?>
-    <?= $this->render('@oauth/views/common/_full-scope', [
-        'listId' => Html::getInputId($model, 'scopes'),
-        'scopeOptions' => $model->getScopeOptions(),
-    ]) ?>
-<?php endif ?>
+<?= $form->field($model, 'scopes')->checkboxList($model->getScopeOptions()) ?>
+<?= $this->render('@oauth/views/common/_full-scope', [
+    'listId' => Html::getInputId($model, 'scopes'),
+    'scopeOptions' => $model->getScopeOptions(),
+]) ?>
 <?= $form->field($model, 'restrictToGroups')->checkbox()
     ->hint(Yii::t('OauthModule.base', 'Members of their subgroups included. Other users cannot sign in to it. Removing a user from the groups ends their access with the next request of the client.')) ?>
 <?= $form->field($model, 'groupIds')->widget(MultiSelect::class, [
