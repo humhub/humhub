@@ -75,6 +75,17 @@ class UploadActionTest extends HumHubDbTestCase
         $this->assertSame($comment->id, $record->id);
     }
 
+    public function testCommentOfAnotherUserUnderOwnContent(): void
+    {
+        // Post 3 was written by User1, the comment by User2
+        $this->becomeUser('User2');
+        $comment = new Comment(['message' => 'With files', 'content_id' => Post::findOne(['id' => 3])->content->id]);
+        $this->assertTrue($comment->save());
+
+        $this->becomeUser('User1');
+        $this->assertNull($this->uploadRecord(['recordId' => RecordMap::getId($comment)]));
+    }
+
     public function testContentTheUserMayNotEdit(): void
     {
         $this->becomeUser('User2');

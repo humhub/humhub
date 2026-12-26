@@ -10,6 +10,7 @@ namespace humhub\modules\file\actions;
 
 use humhub\helpers\Html;
 use humhub\models\RecordMap;
+use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\interfaces\ContentProvider;
 use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\libs\ImageHelper;
@@ -140,7 +141,13 @@ class UploadAction extends Action
 
         $record = RecordMap::getById((int)$recordId, ContentProvider::class, false);
 
-        if ($record !== null && $record->content->canEdit()) {
+        if ($record === null) {
+            return;
+        }
+
+        // The files of a comment belong to the comment, not to the content it comments on
+        $canEdit = $record instanceof ContentAddonActiveRecord ? $record->canEdit() : $record->content->canEdit();
+        if ($canEdit) {
             $this->record = $record;
         }
     }
