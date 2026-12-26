@@ -377,6 +377,7 @@ HumHub Changelog
 
 1.19.7 (Unreleased)
 -------------------
+- Fix #9024: Status messages shown after a redirect are now escaped for the inline script they are output in
 - Fix #8973: Docker images were not built for a release whose target is a commit instead of a branch; the notification now sends the branch that contains the tag
 - Fix #8981: Update from 1.17 or older: the colors of a custom LESS theme were reset to the defaults and its folder was not renamed to `.bs3.old`
 - Fix #8697: A request that changed nothing in the session overwrote what a parallel request stored in it (e.g. the user name of the two-step login)
@@ -385,6 +386,8 @@ HumHub Changelog
 - Fix #8992: No image preview for photos with a padded ICC profile (e.g. Samsung Galaxy) with libpng 1.6.47 or later; with Imagick before 3.8.1 their upload failed
 - Fix #9003: "Duplicate entry" error when two processes mapped the same record in `record_map` at the same time
 - Fix #9007: User and Space list modals now display 10 items per page by default
+- Fix #9009: The `alt` text of user and Space images, file previews and the logo was HTML-encoded twice (e.g. `&amp;amp;` for `&`)
+- Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 
 1.19.6 (December 17, 2026)
 --------------------------

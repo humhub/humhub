@@ -34,6 +34,17 @@ class ImageTest extends HumHubDbTestCase
         );
     }
 
+    public function testAltIsEncodedOnce(): void
+    {
+        $space = Space::findOne(['id' => 1]);
+        $space->name = 'Sample Space & Co';
+
+        $html = Image::widget(['space' => $space]);
+
+        $this->assertStringContainsString('alt="Sample Space &amp; Co"', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
     private function initials(?string $color): string
     {
         $space = Space::findOne(['id' => 1]);

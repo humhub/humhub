@@ -12,7 +12,7 @@ use humhub\widgets\SiteLogo;
  */
 
 if (Yii::$app->img->logo->exists()) {
-    $alt = Yii::t('base', 'Logo of {appName}', ['appName' => Html::encode(Yii::$app->name)]);
+    $alt = Yii::t('base', 'Logo of {appName}', ['appName' => Yii::$app->name]);
     $size = ['maxWidth' => $maxWidth, 'maxHeight' => $maxHeight];
     $img = Html::img(Yii::$app->img->logo->getUrl($size), ['id' => $id, 'class' => $class, 'alt' => $alt]);
 

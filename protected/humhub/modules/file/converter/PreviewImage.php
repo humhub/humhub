@@ -82,10 +82,10 @@ class PreviewImage extends BaseConverter
     protected function getAltText($file = null)
     {
         if ($file) {
-            return Html::encode($file->file_name);
+            return $file->file_name;
         }
         if ($this->file) {
-            return Html::encode($this->file->file_name);
+            return $this->file->file_name;
         }
         return '';
     }
