@@ -63,7 +63,16 @@ Older texts store emojis as shortcodes: `:grinning face:` (the picker), `:smile:
   whenever it is edited.
 
 Only names of the frozen map `extensions/emoji/legacy-shortcodes.php` are converted, never inside
-code spans or fenced code blocks. The map was generated once from the emoji libraries up to 1.19
+code spans, fenced code blocks, link and image targets or URLs. As colons and semicolons also occur in
+other text, a word or another colon directly next to the shortcode counts:
+
+| Shortcode | Converted | Kept |
+|---|---|---|
+| `;name;`, and `:name:` of up to two characters or a (hexadecimal) number | nothing attached: `(:ok:)` | `a;b;c`, `00:1a:cd:ee` |
+| `:name:` of one word | attached on one side at most: `Hi:smile:` | `foo:key:bar` |
+| any other name | always: `Hi:slightly_smiling_face:you` | |
+
+The map was generated once from the emoji libraries up to 1.19
 and never changes, as new texts contain no shortcodes. There is no bulk migration.
 
 ## Building

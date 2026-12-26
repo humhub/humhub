@@ -38,7 +38,35 @@ class RichTextEmojiExtensionTest extends HumHubDbTestCase
             'quotes in the name' => [':Japanese “free of charge” button:', '🈚'],
             'unknown name' => [':not_an_emoji: and :smile:', ':not_an_emoji: and 😄'],
             'colons of other text' => ['10:30: a:foo:smile:', '10:30: a:foo😄'],
+            'next to each other' => [':smile::smile::+1: ;smile;;heart; :de::fr:', '😄😄👍 😄❤️ 🇩🇪🇫🇷'],
+            'next to a word' => ['Hi:smile: haha:joy: :heart:you', 'Hi😄 haha😂 ❤️you'],
+            'between words' => ['Hi:slightly_smiling_face:you', 'Hi🙂you'],
+            'between words without spaces' => ['你好:smile:再见', '你好😄再见'],
+            'short names' => ['(:ok:) :a:, :100:!', '(🆗) 🅰️, 💯!'],
+            'text of a link and after it' => ['[Hi :smile:](https://example.com) :heart:', '[Hi 😄](https://example.com) ❤️'],
             'no emoji' => ['Hello: world; again', 'Hello: world; again'],
+        ];
+    }
+
+    #[DataProvider('otherTexts')]
+    public function testKeepsOtherText(string $text): void
+    {
+        $this->assertSame($text, RichTextEmojiExtension::convertEmojiToUtf8($text));
+    }
+
+    public static function otherTexts(): array
+    {
+        return [
+            'list with semicolons' => ['a;b;c and 1;id;name;100;x and de;fr;it;es and Obst;cake;sun;fire'],
+            'mac address' => ['00:1a:2b:cd:ee:ff'],
+            'ipv6 address' => ['fe80::a:b:1 and 2001:db8:a:b:100:1234:cd:1'],
+            'code outside a code span' => ['std::cout x::a::b foo:key:bar config:lock:now'],
+            'time and ratio' => ['12:100:30 1:1234:5'],
+            'link target' => ['[Docs](https://example.com/wiki/Help:smile:Start)'],
+            'link target with brackets and title' => ['[Docs](https://example.com/a_(b):smile: "Title :smile:") x'],
+            'image target' => ['![x](https://example.com/img:100:.png =100x)'],
+            'mention' => ['[Name](mention:abc "/u/name:smile:/")'],
+            'address' => ['See https://example.com/a:smile:b and <https://example.com/:heart:>'],
         ];
     }
 
