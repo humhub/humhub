@@ -360,7 +360,7 @@ trait HumHubHelperTrait
         $this->getYiiModule()->seeEmailIsSent($count);
     }
 
-    public function assertEqualsLastEmailTo($to, $strict = true): void
+    public function assertEqualsLastEmailTo($to, $strict = true)
     {
         if (is_string($to)) {
             $to = [$to];

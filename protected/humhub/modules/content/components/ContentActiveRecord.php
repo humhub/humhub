@@ -185,7 +185,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         parent::init();
         $this->attachBehavior('FollowableBehavior', Followable::class);
@@ -454,7 +454,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes): void
+    public function afterSave($insert, $changedAttributes)
     {
         // Auto follow this content
         if ($this->autoFollow) {
@@ -533,7 +533,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
     /**
      * @inheritdoc
      */
-    public function afterSoftDelete(): void
+    public function afterSoftDelete()
     {
         $this->trigger(self::EVENT_AFTER_SOFT_DELETE, new ModelEvent());
     }
@@ -552,7 +552,7 @@ class ContentActiveRecord extends ActiveRecord implements ContentOwner, Movable,
      * This method is invoked after HARD deleting a record.
      * @inheritdoc
      */
-    public function afterDelete(): void
+    public function afterDelete()
     {
         Content::findOne([
             'object_id' => $this->getPrimaryKey(),

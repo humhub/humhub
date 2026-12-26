@@ -58,7 +58,7 @@ class DefaultStreamFilter extends StreamQueryFilter
         $this->filters = (is_string($this->filters)) ? [$this->filters] : $this->filters;
     }
 
-    public function apply(): void
+    public function apply()
     {
         if ($this->isFilterActive(self::FILTER_FILES)) {
             $this->filterFile();

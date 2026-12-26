@@ -61,7 +61,7 @@ class BaseStack extends Widget
     /**
      * Initializes the sidebar widget.
      */
-    public function init(): void
+    public function init()
     {
         // Yii 2.0.11 introduced own init event
         if (version_compare(Yii::getVersion(), '2.0.11', '<')) {

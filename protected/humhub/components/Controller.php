@@ -251,7 +251,7 @@ class Controller extends \yii\web\Controller
     /**
      * @param string $title
      */
-    public function setPageTitle($title): void
+    public function setPageTitle($title)
     {
         $this->pageTitle = $title;
     }

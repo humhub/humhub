@@ -36,7 +36,7 @@ class Controller extends \humhub\components\Controller
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         $this->appendPageTitle(Yii::t('AdminModule.base', 'Administration'));
 

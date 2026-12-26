@@ -30,7 +30,7 @@ class HttpClient extends Client
     /**
      * @inheritDoc
      */
-    public function beforeSend($request): void
+    public function beforeSend($request)
     {
         $request->setOptions(CURLHelper::getOptions());
         parent::beforeSend($request);

@@ -109,7 +109,7 @@ class ContentCard extends Widget
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         parent::init();
         self::markRendered($this->view);

@@ -82,7 +82,7 @@ class ContentObjectLinks extends BaseStack
     /**
      * Initialize default widgets for Content links
      */
-    public function initDefaultWidgets(): void
+    public function initDefaultWidgets()
     {
         if (!($this->object instanceof ContentActiveRecord)) {
             return;

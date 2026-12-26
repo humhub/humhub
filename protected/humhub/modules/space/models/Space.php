@@ -251,7 +251,7 @@ class Space extends ContentContainerActiveRecord
      * @throws InvalidConfigException
      * @throws \Throwable
      */
-    public function afterSave($insert, $changedAttributes): void
+    public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
 
@@ -433,7 +433,7 @@ class Space extends ContentContainerActiveRecord
      * @param string $attribute
      * @param string $params
      */
-    public function checkVisibility($attribute, $params): void
+    public function checkVisibility($attribute, $params)
     {
         $visibility = $this->{$attribute};
 

@@ -45,7 +45,7 @@ class IntegrityController extends Controller
     /**
      * @param string $headline
      */
-    public function showTestHeadline($headline): void
+    public function showTestHeadline($headline)
     {
         $this->stdout('Validating: ', Console::FG_GREEN);
         $this->stdout($headline . "\n", Console::FG_GREY);
@@ -70,7 +70,7 @@ class IntegrityController extends Controller
     /**
      * @param string $message
      */
-    public function showWarning($message): void
+    public function showWarning($message)
     {
         $this->stdout("\tWarning: ", Console::FG_RED);
         $this->stdout($message . "\n", Console::FG_GREY);

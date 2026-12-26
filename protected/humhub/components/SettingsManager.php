@@ -142,7 +142,7 @@ class SettingsManager extends BaseSettingsManager
         return $fixedValue ?? parent::get($name, $default);
     }
 
-    public function set(string $name, $value): void
+    public function set(string $name, $value)
     {
         if (!$this->isFixed($name)) {
             parent::set($name, $value);

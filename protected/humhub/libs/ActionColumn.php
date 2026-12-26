@@ -38,7 +38,7 @@ class ActionColumn extends Column
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         parent::init();
 

@@ -93,7 +93,7 @@ class BasePermission extends BaseObject
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         parent::init();
         Event::trigger($this, self::EVENT_INIT);

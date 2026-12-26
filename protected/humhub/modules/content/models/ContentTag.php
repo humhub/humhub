@@ -125,7 +125,7 @@ class ContentTag extends ActiveRecord
      * Sets the module_id as and type.
      * Subclasses overwriting this method have to make sure to call parent::init() at the end.
      */
-    public function init(): void
+    public function init()
     {
         $this->module_id = $this->moduleId;
         if (!$this->type) {
@@ -302,7 +302,7 @@ class ContentTag extends ActiveRecord
         $addition->setTag($this);
     }
 
-    public function afterSave($insert, $changedAttributes): void
+    public function afterSave($insert, $changedAttributes)
     {
         if ($this->hasAddition()) {
             $this->addition->setTag($this);

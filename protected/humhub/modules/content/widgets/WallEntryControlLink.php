@@ -54,7 +54,7 @@ class WallEntryControlLink extends Widget
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         if (empty($this->getLabel())) {
             $this->label = ArrayHelper::remove($this->options, 'label', 'Label');

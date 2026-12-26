@@ -101,7 +101,7 @@ class StreamViewer extends JsWidget
      * @inheritdoc
      * @throws InvalidConfigException
      */
-    public function init(): void
+    public function init()
     {
         parent::init();
 

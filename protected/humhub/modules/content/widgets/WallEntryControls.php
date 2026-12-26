@@ -43,7 +43,7 @@ class WallEntryControls extends Menu
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         $this->initRenderOptions();
         parent::init();
@@ -70,7 +70,7 @@ class WallEntryControls extends Menu
         return $this->renderOptions->getViewContext();
     }
 
-    public function initControls(): void
+    public function initControls()
     {
         if ($this->renderOptions->isControlsMenuDisabled()) {
             return;

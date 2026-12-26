@@ -42,7 +42,7 @@ class FooterMenu extends Menu
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         if ($this->location === static::LOCATION_LOGIN) {
             $this->template = 'footerNavigation_login';

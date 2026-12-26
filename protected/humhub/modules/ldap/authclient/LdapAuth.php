@@ -38,7 +38,7 @@ class LdapAuth extends BaseFormClient
      */
     public $clientId;
 
-    public function init(): void
+    public function init()
     {
         parent::init();
 

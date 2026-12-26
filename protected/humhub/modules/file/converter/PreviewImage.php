@@ -36,7 +36,7 @@ class PreviewImage extends BaseConverter
     /**
      * @inheritdoc
      */
-    public function init(): void
+    public function init()
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('file');

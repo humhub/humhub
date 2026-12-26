@@ -40,7 +40,7 @@ class ContentTagPicker extends BasePicker
      */
     public $contentContainer;
 
-    public function init(): void
+    public function init()
     {
         parent::init();
         if ($this->showDefaults) {

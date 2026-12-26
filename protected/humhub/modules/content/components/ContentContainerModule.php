@@ -153,7 +153,7 @@ class ContentContainerModule extends Module
      *
      * @param ContentContainerActiveRecord $container the content container
      */
-    public function disableContentContainer(ContentContainerActiveRecord $container): void
+    public function disableContentContainer(ContentContainerActiveRecord $container)
     {
         $this->settings->contentContainer($container)->deleteAll();
         ContentContainerPermission::deleteAll(['module_id' => $this->id, 'contentcontainer_id' => $container->contentcontainer_id]);
