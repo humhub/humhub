@@ -9,6 +9,7 @@
 namespace humhub\modules\dav;
 
 use humhub\modules\dav\components\Mount;
+use humhub\modules\dav\components\TemporaryFilePlugin;
 use humhub\modules\dav\controllers\ServerController;
 use humhub\modules\dav\events\MountsEvent;
 use humhub\modules\user\models\User;
@@ -34,8 +35,8 @@ class Module extends \humhub\components\Module
     public const EVENT_COLLECT_MOUNTS = 'collectMounts';
 
     /**
-     * @var string where requests keep files for a while: what [[TemporaryFileFilterPlugin]]
-     *      holds back from the modules (`.DS_Store`, `._*`, `~$*` …), per user
+     * @var string where requests keep files for a while: what [[TemporaryFilePlugin]] holds
+     *      back from the modules (`.DS_Store`, `._*`, `~$*` …), per user
      */
     public string $tempPath = '@runtime/dav';
 
@@ -43,6 +44,16 @@ class Module extends \humhub\components\Module
      * @var int seconds after which the daily cleanup removes such a file
      */
     public int $tempFileLifetime = 86400;
+
+    /**
+     * @var int the most bytes such a file may have; a larger one is refused
+     */
+    public int $maxTempFileSize = 5 * 1024 * 1024;
+
+    /**
+     * @var int the most bytes such files of a user take together; the oldest give way to a new one
+     */
+    public int $maxTempSizePerUser = 100 * 1024 * 1024;
 
     public static function instance(): self
     {

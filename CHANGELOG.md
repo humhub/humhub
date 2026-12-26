@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Fix: WebDAV locks need the right to change the file, and the size of the clients' temporary files is limited
 - Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
 - Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
 - Enh #9021: Dev: registered Rector rules that need no change on the current code in `rector.php`, to keep it that way

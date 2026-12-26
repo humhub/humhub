@@ -535,6 +535,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `sabre/xml`, `sabre/uri`, `sabre/http` and `sabre/event`; a module requiring core 1.20 drops
   these from its own `composer.json`. A module's `vendor/autoload.php` registers in front of
   core's, so its copies would replace core's in every request, `/dav/` included.
+  A file node implements `humhub\modules\dav\components\LockableFile`: `canLock()` tells whether
+  the user may change the file. Without it the file cannot be locked, and Finder and Microsoft
+  Office do not write it.
   New: `file\models\File::setStoredFileByPath()` stores a new version from a path on the local
   disk, streamed (`setStoredFile()` with an `UploadedFile` stores only real HTTP uploads).
 

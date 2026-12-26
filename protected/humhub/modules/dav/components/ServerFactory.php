@@ -13,14 +13,13 @@ use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\services\GrantService;
 use Sabre\DAV\Exception as DavException;
 use Sabre\DAV\Exception\NotImplemented;
-use Sabre\DAV\Locks\Plugin as LocksPlugin;
 use Sabre\DAV\Server;
 use Throwable;
 use Yii;
 
 /**
  * The Sabre server of one request: the mounts of the user under a [[RootCollection]], the
- * scope and rate checks ([[AccessPlugin]]), locks ([[LockBackend]]) and the filter for the
+ * scope and rate checks ([[AccessPlugin]]), locks ([[LockPlugin]]) and the filter for the
  * clients' own files ([[TemporaryFilePlugin]]).
  *
  * @since 1.20
@@ -38,13 +37,19 @@ final class ServerFactory
         $mounts = $module->getMounts($user);
         $access = new ScopeAccess((new GrantService())->getEffectiveScopes($grant));
 
+        $temporaryFiles = new TemporaryFilePlugin(
+            $module->getTempPath((int)$user->id),
+            $module->maxTempFileSize,
+            $module->maxTempSizePerUser,
+        );
+
         Server::$exposeVersion = false;
 
         $server = new Server(new RootCollection($mounts, $access), new NullSapi());
         $server->setBaseUri($baseUri);
         $server->addPlugin(new AccessPlugin($grant, $mounts, $access));
-        $server->addPlugin(new LocksPlugin(new LockBackend(Yii::$app->db)));
-        $server->addPlugin(new TemporaryFilePlugin($module->getTempPath((int)$user->id)));
+        $server->addPlugin(new LockPlugin(new LockBackend(Yii::$app->db, $temporaryFiles, (int)$user->id)));
+        $server->addPlugin($temporaryFiles);
         $server->addPlugin(new FolderGetPlugin());
         $server->addPlugin(new Win32PropertiesPlugin());
 

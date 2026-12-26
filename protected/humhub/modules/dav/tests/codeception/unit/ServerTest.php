@@ -16,6 +16,7 @@ use humhub\modules\dav\controllers\ServerController;
 use humhub\modules\dav\events\MountsEvent;
 use humhub\modules\dav\Module;
 use humhub\modules\dav\tests\codeception\_support\DavTestClient;
+use humhub\modules\dav\tests\codeception\_support\TestDirectory;
 use humhub\modules\oauth\components\ScopeRegistry;
 use humhub\modules\oauth\events\ScopesEvent;
 use humhub\modules\oauth\models\Grant;
@@ -33,6 +34,7 @@ use yii\db\Query;
 use yii\helpers\FileHelper;
 use yii\log\Logger;
 use yii\web\Request;
+use yii\web\Response;
 
 /**
  * The endpoint once a token authenticated: what a token may reach, the limits, and what the
@@ -79,7 +81,7 @@ class ServerTest extends HumHubDbTestCase
     public function collectMounts(MountsEvent $event): void
     {
         $dir = $this->dir;
-        $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn(): Directory => new Directory($dir));
+        $event->mounts[] = new Mount('test', 'test:read', 'test:write', fn(): TestDirectory => new TestDirectory($dir));
         $event->mounts[] = new Mount('other', 'other:read', 'other:write', fn(): object => new class extends Collection {
             public function getName()
             {
@@ -93,9 +95,20 @@ class ServerTest extends HumHubDbTestCase
         });
     }
 
-    private function client(array $scopes): DavTestClient
+    private function client(array $scopes, int $userId = 2): DavTestClient
     {
-        return DavTestClient::forUser(User::findOne(['id' => 2]), $scopes);
+        return DavTestClient::forUser(User::findOne(['id' => $userId]), $scopes);
+    }
+
+    private function lock(DavTestClient $client, string $path, array $headers = []): Response
+    {
+        return $client->request('LOCK', $path, $headers + ['Content-Type' => 'application/xml'], '<?xml version="1.0" encoding="utf-8"?>'
+            . '<d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope><d:locktype><d:write/></d:locktype><d:owner>test</d:owner></d:lockinfo>');
+    }
+
+    private function lockCount(): int
+    {
+        return (int)(new Query())->from('dav_lock')->count();
     }
 
     public function testTheRootListsTheMountsTheTokenMayRead(): void
@@ -127,12 +140,12 @@ class ServerTest extends HumHubDbTestCase
 
     public function testAMethodNoPluginKnowsIsNoServerError(): void
     {
-        $client = DavTestClient::forUser(User::findOne(['id' => 2]), ['full']);
+        $client = $this->client(['test:read', 'test:write']);
         $logger = Yii::getLogger();
         Yii::setLogger(new Logger(['flushInterval' => 0]));
 
         try {
-            $this->assertSame(501, $client->request('FOO', '')->statusCode);
+            $this->assertSame(501, $client->request('FOO', 'test/')->statusCode);
             $messages = Yii::getLogger()->messages;
         } finally {
             Yii::setLogger($logger);
@@ -286,10 +299,8 @@ class ServerTest extends HumHubDbTestCase
     public function testALockIsKeptAndReleased(): void
     {
         $client = $this->client(['test:read', 'test:write']);
-        $lockBody = '<?xml version="1.0" encoding="utf-8"?><d:lockinfo xmlns:d="DAV:"><d:lockscope><d:exclusive/></d:lockscope>'
-            . '<d:locktype><d:write/></d:locktype><d:owner>test</d:owner></d:lockinfo>';
 
-        $response = $client->request('LOCK', 'test/hello.txt', ['Content-Type' => 'application/xml'], $lockBody);
+        $response = $this->lock($client, 'test/hello.txt');
 
         $this->assertSame(200, $response->statusCode);
         $token = trim((string)$response->headers->get('Lock-Token'), '<>');
@@ -303,6 +314,114 @@ class ServerTest extends HumHubDbTestCase
 
         $this->assertSame(204, $client->request('UNLOCK', 'test/hello.txt', ['Lock-Token' => '<' . $token . '>'])->statusCode);
         $this->assertSame(0, (int)(new Query())->from('dav_lock')->count());
+    }
+
+    public function testAFolderCannotBeLocked(): void
+    {
+        FileHelper::createDirectory($this->dir . '/folder');
+        $client = $this->client(['test:read', 'test:write']);
+
+        foreach (['', 'test', 'test/folder'] as $path) {
+            foreach ([[], ['Depth' => 'infinity'], ['Depth' => '0']] as $headers) {
+                $this->assertSame(403, $this->lock($client, $path, $headers)->statusCode, "'$path'");
+            }
+        }
+
+        $this->assertSame(0, $this->lockCount());
+        $this->assertSame(201, $this->client(['test:read', 'test:write'], 3)->request('PUT', 'test/folder/new.txt', [], 'new')->statusCode);
+    }
+
+    public function testOnlyAFileTheUserMayChangeCanBeLocked(): void
+    {
+        file_put_contents($this->dir . '/readonly.txt', 'x');
+        $client = $this->client(['test:read', 'test:write']);
+
+        $this->assertSame(403, $this->lock($client, 'test/readonly.txt')->statusCode);
+        $this->assertSame(0, $this->lockCount());
+
+        // Nor does the token of somebody else's lock, which every reader sees, release or renew it
+        Yii::$app->db->createCommand()->insert('dav_lock', [
+            'token' => 'foreign', 'uri' => 'test/readonly.txt', 'created' => time(), 'timeout' => 1800, 'scope' => 1, 'depth' => 0,
+        ])->execute();
+        $this->assertSame(403, $client->request('UNLOCK', 'test/readonly.txt', ['Lock-Token' => '<opaquelocktoken:foreign>'])->statusCode);
+        $this->assertSame(403, $client->request('LOCK', 'test/readonly.txt', ['If' => '(<opaquelocktoken:foreign>)'])->statusCode);
+        $this->assertSame(1, $this->lockCount());
+    }
+
+    public function testALockOnANewFileCreatesIt(): void
+    {
+        $this->assertSame(201, $this->lock($this->client(['test:read', 'test:write']), 'test/new.txt')->statusCode);
+
+        $this->assertFileExists($this->dir . '/new.txt');
+        $this->assertSame(1, $this->lockCount());
+        $this->assertSame(423, $this->client(['test:read', 'test:write'], 3)->request('PUT', 'test/new.txt', [], 'x')->statusCode);
+    }
+
+    public function testTheLocksOfTheClientsOwnFilesArePerUser(): void
+    {
+        $first = $this->client(['test:read', 'test:write']);
+        $second = $this->client(['test:read', 'test:write'], 3);
+
+        $response = $this->lock($first, 'test/~$report.docx');
+        $this->assertSame(201, $response->statusCode);
+        $this->assertStringContainsString('/dav/test/~$report.docx', rawurldecode(DavTestClient::body($response)));
+        $this->assertSame(201, $this->lock($second, 'test/~$report.docx')->statusCode);
+        $this->assertSame(423, $this->lock($first, 'test/~$report.docx')->statusCode);
+
+        $token = (string)$response->headers->get('Lock-Token');
+        $this->assertSame(201, $first->request('LOCK', 'test/~$report.docx', ['If' => '(' . $token . ')'])->statusCode);
+        $this->assertSame(204, $first->request('UNLOCK', 'test/~$report.docx', ['Lock-Token' => $token])->statusCode);
+        $this->assertSame(1, $this->lockCount());
+    }
+
+    public function testNothingIsWrittenOutsideAMount(): void
+    {
+        $client = $this->client(['test:read', 'test:write']);
+
+        foreach (['._a', 'unknown/._a', 'unknown/a.txt'] as $path) {
+            $this->assertSame(403, $client->request('PUT', $path, [], 'x')->statusCode, $path);
+            $this->assertSame(403, $this->lock($client, $path)->statusCode, $path);
+        }
+        $this->assertSame(403, $client->request('COPY', 'test/hello.txt', ['Destination' => 'http://localhost/dav/unknown/._a'])->statusCode);
+
+        $this->assertSame([], glob(Module::instance()->getTempPath(2) . '/*'));
+        $this->assertSame(0, $this->lockCount());
+    }
+
+    public function testTheClientsOwnFilesAreLimited(): void
+    {
+        $module = Module::instance();
+        [$maxFile, $maxUser] = [$module->maxTempFileSize, $module->maxTempSizePerUser];
+        $module->maxTempFileSize = 10000;
+        $module->maxTempSizePerUser = 20000;
+        $client = $this->client(['test:read', 'test:write']);
+        $put = static fn(string $name, int $size): int => $client->request('PUT', 'test/' . $name, [], str_repeat('x', $size))->statusCode;
+        $files = static fn(): array => glob($module->getTempPath(2) . '/*');
+
+        try {
+            $this->assertSame(403, $put('._large', 10001));
+            $this->assertSame([], $files());
+
+            $this->assertSame(201, $put('._a', 10000));
+            array_map(static fn(string $file) => touch($file, time() - 60), $files());
+            // Too large to replace it: the previous content stays
+            $this->assertSame(403, $put('._a', 10001));
+            $this->assertSame(10000, strlen(DavTestClient::body($client->request('GET', 'test/._a'))));
+
+            $this->assertSame(201, $put('._b', 10000));
+            // Replacing a file needs no room for its old content
+            $this->assertSame(200, $put('._b', 9999));
+            $this->assertCount(2, $files());
+
+            // The oldest gives way; a small file counts as a block of the disk
+            $this->assertSame(201, $put('._c', 1));
+            $this->assertCount(2, $files());
+            $this->assertSame(404, $client->request('GET', 'test/._a')->statusCode);
+            $this->assertSame(200, $client->request('GET', 'test/._b')->statusCode);
+        } finally {
+            $module->maxTempFileSize = $maxFile;
+            $module->maxTempSizePerUser = $maxUser;
+        }
     }
 
     public function testTheRateLimitRefusesWithRetryAfter(): void

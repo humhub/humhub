@@ -105,7 +105,8 @@ A plugin of the server (`AccessPlugin`) checks every request before any other pl
 | `MOVE` | the write scope of both |
 | `POST` | refused (`405`) |
 
-`full` satisfies every scope. A missing scope answers `403` and names the scope.
+`full` satisfies every scope. A missing scope answers `403` and names the scope. A request that
+writes outside a mount (the root, an unknown name) is refused with `403`.
 
 `POST` is refused because no plugin of the endpoint handles it. It is also the one method a
 form of another site can send with the credentials a browser has cached for the endpoint.
@@ -146,6 +147,25 @@ cluster, in the schema of Sabre's PDO backend (`LockBackend`):
 - Sabre gives a lock 30 minutes;
 - the daily cron removes expired locks.
 
+A lock keeps every other user from writing, so only those who may change a file can lock and
+unlock it (`LockPlugin`). The file node answers that: it implements `LockableFile`.
+
+```php
+class FileNode extends \Sabre\DAV\File implements LockableFile
+{
+    public function canLock(): bool
+    {
+        return $this->file->content->canEdit(); // the same rule as put()
+    }
+}
+```
+
+- A file whose node does not implement the interface cannot be locked (`403`).
+- Folders and mounts cannot be locked: a lock on one would cover everything below it.
+- A `LOCK` on a path that does not exist creates an empty file, which the collection allows or
+  refuses in `createFile()`.
+- The clients' own files (below) are kept per user, and so are their locks.
+
 ## The clients' own files
 
 Clients write files for themselves next to the user's files:
@@ -160,6 +180,12 @@ Clients write files for themselves next to the user's files:
 keeps them out of the mounts. They are stored in `Module::$tempPath` (`@runtime/dav`), in a
 folder per user, so a client finds them again. They never become content. The folder is per
 user because the path of such a file names a space, not a user.
+
+No module checks these files, so their size is limited:
+
+- `Module::$maxTempFileSize` (5 MB) per file; a larger one is refused with `403`.
+- `Module::$maxTempSizePerUser` (100 MB) for all files of a user; the oldest give way to a new
+  one. A file counts at least 4 KB.
 
 The daily cron removes those older than `Module::$tempFileLifetime` (a day).
 
