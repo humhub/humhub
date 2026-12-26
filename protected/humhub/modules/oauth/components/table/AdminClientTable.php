@@ -20,7 +20,8 @@ use yii\helpers\Url;
 /**
  * The OAuth clients (Administration › Users › Settings › Apps & API Access › Clients,
  * `oauth\widgets\AdminClientTable`, rows from `GET /api/v2/admin/oauth-client`): name with the
- * client id, type, status and when created, with edit and delete — not on the HumHub app.
+ * client id, type, status and when created, with edit and delete where the viewer may manage the
+ * client ({@see Client::canBeManagedBy()}).
  *
  * Created through the DI container, so a module may replace it or change columns and actions on
  * {@see self::EVENT_INIT}.
@@ -55,7 +56,7 @@ class AdminClientTable extends DataTable
      */
     protected function actions(): array
     {
-        $editable = static fn(Client $client): bool => $client->type !== Client::TYPE_SYSTEM;
+        $editable = self::isEditable(...);
 
         return [
             new RowAction(
@@ -91,7 +92,7 @@ class AdminClientTable extends DataTable
             'name' => [
                 'text' => $model->name,
                 'subtitle' => $model->client_id,
-                'url' => $model->type !== Client::TYPE_SYSTEM ? Url::to(['/oauth/admin/client', 'id' => $model->id]) : null,
+                'url' => self::isEditable($model) ? Url::to(['/oauth/admin/client', 'id' => $model->id]) : null,
             ],
             'type' => [['text' => $model->type === Client::TYPE_SYSTEM
                 ? Yii::t('OauthModule.base', 'HumHub app')
@@ -101,6 +102,12 @@ class AdminClientTable extends DataTable
                 : ['text' => Yii::t('OauthModule.base', 'Inactive'), 'value' => AdminClientList::STATUS_INACTIVE]],
             'createdAt' => self::dateCell($model->created_at),
         ];
+    }
+
+    private static function isEditable(Client $client): bool
+    {
+        $viewer = Yii::$app->user->getIdentity();
+        return $viewer !== null && $client->canBeManagedBy($viewer);
     }
 
     /**

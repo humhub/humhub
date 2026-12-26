@@ -869,11 +869,14 @@ The edit page shows the client ID and the OpenID Connect discovery URL
 "Copy Discovery URL"); the page with a new secret shows the discovery URL as well.
 
 `full` and *skip consent* can only be set by system administrators
-(`User::isSystemAdmin()`). Other holders of `ManageSettings` neither see nor may submit them;
-when they edit a client, what a system administrator set stays.
+(`User::isSystemAdmin()`). Other holders of `ManageSettings` neither see nor may submit them,
+and a client that has one of them is out of their reach as a whole
+(`Client::canBeManagedBy()`): editing, deleting and regenerating the secret answer `403`, the
+table offers no actions. Whoever may change the redirect URIs and the secret of a client
+receives the access its users granted.
 
 A client secret needs no re-authentication: on its own it gives no access to an account (there
-is no client credentials grant), the user still has to authorize the client. Regenerating it
+is no client credentials grant), the code goes to a registered redirect URI only. Regenerating it
 is a confirmed POST. Like PATs, client secrets are never created while impersonating: saving a
 client and regenerating its secret are refused (`403`).
 

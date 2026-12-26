@@ -9,11 +9,13 @@
 namespace humhub\tests\codeception\api;
 
 use ApiTester;
+use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\oauth\models\Client;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\Module;
 use humhub\modules\oauth\services\GrantService;
 use humhub\modules\oauth\services\PersonalAccessTokenService;
+use humhub\modules\user\models\GroupPermission;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
 use Yii;
@@ -84,6 +86,36 @@ class AdminOauthApiCest
         // The HumHub app offers no actions
         $system = Client::findByClientId(Client::SYSTEM_CLIENT_ID);
         $I->seeResponseContainsJson(['results' => [['id' => $system->id, 'actions' => []]]]);
+    }
+
+    public function testPrivilegedClientsOfferNoActionsToOthers(ApiTester $I): void
+    {
+        $this->agent->updateAttributes(['skip_consent' => 1]);
+        $permission = new GroupPermission([
+            'permission_id' => (new ManageSettings())->id, 'group_id' => 2, 'module_id' => 'admin',
+            'class' => ManageSettings::class, 'state' => ManageSettings::STATE_ALLOW,
+        ]);
+        $permission->save(false);
+
+        try {
+            $I->amLoggedInAs(2);
+            $I->sendGet('admin/oauth-client', ['q' => 'agent']);
+            $I->seeResponseCodeIs(200);
+            Assert::assertSame([[]], $I->grabDataFromResponseByJsonPath('$.results[*].actions'));
+            Assert::assertSame([null], $I->grabDataFromResponseByJsonPath('$.results[*].cells.name.url'));
+            $I->sendGet('admin/oauth-client', ['q' => 'other']);
+            Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.results[0].actions')[0]);
+        } finally {
+            $permission->delete();
+        }
+    }
+
+    public function testPrivilegedClientsOfferActionsToSystemAdmins(ApiTester $I): void
+    {
+        $this->agent->updateAttributes(['skip_consent' => 1]);
+        $I->amLoggedInAs(1);
+        $I->sendGet('admin/oauth-client', ['q' => 'agent']);
+        Assert::assertCount(2, $I->grabDataFromResponseByJsonPath('$.results[0].actions')[0]);
     }
 
     public function testFiltersTheGrants(ApiTester $I): void
