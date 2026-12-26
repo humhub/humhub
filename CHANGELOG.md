@@ -26,6 +26,7 @@ HumHub Changelog
 - Chng #8984: Updated Composer dev packages: Codeception, PHP CS Fixer, Yii debug, faker and gii
 - Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
+- Enh #9022: Dev: Codeception tests in CI run in 2 jobs per PHP version
 - Enh #8998: Dev: Codeception tests in CI keep their database in memory
 - Enh: Code: removed `@param` and `@return` tags that repeat the native type
 - Enh #8995: Tests: faster logins of test users
