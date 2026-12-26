@@ -18,6 +18,7 @@ use humhub\widgets\CoreJsConfig;
 use humhub\widgets\LayoutAddons;
 use Yii;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Json;
 
 /**
  * Class View
@@ -510,11 +511,11 @@ class View extends \yii\web\View
             if (Yii::$app->getSession()->hasFlash('view-status')) {
                 $viewStatus = Yii::$app->getSession()->getFlash('view-status');
                 $type = strtolower((string)key($viewStatus));
-                $value = Html::encode(array_values($viewStatus)[0]);
-                $value = str_replace('&quot;', '', $value);
-                $value = trim($value);
+                // HTML-encoded, as the status bar inserts the message as HTML, and then
+                // JSON-encoded for the inline script
+                $value = Html::encode(trim((string)array_values($viewStatus)[0]));
                 $this->registerJs(
-                    'humhub.modules.ui.status.' . $type . '("' . $value . '")',
+                    'humhub.modules.ui.status.' . $type . '(' . Json::htmlEncode($value) . ')',
                     View::POS_END,
                     'viewStatusMessage',
                 );
