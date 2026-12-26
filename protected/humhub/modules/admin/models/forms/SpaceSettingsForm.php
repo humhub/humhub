@@ -161,9 +161,6 @@ class SpaceSettingsForm extends Model
             || Space::find()->visible()->andWhere(['space.id' => $space->id])->exists();
     }
 
-    /**
-     * @return void
-     */
     public function loadBySettings(): void
     {
         /** @var Module $module */

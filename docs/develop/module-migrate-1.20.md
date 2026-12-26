@@ -360,8 +360,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - `humhub\libs\StdClassConfig` keeps its configs in a `WeakMap`: a `StdClassConfigurable` (e.g. the file `Metadata`)
     is freed again when it is no longer used.
 - **The richtext draft backup is restored only onto the text it was typed on** (see
-  [Draft backup](concept-richtext.md#draft-backup)): in the same form (field `id`), on the same page and for the same
-  user; once the text has been saved, the draft is outdated. `humhub:content:afterSubmit` no longer resets drafts,
+  [Draft backup](concept-richtext.md#draft-backup)): in the same form (field `id` and input `name`), on the same
+  page and for the same user; once the text has been saved, the draft is outdated. `humhub:content:afterSubmit` no longer resets drafts,
   submitting the editor's form (`submit`, or a click on a `[type="submit"]`) does. A deliberate discard drops a draft: an emptied editor (`clear`) and the new `discardBackup` event on the editor's
   element, which inline edit forms (cancel and save) and a confirmed "Unsaved changes" question trigger. A module form
   with its own cancel action triggers it too: `$form.find('.humhub-ui-richtext').trigger('discardBackup')`.
@@ -535,6 +535,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `sabre/xml`, `sabre/uri`, `sabre/http` and `sabre/event`; a module requiring core 1.20 drops
   these from its own `composer.json`. A module's `vendor/autoload.php` registers in front of
   core's, so its copies would replace core's in every request, `/dav/` included.
+  A file node implements `humhub\modules\dav\components\LockableFile`: `canLock()` tells whether
+  the user may change the file. Without it the file cannot be locked, and Finder and Microsoft
+  Office do not write it.
   New: `file\models\File::setStoredFileByPath()` stores a new version from a path on the local
   disk, streamed (`setStoredFile()` with an `UploadedFile` stores only real HTTP uploads).
 

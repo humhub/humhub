@@ -58,6 +58,7 @@ class Module extends \humhub\components\Module
 
     /**
      * @var int the default pagination size of the user list lightbox
+     * @deprecated since 1.19.7. Set the pageSize property of UserListBox instead.
      * @see widgets\UserListBox
      */
     public $userListPaginationSize = 8;

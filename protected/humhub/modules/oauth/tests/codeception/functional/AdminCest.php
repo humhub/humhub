@@ -8,6 +8,7 @@
 
 namespace humhub\modules\oauth\tests\codeception\functional;
 
+use Codeception\Example;
 use FunctionalTester;
 use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\oauth\components\ScopeRegistry;
@@ -559,7 +560,6 @@ class AdminCest
     public function testOnlySystemAdminsSetFullAndSkipConsent(FunctionalTester $I): void
     {
         $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
-        $privileged = $this->adminClient(['scopes' => json_encode(['full']), 'skip_consent' => 1]);
 
         $I->amUser1();
         $I->amOnRoute('/oauth/admin/client');
@@ -581,22 +581,56 @@ class AdminCest
             'skipConsent' => '1', 'isActive' => '1',
         ]]);
         Assert::assertFalse(Client::find()->where(['name' => 'Sneaky app'])->exists());
+    }
 
-        // What a system administrator set stays
-        $I->amOnRoute('/oauth/admin/client', ['id' => $privileged->id]);
-        $I->see('Full access to your account');
-        $I->see('Set by a system administrator.');
-        $I->dontSeeElement('input[name="ClientForm[scopes][]"]');
-        $I->submitForm('#oauth-client-form', [
-            'ClientForm[name]' => 'Renamed agent',
-            'ClientForm[redirectUris]' => 'https://example.org/cb',
-            'ClientForm[confidential]' => '1',
-            'ClientForm[isActive]' => '1',
-        ]);
-        $privileged->refresh();
-        Assert::assertSame('Renamed agent', $privileged->name);
-        Assert::assertSame(['full'], $privileged->getAllowedScopes());
-        Assert::assertSame(1, (int)$privileged->skip_consent);
+    /**
+     * Whoever changes the redirect URIs and the secret of a client receives the access its users granted, so a client
+     * with a privileged value is out of reach as a whole.
+     *
+     * @example ["full", 0]
+     * @example ["content:read", 1]
+     */
+    public function testOnlySystemAdminsManagePrivilegedClients(FunctionalTester $I, Example $example): void
+    {
+        $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
+        $client = $this->adminClient(['scopes' => json_encode([$example[0]]), 'skip_consent' => $example[1]]);
+        $before = Client::findOne(['id' => $client->id])->getAttributes();
+        $values = ['ClientForm' => [
+            'name' => 'Renamed agent', 'redirectUris' => 'https://evil.example/cb', 'scopes' => [$example[0]],
+            'skipConsent' => (string)$example[1], 'confidential' => '1', 'isActive' => '1',
+        ]];
+
+        $I->amUser1();
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        $I->seeResponseCodeIs(403);
+        $this->post($I, 'oauth/admin/client', ['id' => $client->id], $values);
+        $I->seeResponseCodeIs(403);
+        $this->post($I, 'oauth/admin/regenerate-secret', ['id' => $client->id]);
+        $I->seeResponseCodeIs(403);
+        $this->post($I, 'oauth/admin/delete-client', ['id' => $client->id]);
+        $I->seeResponseCodeIs(403);
+        Assert::assertEquals($before, Client::findOne(['id' => $client->id])?->getAttributes());
+
+        $I->amAdmin(true);
+        $this->post($I, 'oauth/admin/client', ['id' => $client->id], $values);
+        Assert::assertSame('Renamed agent', Client::findOne(['id' => $client->id])->name);
+    }
+
+    public function testOthersManageOrdinaryClients(FunctionalTester $I): void
+    {
+        $I->setGroupPermission(self::USER1_GROUP, ManageSettings::class);
+        $client = $this->adminClient();
+
+        $I->amUser1();
+        $I->amOnRoute('/oauth/admin/client', ['id' => $client->id]);
+        $I->seeResponseCodeIs(200);
+        $I->submitForm('#oauth-client-form', ['ClientForm[name]' => 'Renamed agent']);
+        Assert::assertSame('Renamed agent', Client::findOne(['id' => $client->id])->name);
+        $this->post($I, 'oauth/admin/regenerate-secret', ['id' => $client->id]);
+        $I->seeResponseCodeIs(200);
+        Assert::assertFalse(Client::findOne(['id' => $client->id])->validateSecret('old-secret'));
+        $this->post($I, 'oauth/admin/delete-client', ['id' => $client->id]);
+        Assert::assertNull(Client::findOne(['id' => $client->id]));
     }
 
     public function testNoSecretIsCreatedWhileImpersonating(FunctionalTester $I): void

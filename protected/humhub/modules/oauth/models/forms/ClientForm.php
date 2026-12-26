@@ -76,8 +76,7 @@ class ClientForm extends Model
     public function rules()
     {
         return [
-            [['name', 'redirectUris'], 'required'],
-            ['scopes', 'required', 'when' => fn(): bool => !$this->hasLockedFullAccess()],
+            [['name', 'redirectUris', 'scopes'], 'required'],
             ['name', 'string', 'max' => 100],
             ['description', 'string', 'max' => 1000],
             [['confidential', 'skipConsent', 'isActive', 'restrictToGroups'], 'boolean'],
@@ -125,14 +124,6 @@ class ClientForm extends Model
     public function canSetPrivileged(): bool
     {
         return $this->scenario === self::SCENARIO_ADMIN && $this->actor->isSystemAdmin();
-    }
-
-    /**
-     * Whether the client has `full`, which the current actor cannot change: it stays when they edit the client.
-     */
-    public function hasLockedFullAccess(): bool
-    {
-        return !$this->canSetPrivileged() && in_array(ScopeRegistry::FULL, $this->client->getAllowedScopes(), true);
     }
 
     /**
@@ -307,9 +298,7 @@ class ClientForm extends Model
         $client->redirect_uris = json_encode($this->getRedirectUriList());
         $postLogoutUris = is_string($this->postLogoutRedirectUris) ? self::parseUriList($this->postLogoutRedirectUris) : [];
         $client->post_logout_redirect_uris = $postLogoutUris === [] ? null : json_encode($postLogoutUris);
-        // `full` set by a system administrator stays when someone else edits the client
-        $scopes = $this->hasLockedFullAccess() ? [ScopeRegistry::FULL] : array_values((array)$this->scopes);
-        $client->scopes = json_encode(array_values(array_unique($scopes)));
+        $client->scopes = json_encode(array_values(array_unique((array)$this->scopes)));
         $client->is_active = $this->isActive ? 1 : 0;
         $client->group_ids = $this->restrictToGroups ? json_encode($this->getSelectedGroupIds()) : null;
         if ($this->canSetPrivileged()) {

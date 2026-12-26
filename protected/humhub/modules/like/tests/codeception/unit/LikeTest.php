@@ -164,10 +164,10 @@ class LikeTest extends HumHubDbTestCase
 
         $depth = 0;
         $maxDepth = 0;
-        $onBeforeDelete = function () use (&$depth, &$maxDepth) {
+        $onBeforeDelete = function () use (&$depth, &$maxDepth): void {
             $maxDepth = max($maxDepth, ++$depth);
         };
-        $onAfterDelete = function () use (&$depth) {
+        $onAfterDelete = function () use (&$depth): void {
             $depth--;
         };
         Event::on(Like::class, Like::EVENT_BEFORE_DELETE, $onBeforeDelete);

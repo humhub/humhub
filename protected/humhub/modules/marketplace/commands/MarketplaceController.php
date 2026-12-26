@@ -69,7 +69,7 @@ class MarketplaceController extends Controller
 
         $this->heading('Installed Modules (' . count($installed) . ')');
 
-        if (empty($installed)) {
+        if ($installed === []) {
             $this->warn('No modules installed.');
             return 0;
         }
@@ -301,7 +301,7 @@ class MarketplaceController extends Controller
         $installed = ModuleDiscoveryService::findInstalledModules();
         $missing = array_diff(ModuleEnabled::getEnabledIds(), array_keys($installed));
 
-        if (!empty($missing)) {
+        if ($missing !== []) {
             $this->stdout(PHP_EOL . 'Reinstalling ' . count($missing) . ' missing module(s)...' . PHP_EOL);
 
             foreach ($missing as $moduleId) {

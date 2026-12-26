@@ -778,7 +778,7 @@ class Migration extends \yii\db\Migration
         }
 
         // enclose keys in curly brackets
-        $params = array_combine(array_map(static fn($key): string => "{{$key}}", array_keys($params)), $params);
+        $params = array_combine(array_map(static fn(int|string $key): string => "{{$key}}", array_keys($params)), $params);
 
         // replace "{key}" with "value"
         return strtr($message, $params);

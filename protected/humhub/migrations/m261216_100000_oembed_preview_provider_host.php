@@ -35,7 +35,7 @@ class m261216_100000_oembed_preview_provider_host extends Migration
 
                 $preview = preg_replace_callback(
                     '/(data-oembed-provider=")([^"]*)(")/',
-                    fn($matches) => $matches[1]
+                    fn($matches): string => $matches[1]
                         . Html::encode((string) parse_url(html_entity_decode($matches[2]), PHP_URL_HOST))
                         . $matches[3],
                     (string) $row['preview'],

@@ -4,6 +4,14 @@ HumHub Changelog
 1.20.0 (Unreleased)
 -------------------
 - Fix #9011: The unsent text of a create form no longer shows up in the create form of another content type
+- Fix: WebDAV locks need the right to change the file, and the size of the clients' temporary files is limited
+- Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
+- Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
+- Enh #9021: Dev: registered Rector rules that need no change on the current code in `rector.php`, to keep it that way
+- Enh #9015: Tests: `declare(strict_types=1)` in the remaining tests
+- Enh #9014: Code: param and return types on closures and arrow functions
+- Enh #9013: Code: `=== []` over `empty()` on arrays
+- Enh #9012: Dev: Rector keeps class names in migrations as strings
 - Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
 - Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
 - Fix #9006: The pager shows chevrons for the first, previous, next and last page, no longer the same icon for first and previous, and for next and last
@@ -15,6 +23,7 @@ HumHub Changelog
 - Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
 - Enh #8998: Dev: Codeception tests in CI keep their database in memory
+- Enh: Code: removed `@param` and `@return` tags that repeat the native type
 - Enh #8995: Tests: faster logins of test users
 - Enh #8993: Dev: Codeception tests in CI run without Xdebug, a new push to a pull request cancels its outdated run
 - Chng #8991: Tests: updated PHPUnit to 11 and the Codeception modules, removed unused `codeception/specify`
@@ -370,6 +379,9 @@ HumHub Changelog
 - Fix #8697: A request that changed nothing in the session overwrote what a parallel request stored in it (e.g. the user name of the two-step login)
 - Fix #8987: Text profile fields with a Link Prefix now generate working links, including `tel:` links for phone numbers
 - Fix: Flaky profile and banner image upload acceptance tests waited a fixed time for the uploaded image instead of until it appeared
+- Fix #8992: No image preview for photos with a padded ICC profile (e.g. Samsung Galaxy) with libpng 1.6.47 or later; with Imagick before 3.8.1 their upload failed
+- Fix #9003: "Duplicate entry" error when two processes mapped the same record in `record_map` at the same time
+- Fix #9007: User and Space list modals now display 10 items per page by default
 
 1.19.6 (December 17, 2026)
 --------------------------

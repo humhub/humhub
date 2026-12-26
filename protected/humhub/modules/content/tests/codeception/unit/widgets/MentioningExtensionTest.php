@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\content\widgets;
 
 use humhub\libs\UUID;
@@ -152,8 +154,8 @@ class MentioningExtensionTest extends HumHubDbTestCase
         };
 
         $this->assertQueriesDoNotGrow($text, [
-            'output' => fn(string $text) => $this->renderOutput($text, false),
-            'convert' => fn(string $text) => RichText::convert($text),
+            'output' => fn(string $text): string => $this->renderOutput($text, false),
+            'convert' => fn(string $text): string => RichText::convert($text),
         ]);
     }
 

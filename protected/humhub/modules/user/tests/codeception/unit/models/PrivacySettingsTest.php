@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\modules\user\tests\codeception\unit\models;
 
 use humhub\modules\user\models\forms\PrivacySettings;

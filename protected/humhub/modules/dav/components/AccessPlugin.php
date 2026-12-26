@@ -26,7 +26,8 @@ use Yii;
  *
  * - A read method (`GET`, `HEAD`, `OPTIONS`, `PROPFIND`, `REPORT`) needs the read scope of the
  *   mount it addresses, any other method its write scope. `COPY` reads its source, `MOVE`
- *   changes it, and both write to the mount of their `Destination`.
+ *   changes it, and both write to the mount of their `Destination`. Outside a mount, nothing
+ *   can be written.
  * - `POST` is refused: no plugin of the endpoint takes it, and it is the one method a form of
  *   another site can send with the user's cached credentials.
  * - The request counts once against the policy of the `dav` channel for the scope it needs
@@ -78,7 +79,7 @@ class AccessPlugin extends ServerPlugin
     }
 
     /**
-     * @throws Forbidden when the token lacks a scope
+     * @throws Forbidden when the token lacks a scope, or for a write outside a mount
      * @throws MethodNotAllowed for `POST`
      * @throws TooManyRequests when the rate limit is exhausted
      */
@@ -101,6 +102,9 @@ class AccessPlugin extends ServerPlugin
         foreach ($targets as [$path, $write]) {
             $mount = $this->mounts[self::mountName($path)] ?? null;
             if ($mount === null) {
+                if ($write) {
+                    throw new Forbidden('Nothing can be written outside a mount.');
+                }
                 continue;
             }
 

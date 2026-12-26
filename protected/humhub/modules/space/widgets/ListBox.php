@@ -44,9 +44,9 @@ class ListBox extends Widget
     public $title = 'Spaces';
 
     /**
-     * @var int displayed users per page
+     * @var int displayed Spaces per page
      */
-    public $pageSize = 25;
+    public $pageSize = 10;
 
     /**
      * @inheritdoc
