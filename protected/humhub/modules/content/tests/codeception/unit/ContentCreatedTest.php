@@ -31,7 +31,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Test CreateContent notification for a space follower with send_notification setting (see user_follow fixture)
      */
-    public function testFollowContentNotification()
+    public function testFollowContentNotification(): void
     {
         $this->becomeUser('User2');
 
@@ -48,7 +48,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * The profile visibility is relative to the author (User2 is not an admin),
      * it must not prevent a space follower from being notified.
      */
-    public function testHiddenFollowerContentNotification()
+    public function testHiddenFollowerContentNotification(): void
     {
         User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['id' => 1]);
 
@@ -66,7 +66,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Same for a follower of a user profile.
      */
-    public function testHiddenFollowerProfileContentNotification()
+    public function testHiddenFollowerProfileContentNotification(): void
     {
         // Admin follows the profile of User2
         $this->assertTrue(User::findOne(['id' => 3])->follow(1, true));
@@ -82,7 +82,7 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertEqualsNotificationCount(1, ContentCreatedNotification::class, $post, 3, 1);
     }
 
-    public function testSilentContentCreation()
+    public function testSilentContentCreation(): void
     {
         $this->becomeUser('User2');
 
@@ -99,7 +99,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Disable mail notifications for a follower.
      */
-    public function testFollowerDisableMailNotification()
+    public function testFollowerDisableMailNotification(): void
     {
         // Admin is following space
         $admin = User::findOne(['id' => 1]);
@@ -120,7 +120,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Test the notifyUsersOfNewContent field when creating new content.
      */
-    public function testNotifyUsersOfNewContent()
+    public function testNotifyUsersOfNewContent(): void
     {
         $this->becomeUser('User2');
 
@@ -139,7 +139,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * A follower who is also picked in the content form gets one notification, with the wording
      * of the explicit notification.
      */
-    public function testExplicitlyNotifiedUserGetsOneNotificationWithTheExplicitWording()
+    public function testExplicitlyNotifiedUserGetsOneNotificationWithTheExplicitWording(): void
     {
         $this->becomeUser('User2');
 
@@ -163,7 +163,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * A follower who is mentioned in the new content gets the mention only.
      */
-    public function testMentionedUserGetsNoContentCreatedNotification()
+    public function testMentionedUserGetsNoContentCreatedNotification(): void
     {
         $this->becomeUser('User2');
 
@@ -178,7 +178,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * The same for a user picked in the content form.
      */
-    public function testMentionedUserPickedInTheFormGetsNoContentCreatedNotification()
+    public function testMentionedUserPickedInTheFormGetsNoContentCreatedNotification(): void
     {
         $this->becomeUser('User2');
 
@@ -192,7 +192,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * A mention created after the record was saved - the code that saves the content processes its rich text
      * itself, e.g. the tasks - is notified on its own: the mentioned user gets the "created" notification, too.
      */
-    public function testMentionAfterTheRecordWasSavedIsNotifiedSeparately()
+    public function testMentionAfterTheRecordWasSavedIsNotifiedSeparately(): void
     {
         $this->becomeUser('User2');
         $admin = User::findOne(['id' => 1]);
@@ -208,7 +208,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * Content published later (e.g. a draft) is notified when it is published, and the mentioned
      * users still get the mention only.
      */
-    public function testMentionedUserOfAPublishedDraftGetsNoContentCreatedNotification()
+    public function testMentionedUserOfAPublishedDraftGetsNoContentCreatedNotification(): void
     {
         $this->becomeUser('User2');
 
@@ -225,7 +225,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Only the mentioned ones are left out: the other follower is notified as before.
      */
-    public function testContentWithoutMentionStillNotifiesTheFollower()
+    public function testContentWithoutMentionStillNotifiesTheFollower(): void
     {
         $this->becomeUser('User2');
 
@@ -239,7 +239,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * A record without a content row gets it when it is updated, outside of `insert()`: the follower is
      * notified then, too.
      */
-    public function testRecordGettingItsContentOnUpdateNotifiesTheFollower()
+    public function testRecordGettingItsContentOnUpdateNotifiesTheFollower(): void
     {
         $this->becomeUser('User2');
 
@@ -255,7 +255,7 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertEqualsNotificationCount(1, ContentCreatedNotification::class, $post, null, 1);
     }
 
-    public function testPostOnTheRecipientsProfileHasTheProfileWording()
+    public function testPostOnTheRecipientsProfileHasTheProfileWording(): void
     {
         // post 2: a post on Admin's profile, here by User1
         $notification = NotificationManager::fromRecord($this->createRecord(1, 2, Post::findOne(['id' => 2])));
@@ -264,7 +264,7 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertStringContainsString('just wrote', $notification->asMailSubject());
     }
 
-    public function testExplicitSubjectWithoutSpace()
+    public function testExplicitSubjectWithoutSpace(): void
     {
         $record = $this->createRecord(2, 1, Post::findOne(['id' => 2]), ['explicit' => true]);
         $subject = NotificationManager::fromRecord($record)->asMailSubject();
@@ -273,7 +273,7 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->assertStringNotContainsString(' in ', $subject);
     }
 
-    public function testGroupedSentenceAndSubject()
+    public function testGroupedSentenceAndSubject(): void
     {
         $first = $this->createRecord(2, 1, Post::findOne(['id' => 1]));
         $second = $this->createRecord(2, 1, Post::findOne(['id' => 2]));
@@ -292,7 +292,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * Several new entries have no single content to show or to link: the mail has only the "View online"
      * button, which leads to the stream of the container.
      */
-    public function testGroupedNotificationLeadsToTheContainerWithoutPreview()
+    public function testGroupedNotificationLeadsToTheContainerWithoutPreview(): void
     {
         $first = $this->createRecord(2, 1, Post::findOne(['id' => 1]));
         $second = $this->createRecord(2, 1, Post::findOne(['id' => 2]));
@@ -314,7 +314,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * A single new entry is unchanged: the preview of the content and a link to it.
      */
-    public function testSingleNotificationLinksToTheContentWithPreview()
+    public function testSingleNotificationLinksToTheContentWithPreview(): void
     {
         $post = Post::findOne(['id' => 1]);
         $notification = NotificationManager::fromRecord($this->createRecord(2, 1, $post));
@@ -331,7 +331,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * The link of the mail and of the web list, `notification/entry`, knows the group, so it redirects
      * to the container, whichever member of the group it names.
      */
-    public function testEntryOfAGroupRedirectsToTheContainer()
+    public function testEntryOfAGroupRedirectsToTheContainer(): void
     {
         $first = $this->createRecord(2, 1, Post::findOne(['id' => 1]));
         $second = $this->createRecord(2, 1, Post::findOne(['id' => 2]));
@@ -349,7 +349,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Check that space follower are not notified about private content.
      */
-    public function testExcludeFollowerForPrivateCotnentNotification()
+    public function testExcludeFollowerForPrivateCotnentNotification(): void
     {
         $this->becomeUser('User2');
 
@@ -367,7 +367,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Make sure we do not send duplicate notification if we set an space follower again as notifyUserofNewContent.
      */
-    public function testNotifyDuplicatedUser()
+    public function testNotifyDuplicatedUser(): void
     {
         $this->becomeUser('User2');
 
@@ -385,7 +385,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Check that unauthorized explicit notify users are excluded for private profile content.
      */
-    public function testExcludeUnauthorizedExplicitNotifyUserOnPrivateProfileContent()
+    public function testExcludeUnauthorizedExplicitNotifyUserOnPrivateProfileContent(): void
     {
         $this->becomeUser('Admin');
 
@@ -402,7 +402,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Check that notification preview is suppressed for unauthorized recipients.
      */
-    public function testSuppressPreviewForUnauthorizedRecipient()
+    public function testSuppressPreviewForUnauthorizedRecipient(): void
     {
         $this->becomeUser('Admin');
 
@@ -420,7 +420,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Check the sending of notifications for space_members with active send_notifications setting.
      */
-    public function testSpaceMemberNotification()
+    public function testSpaceMemberNotification(): void
     {
         $this->becomeUser('User3');
 
@@ -435,7 +435,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Make sure the originator of a new content does not receive a notification himself.
      */
-    public function testDontSendNotificationToOriginator()
+    public function testDontSendNotificationToOriginator(): void
     {
         $this->becomeUser('User1');
 
@@ -450,7 +450,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Test the deactivation of the mail target for new content.
      */
-    public function testDeactivateMailNotificationAsSpaceMember()
+    public function testDeactivateMailNotificationAsSpaceMember(): void
     {
         $this->becomeUser('User3');
 
@@ -469,7 +469,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * Admin and User2 are member of Space1 -> Space1 is set to default notification space.
      * After User2 posts new content Admin user should automatically be notified.
      */
-    public function testDefaultSpaceFollowPrivatePostNotification()
+    public function testDefaultSpaceFollowPrivatePostNotification(): void
     {
         $this->becomeUser('User2');
 
@@ -487,7 +487,7 @@ class ContentCreatedTest extends HumHubDbTestCase
      * Admin and User2 are member of Space1 -> Space1 is set to default notification space.
      * Admin explicitly removes the default notification space.
      */
-    public function testExplicitlyDisableDefaultNotificationSpace()
+    public function testExplicitlyDisableDefaultNotificationSpace(): void
     {
         $this->becomeUser('Admin');
 
@@ -510,7 +510,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * After User2 posts new public post Admin all other users should be notified.
      */
-    public function testDefaultSpaceFollowPublicPostNotification()
+    public function testDefaultSpaceFollowPublicPostNotification(): void
     {
         $this->becomeUser('User2');
 
@@ -527,7 +527,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Disable space as member and post public content.
      */
-    public function testExplicitlyDisableDefaultNotificationPublicMember()
+    public function testExplicitlyDisableDefaultNotificationPublicMember(): void
     {
         $this->becomeUser('Admin');
 
@@ -550,7 +550,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Disable space as member and post public content.
      */
-    public function testExplicitlyDisableDefaultNotificationPublic()
+    public function testExplicitlyDisableDefaultNotificationPublic(): void
     {
         $this->becomeUser('User1');
 
@@ -573,7 +573,7 @@ class ContentCreatedTest extends HumHubDbTestCase
     /**
      * Disable space as member and post public content.
      */
-    public function testExplicitlyDisableDefaultNotificationPublic2()
+    public function testExplicitlyDisableDefaultNotificationPublic2(): void
     {
         $this->becomeUser('User1');
 

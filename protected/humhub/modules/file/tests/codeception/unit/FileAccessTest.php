@@ -344,7 +344,7 @@ class FileAccessTest extends HumHubDbTestCase
         $this->assertEquals($user->id, DownloadAction::getUserByDownloadToken($token, $file)?->id);
     }
 
-    public function testDownloadIsNotCacheableBySharedCaches()
+    public function testDownloadIsNotCacheableBySharedCaches(): void
     {
         self::becomeUser('User1');
         $file = $this->createFile();

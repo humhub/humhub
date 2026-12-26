@@ -31,7 +31,7 @@ class UploadActionCest
 
     private ?\Closure $probe = null;
 
-    public function _before()
+    public function _before(): void
     {
         $this->requested = [];
         $this->probe = function (string $class): void {
@@ -40,12 +40,12 @@ class UploadActionCest
         spl_autoload_register($this->probe, true, true);
     }
 
-    public function _after()
+    public function _after(): void
     {
         spl_autoload_unregister($this->probe);
     }
 
-    public function testGuestRequestDoesNotResolveTheRecord(FunctionalTester $I)
+    public function testGuestRequestDoesNotResolveTheRecord(FunctionalTester $I): void
     {
         $I->wantTo('ensure a guest request does not resolve the record class');
 
@@ -55,7 +55,7 @@ class UploadActionCest
         $I->seeCurrentUrlMatches('~user(/|%2F)auth(/|%2F)login~');
     }
 
-    public function testGetRequestDoesNotResolveTheRecord(FunctionalTester $I)
+    public function testGetRequestDoesNotResolveTheRecord(FunctionalTester $I): void
     {
         $I->wantTo('ensure a GET request of a user does not resolve the record class');
 
@@ -66,7 +66,7 @@ class UploadActionCest
         $I->seeResponseCodeIs(405);
     }
 
-    public function testPostRequestDoesNotLoadTheRequestedClass(FunctionalTester $I)
+    public function testPostRequestDoesNotLoadTheRequestedClass(FunctionalTester $I): void
     {
         $I->wantTo('ensure a POST request of a user does not hand the class name to the autoloader');
 
@@ -78,7 +78,7 @@ class UploadActionCest
         Assert::assertSame(['files' => []], json_decode($I->grabPageSource(), true));
     }
 
-    public function testPostRequestWithARecord(FunctionalTester $I)
+    public function testPostRequestWithARecord(FunctionalTester $I): void
     {
         $I->wantTo('upload to a record of mine with a POST request');
 

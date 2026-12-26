@@ -28,7 +28,7 @@ class RecordMapTest extends HumHubDbTestCase
     /**
      * @dataProvider transactionProvider
      */
-    public function testGetIdOfRecordMappedByAnotherProcessMeanwhile(bool $inTransaction)
+    public function testGetIdOfRecordMappedByAnotherProcessMeanwhile(bool $inTransaction): void
     {
         $post = Post::findOne(1);
         // Not mapped yet, e.g. by an earlier test (nothing is rolled back in this suite)
@@ -69,7 +69,7 @@ class RecordMapTest extends HumHubDbTestCase
         ];
     }
 
-    public function testGetIdOfRecordThatCannotBeMapped()
+    public function testGetIdOfRecordThatCannotBeMapped(): void
     {
         $post = Post::findOne(1);
         RecordMap::deleteAll(['model' => $post::class, 'pk' => $post->id]);
@@ -88,7 +88,7 @@ class RecordMapTest extends HumHubDbTestCase
         }
     }
 
-    public function testGetIdDoesNotHideAnIntegrityErrorAfterTheInsert()
+    public function testGetIdDoesNotHideAnIntegrityErrorAfterTheInsert(): void
     {
         $post = Post::findOne(1);
         RecordMap::deleteAll(['model' => $post::class, 'pk' => $post->id]);

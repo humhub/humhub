@@ -22,7 +22,7 @@ use yii\db\Connection;
  */
 class InstallerCsrfTest extends Unit
 {
-    public function testInstallerKeepsCsrfValidation()
+    public function testInstallerKeepsCsrfValidation(): void
     {
         $originalDb = Yii::$app->get('db');
         $originalCache = Yii::$app->get('cache');

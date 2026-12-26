@@ -16,7 +16,7 @@ use PHPUnit\Framework\Assert;
 
 class UnreadableContentCest
 {
-    public function testRedirectToContentContainerRequiresReadableContent(FunctionalTester $I)
+    public function testRedirectToContentContainerRequiresReadableContent(FunctionalTester $I): void
     {
         $I->wantTo('ensure the redirect to the container of a content does not reveal the container of an unreadable content');
 
@@ -37,7 +37,7 @@ class UnreadableContentCest
         $I->dontSeeInSource($content->container->guid);
     }
 
-    public function testMoveContentRequiresReadableContent(FunctionalTester $I)
+    public function testMoveContentRequiresReadableContent(FunctionalTester $I): void
     {
         $I->wantTo('ensure moving a content does not reveal the container of an unreadable content');
 

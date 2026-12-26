@@ -129,7 +129,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      *
      * @throws Exception
      */
-    public function testGuestSeesOnlyContributionsVisibleForGuests()
+    public function testGuestSeesOnlyContributionsVisibleForGuests(): void
     {
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
         $otherProfile = User::findOne(['username' => 'User2']);

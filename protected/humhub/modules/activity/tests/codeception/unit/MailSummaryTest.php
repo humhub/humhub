@@ -346,7 +346,7 @@ class MailSummaryTest extends HumHubDbTestCase
         $this->assertEmpty($form->limitSpaces);
     }
 
-    public function testSaveValidatesInput()
+    public function testSaveValidatesInput(): void
     {
         $user2 = User::findOne(['id' => 3]);
         $settings = Yii::$app->getModule('activity')->settings->user($user2);

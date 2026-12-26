@@ -52,7 +52,7 @@ class MailContentEntryTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('Sara Tester', $html);
     }
 
-    public function testDownloadTokenOfPostIsIssuedToEachReceiver()
+    public function testDownloadTokenOfPostIsIssuedToEachReceiver(): void
     {
         $file = $this->createFile();
 
@@ -61,7 +61,7 @@ class MailContentEntryTest extends HumHubDbTestCase
         $this->assertDownloadTokenIsIssuedToEachReceiver($post, $file);
     }
 
-    public function testDownloadTokenOfCommentIsIssuedToEachReceiver()
+    public function testDownloadTokenOfCommentIsIssuedToEachReceiver(): void
     {
         $file = $this->createFile();
 
@@ -72,7 +72,7 @@ class MailContentEntryTest extends HumHubDbTestCase
         $this->assertDownloadTokenIsIssuedToEachReceiver($comment, $file);
     }
 
-    public function testCacheKeyOfCommentKeepsPrefix()
+    public function testCacheKeyOfCommentKeepsPrefix(): void
     {
         $post = $this->createPost('User2');
         $comment = new Comment(['message' => 'Test comment', 'content_id' => $post->content->id]);

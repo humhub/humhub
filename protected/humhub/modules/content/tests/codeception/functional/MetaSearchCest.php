@@ -16,7 +16,7 @@ use yii\helpers\Url;
 
 class MetaSearchCest
 {
-    public function testSearchWithOfferedProvider(FunctionalTester $I)
+    public function testSearchWithOfferedProvider(FunctionalTester $I): void
     {
         $I->wantTo('search with a provider the search menu offers');
 
@@ -30,7 +30,7 @@ class MetaSearchCest
         $I->seeElement('.search-provider');
     }
 
-    public function testDenyProviderNotOffered(FunctionalTester $I)
+    public function testDenyProviderNotOffered(FunctionalTester $I): void
     {
         $I->wantTo('ensure a class name which is no offered search provider is never loaded');
 
