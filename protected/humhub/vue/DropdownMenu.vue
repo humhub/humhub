@@ -4,14 +4,14 @@
             <a
                 ref="toggle"
                 href="#"
-                :class="toggleClass"
+                :class="ghostToggle ? ['btn btn-ghost btn-icon-only', ghostToggleClass] : toggleClass"
                 data-bs-toggle="dropdown"
                 role="button"
                 aria-haspopup="true"
                 aria-expanded="false"
                 :aria-label="toggleAriaLabel"
                 :title="toggleTitle"
-            ><slot name="toggle"></slot></a>
+            ><i v-if="ghostToggle" class="ti ti-dots-vertical" aria-hidden="true"></i><slot v-else name="toggle"></slot></a>
 
             <ul ref="menu" class="dropdown-menu" :class="{ 'dropdown-menu-end': alignEnd }">
                 <slot />
@@ -72,7 +72,7 @@
  * The `toggle` slot is the toggle's own content. It is empty by default,
  * because the corner-controls menu draws its meatball from CSS (see
  * `rootClass` below) — a labelled trigger ("Sort by: Name ↑") supplies it
- * here.
+ * here. `ghostToggle` brings its own content instead.
  *
  * Free-form items are supplied through the default slot — always rendered
  * first, ahead of any data-driven entries below. Consumers render one `<li>`
@@ -184,10 +184,14 @@
  *    the menu under its toggle; the overwhelmingly common case for a
  *    controls dropdown anchored at the end of a row. Set `false` to align
  *    it to the start instead.
+ *  - `ghostToggle` (default `false`) — the ghost ⋮ icon button as the toggle (row, card and
+ *    page header menus): its classes and icon are defined here only. `toggleClass` and the
+ *    `toggle` slot don't apply. Outside a stream/comment-style entry it needs a `rootClass`
+ *    too, see below.
+ *  - `ghostToggleClass` (default `null`) — extra classes of the `ghostToggle` button.
  *  - `toggleClass` (default `'nav-link dropdown-toggle'`) — replaces the
- *    toggle `<a>`'s classes entirely (not merged), so a caller needing an
- *    icon-only kebab toggle or a differently styled trigger doesn't fight
- *    the default.
+ *    toggle `<a>`'s classes entirely (not merged), so a caller needing a
+ *    differently styled trigger doesn't fight the default.
  *  - `rootClass` (default `'nav nav-pills preferences'`) — replaces the root
  *    `<ul>`'s classes entirely. **Read this before reusing the default
  *    outside a stream/comment-style entry.** `.nav-pills.preferences` is
@@ -221,6 +225,8 @@ export default {
         toggleAriaLabel: { type: String, required: true },
         toggleTitle: { type: String, default: null },
         alignEnd: { type: Boolean, default: true },
+        ghostToggle: { type: Boolean, default: false },
+        ghostToggleClass: { type: String, default: null },
         toggleClass: { type: String, default: 'nav-link dropdown-toggle' },
         rootClass: { type: String, default: 'nav nav-pills preferences' },
         menuId: { type: String, default: null },

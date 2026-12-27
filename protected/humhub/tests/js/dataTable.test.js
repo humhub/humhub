@@ -379,6 +379,7 @@ describe('DataTable', () => {
         expect(items.at(-1).classes()).toContain('dropdown-item-danger');
         expect(wrapper.find('tr[data-id="1"] .dropdown-divider').exists()).toBe(true);
         expect(wrapper.find('tr[data-id="1"] [data-bs-toggle="dropdown"]').attributes('aria-label')).toBe('More actions for Emma');
+        expect(wrapper.find('tr[data-id="1"] [data-bs-toggle="dropdown"]').classes()).toEqual(['btn', 'btn-ghost', 'btn-icon-only', 'data-table-actions-toggle']);
 
         const single = wrapper.findAll('tr[data-id="2"] .dropdown-item');
         expect(single.map((item) => item.text())).toEqual(['Edit']);

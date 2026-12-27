@@ -30,11 +30,9 @@
             :entries="menuEntries"
             :toggle-aria-label="moreLabel"
             :toggle-title="moreLabel"
-            toggle-class="btn btn-ghost btn-icon-only"
+            ghost-toggle
             :root-class="`${rootClass}-menu list-unstyled m-0`"
-        >
-            <template #toggle><i class="ti ti-dots-vertical" aria-hidden="true"></i></template>
-        </DropdownMenu>
+        />
         <slot name="end"></slot>
     </div>
 </template>

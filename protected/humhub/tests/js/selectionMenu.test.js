@@ -42,6 +42,7 @@ describe('SelectionMenu', () => {
 
         expect(toggle.exists()).toBe(true);
         expect(toggle.attributes('aria-label')).toBe('Actions for 3 selected');
+        expect(toggle.classes()).toEqual(['btn', 'btn-ghost', 'btn-icon-only', 'selection-menu-toggle']);
         expect(toggle.find('i.ti.ti-dots-vertical').exists()).toBe(true);
     });
 
