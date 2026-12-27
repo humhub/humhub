@@ -164,7 +164,7 @@ and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
 - **Menu placement:** the menu is placed in the viewport (Popper's `fixed` strategy, through
   `data-bs-popper-config`), so neither the scrolling strip nor a card or dialog cuts it off.
 - **Scope:** the outline and colours apply to the pill tabs (`.nav-scroller > .nav-pills`), not
-  to every `.nav-pills` (the ⋮ of a stream entry is a legacy `.nav-pills.preferences`). The
+  to every `.nav-pills` (the menu of a stream entry is a `.nav-pills.preferences`). The
   outline is an inset shadow, since the scrolling strip cuts off anything outside the pill;
   the focus ring is added to it.
 

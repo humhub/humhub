@@ -58,7 +58,7 @@ class ActivityStreamCest
 
         $I->waitForText('Activity test post!', 10, '.wall-entry');
 
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->wait(1);
         $I->click('Delete', $newEntrySelector);
 

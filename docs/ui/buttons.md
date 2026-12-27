@@ -122,7 +122,7 @@ of it. Class names and SCSS follow [Styling with Bootstrap 5](bootstrap.md).
   icon with `line-height: 1`, a caret or nothing), so an empty `.btn` and every `.btn-icon-only`,
   dropdown toggles included, get the height of a labelled button as `min-height`:
   `--hh-btn-height`, which is also the square's side. An icon button of another size sets that
-  variable (the ⋮ of a sidebar card).
+  variable (the ⋮ of a sidebar card, a post or a comment).
 - **Icons in Vue** are the button's direct child, `<i class="ti ti-check" aria-hidden="true"></i>`;
   no `<span v-html>` around the icon, which the icon-only rules do not see through.
 - **Sass variables:** `$btn-icon-size` (`$font-size-lg`, regular size only), the icon beside a

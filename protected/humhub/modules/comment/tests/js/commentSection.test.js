@@ -115,7 +115,7 @@ const openCommentMenu = async (wrapper, permissions = { canEdit: true, canDelete
         ? Promise.resolve(permissions)
         : inner(url, ...rest)));
 
-    wrapper.findAll('.dropdown-toggle')[index].element.dispatchEvent(new Event('show.bs.dropdown'));
+    wrapper.findAll('.preferences .btn')[index].element.dispatchEvent(new Event('show.bs.dropdown'));
     await flushPromises();
 };
 
@@ -613,7 +613,7 @@ describe('CommentSection', () => {
         // the element itself - a nested reply's `.single-comment` is a DESCENDANT of its
         // parent's `.single-comment` (this is true of both the legacy DOM and this one -
         // restoring the `.comment-container` wrapper above does NOT change that), so
-        // `.single-comment:hover > .nav-pills.preferences > .dropdown > .dropdown-toggle`
+        // `.single-comment:hover > .nav-pills.preferences > .dropdown > [data-bs-toggle]`
         // (_comment.scss) matched for the PARENT too whenever a reply was hovered, since
         // the parent's own `.nav-pills.preferences` (rendered by CommentControls, the
         // FIRST child of `.single-comment` - see below) is just as much a direct child of
@@ -640,6 +640,11 @@ describe('CommentSection', () => {
 
             const replyComment = wrapper.find('#comment_10');
             expect(replyComment.element.querySelector(':scope > .nav-pills.preferences')).not.toBeNull();
+
+            // ... and the toggle, the ghost icon button, of its `.dropdown`
+            const toggle = replyComment.element.querySelector(':scope > .nav-pills.preferences > .dropdown > [data-bs-toggle]');
+            expect(toggle.className).toBe('btn btn-ghost btn-icon-only');
+            expect(toggle.querySelector('i.ti.ti-dots-vertical')).not.toBeNull();
 
             // ... and the reply IS a descendant of the root's .single-comment box (via
             // .flex-grow-1 > .nested-comments-root > .comment-container > .comment), which
@@ -1399,7 +1404,7 @@ describe('CommentSection', () => {
             // Closed: neither entries nor a loader, and no request yet.
             expect(wrapper.findAll('.dropdown-item').map((item) => item.text())).toEqual(['Permalink']);
 
-            wrapper.find('.dropdown-toggle').element.dispatchEvent(new Event('show.bs.dropdown'));
+            wrapper.find('.preferences .btn').element.dispatchEvent(new Event('show.bs.dropdown'));
             await flushPromises();
 
             expect(wrapper.find('.spinner-border').exists()).toBe(true);
@@ -1431,7 +1436,7 @@ describe('CommentSection', () => {
             });
 
             const openMenu = async () => {
-                wrapper.find('.dropdown-toggle').element.dispatchEvent(new Event('show.bs.dropdown'));
+                wrapper.find('.preferences .btn').element.dispatchEvent(new Event('show.bs.dropdown'));
                 await flushPromises();
             };
 
@@ -1450,7 +1455,7 @@ describe('CommentSection', () => {
                 props: { contentId: 42, initial: { results: [makeComment()], prevCount: 0, nextCount: 0, total: 1, rootTotal: 1 } },
             });
 
-            wrapper.find('.dropdown-toggle').element.dispatchEvent(new Event('show.bs.dropdown'));
+            wrapper.find('.preferences .btn').element.dispatchEvent(new Event('show.bs.dropdown'));
             await flushPromises();
 
             expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalledWith(expect.stringContaining('/permissions'));

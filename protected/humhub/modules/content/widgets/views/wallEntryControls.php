@@ -2,6 +2,7 @@
 
 use humhub\components\View;
 use humhub\helpers\Html;
+use humhub\widgets\Icon;
 use humhub\widgets\menu\DropdownDivider;
 use humhub\widgets\menu\MenuEntry;
 use humhub\widgets\menu\WidgetMenuEntry;
@@ -16,8 +17,8 @@ use humhub\widgets\menu\DropdownMenu;
 <?= Html::beginTag('ul', $options) ?>
 <li class="nav-item dropdown">
 
-    <?= Html::a('', '#', [
-        'class' => 'nav-link dropdown-toggle',
+    <?= Html::a(Icon::get('dots-vertical'), '#', [
+        'class' => 'btn btn-ghost btn-icon-only',
         'data-bs-toggle' => 'dropdown',
         'aria-label' => Yii::t('base', 'Toggle stream entry menu'),
         'aria-haspopup' => 'true',

@@ -23,7 +23,7 @@ $nav-pills-more-size: $nav-link-height !default;
 // A strip that scrolls on a touch screen fades out over this width at each edge with tabs behind it
 $nav-overflow-fade-width: $spacer * 2 !default;
 
-// The ⋮ of a legacy `.nav-pills.preferences` menu: 28px, the size of a small icon-only button
+// The ⋮ of a `.nav-pills.preferences` menu: 28px, the size of a small icon-only button
 $preferences-toggle-size: 1.75rem !default;
 $preferences-toggle-icon-size: $font-size-lg !default;
 
@@ -278,15 +278,24 @@ $preferences-toggle-icon-size: $font-size-lg !default;
         }
     }
 
-    // The ⋮ of a legacy menu (`ul.nav.nav-pills.preferences` > `.dropdown` > `.dropdown-toggle`,
-    // e.g. WallEntryControls, PanelMenu): a ghost icon button with the vertical dots, as the
-    // menus of headers and tables (`.btn.btn-ghost.btn-icon-only`)
+    // The menu in the corner of a stream entry, a comment or a legacy panel: `ul.nav.nav-pills.preferences` >
+    // `.dropdown` > the ⋮, a ghost icon button (`.btn.btn-ghost.btn-icon-only`)
     .nav-pills.preferences {
         position: absolute;
         // In a card's corner, centred on the first line of its title (the line of a legacy entry's author is as high)
         right: $card-spacer-x;
         top: $card-spacer-y + ($h5-font-size * $headings-line-height - $preferences-toggle-size) * .5;
 
+        .dropdown .btn-icon-only {
+            --hh-btn-height: #{$preferences-toggle-size};
+
+            > .ti {
+                font-size: $preferences-toggle-icon-size;
+            }
+        }
+
+        // Legacy, removed in 1.21: the ⋮ as `.nav-link.dropdown-toggle` (PanelMenu, modules), a copy of the ghost
+        // icon button with the dots as `::after`
         .dropdown .dropdown-toggle {
             display: inline-flex;
             align-items: center;

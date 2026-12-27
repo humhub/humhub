@@ -336,7 +336,8 @@ carries it, and two core stylesheets act on it:
   IS the platform's content-context-menu appearance, so keeping the default is right for a
   context menu and wrong for anything else. A dropdown BUTTON in a toolbar must pass its own
   `rootClass` (and then its own label through the `toggle` slot, since the meatball icon is an
-  `::after` on `.preferences`), or it renders as an empty primary-filled block.
+  `::after` on `.preferences`), or it renders as an empty primary-filled block. `ContentControls`
+  brings the ghost ⋮ button as its toggle.
 - `_nav.scss` also positions `.nav-pills.preferences` `absolute; right: 10px; top: 10px`,
   which pins a stream or comment entry's menu to its corner. A menu in normal flow — a list
   row — has to reset that, or it lands on top of whatever it should sit beside.

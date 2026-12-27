@@ -34,7 +34,7 @@ class StreamCest
         $I->see('This is my stream test post', '.wall-entry');
 
         $I->amGoingTo('Delte my new post');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->wait(1);
         $I->click('Delete', '[data-content-key="15"]');
 
@@ -64,7 +64,7 @@ class StreamCest
         $I->see('This is my stream test post', '.wall-entry');
 
         $I->amGoingTo('Archive my new post');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->waitForText('Move to archive', 10);
         $I->click('Move to archive', $newEntrySelector);
 
@@ -85,7 +85,7 @@ class StreamCest
         $I->amGoingTo('unarchive this post again');
 
         foreach ($archivedEntrySelectors as $archivedEntrySelector) {
-            $I->click('.preferences .dropdown-toggle', $archivedEntrySelector);
+            $I->click('.preferences .btn', $archivedEntrySelector);
             $I->waitForText('Unarchive', 10);
             $I->click('Unarchive', $archivedEntrySelector);
             $I->seeSuccess('The content has been unarchived.');
@@ -101,7 +101,7 @@ class StreamCest
         $I->waitForElementVisible($newEntrySelector);
 
         $I->amGoingTo('archive the post again with include archived filter');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->waitForText('Move to archive', 10);
         $I->click('Move to archive', $newEntrySelector);
         $I->seeSuccess('The content has been archived.');
@@ -135,14 +135,14 @@ class StreamCest
         $I->waitForText('This is my second stream test post', 10, '.s2_streamContent div:nth-child(1)');
 
         $I->amGoingTo('pin my first entry');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->waitForText('Pin', 10);
         $I->click('Pin', $newEntrySelector);
 
         $I->waitForText('This is my first stream test post!', 10, '.s2_streamContent div:nth-child(1)');
 
         $I->amGoingTo('unpin my first entry');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->waitForText('Unpin', 10);
         $I->click('Unpin', $newEntrySelector);
         $I->waitForText('This is my second stream test post!', 10, '.s2_streamContent div:nth-child(1)');
@@ -167,13 +167,13 @@ class StreamCest
         $I->see('This is my first stream test post', '.wall-entry');
 
         $I->amGoingTo('edit load the edit form');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->waitForText('Edit', 10);
         $I->click('Edit', $newEntrySelector);
 
         $I->waitForElementVisible($newEntrySelector . ' .content_edit');
         $I->amGoingTo('cancel my edit');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->waitForText('Cancel Edit', 10);
         $I->click('Cancel Edit', $newEntrySelector);
         $I->waitForElementNotVisible($newEntrySelector . ' .content_edit', 20);
@@ -181,7 +181,7 @@ class StreamCest
         $I->see('This is my first stream test post!', $newEntrySelector);
 
         $I->amGoingTo('edit my new post');
-        $I->click('.preferences .dropdown-toggle', $newEntrySelector);
+        $I->click('.preferences .btn', $newEntrySelector);
         $I->waitForText('Edit', 10);
         $I->click('Edit', $newEntrySelector);
 
@@ -215,7 +215,7 @@ class StreamCest
         $I->amGoingTo('Delete my new post again.');
         $I->waitForElementVisible('#wall-stream-filter-nav');
         $I->dontSee('This Space is still empty!');
-        $I->click('.preferences .dropdown-toggle', 'div[data-stream-entry]:nth-of-type(1)');
+        $I->click('.preferences .btn', 'div[data-stream-entry]:nth-of-type(1)');
         $I->wait(1);
         $I->click('Delete');
 

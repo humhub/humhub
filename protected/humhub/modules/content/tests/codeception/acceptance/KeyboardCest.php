@@ -21,7 +21,7 @@ use PHPUnit\Framework\Assert;
 class KeyboardCest
 {
     private const POST = '.wall_humhubmodulespostmodelsPost_13';
-    private const POST_MENU_TOGGLE = self::POST . ' .preferences .dropdown-toggle';
+    private const POST_MENU_TOGGLE = self::POST . ' .preferences .btn';
 
     public function testSkipLinkIsTheFirstStop(AcceptanceTester $I): void
     {
@@ -227,7 +227,7 @@ class KeyboardCest
         $entry = self::POST . ' .comment-container .single-comment';
         $I->waitForElementVisible($entry, 10);
         $comment = '#' . $I->grabAttributeFrom($entry, 'id');
-        $toggle = $comment . ' > .preferences .dropdown-toggle';
+        $toggle = $comment . ' > .preferences .btn';
         $opacity = 'return getComputedStyle(document.querySelector(' . json_encode($toggle) . ')).opacity;';
         $isToggleFocused = 'return document.activeElement === document.querySelector(' . json_encode($toggle) . ');';
 
@@ -304,7 +304,7 @@ class KeyboardCest
         $newEntry = '[data-content-key="' . $I->executeJS('return document.querySelector("[data-stream-entry]").getAttribute("data-content-key");') . '"]';
         $I->see('Keyboard test post', $newEntry);
 
-        $this->focus($I, $newEntry . ' .preferences .dropdown-toggle');
+        $this->focus($I, $newEntry . ' .preferences .btn');
         $I->pressKeyboard(WebDriverKeys::ENTER);
         $I->waitForElementVisible($newEntry . ' .dropdown-menu.show', 5);
         $I->executeJS('[...document.querySelectorAll(' . json_encode($newEntry . ' .dropdown-menu.show a') . ')]'

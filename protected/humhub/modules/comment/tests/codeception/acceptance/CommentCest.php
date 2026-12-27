@@ -125,7 +125,7 @@ class CommentCest
         // The entry's menu toggle is `opacity: 0` until its comment is hovered
         // or holds the focus (see `_comment.scss`), so a plain click would not be interactable.
         $I->moveMouseOver($comment);
-        $I->click('.preferences .dropdown-toggle', $comment);
+        $I->click('.preferences .btn', $comment);
         // `Edit`/`Delete` only appear once the entry's permissions have been fetched
         // (`GET comment/<id>/permissions`, see `CommentEntry.vue`'s `loadPermissions()`).
         $I->waitForText('Delete', 10, $comment);

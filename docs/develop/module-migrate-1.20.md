@@ -2723,6 +2723,24 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   theme that styled menus through the removed selectors restyles them through the
   `$dropdown-*` variables.
 
+- **The ⋮ of posts and comments is a ghost icon button** (see `docs/ui/context-menu.md`). The toggle
+  in `WallEntryControls`, the comment menu and `ContentControls.vue` is now
+  `a.btn.btn-ghost.btn-icon-only` with an `<i class="ti ti-dots-vertical">` in it, no longer an empty
+  `a.nav-link.dropdown-toggle` with the dots as `::after`. The wrapper
+  `ul.nav.nav-pills.preferences > li.nav-item.dropdown`, its position and the size (28px) are
+  unchanged; its colour is the ghost button's (`--bs-body-color`, was `--bs-secondary-color`).
+  - Scripts and tests that select the toggle by `.dropdown-toggle` (`.preferences .dropdown-toggle`,
+    `.wall-entry .dropdown-toggle`) use `.preferences .btn`, or
+    `.preferences [data-bs-toggle="dropdown"]`, which matches the markup of 1.19 too.
+  - Themes and modules that style the toggle through `.preferences .dropdown-toggle` or its `::after`
+    style `.preferences .btn-icon-only` (its `--bs-btn-*` variables, `--hh-btn-height`) and the `.ti`
+    in it. A rule for every `.ti` around the menu now reaches the dots as well.
+  - `ContentControls.vue`: the defaults of `toggleClass` and of the `toggle` slot changed accordingly;
+    a host that passes both is unaffected, one that passes only one of them now gets the other's new
+    default. The defaults of `DropdownMenu.vue` are unchanged.
+  - **Deprecated**: `.nav-link.dropdown-toggle` as the ⋮ in `.nav-pills.preferences`. Its CSS stays
+    until 1.21 for `PanelMenu` and modules that render this markup; render the button above instead.
+
 - **The legacy list group look applies inside `.left-navigation` and a module's `.panel` only** (the space and
   profile menus and other menus in a panel: rows as the section menu's, the accent bar, horizontal scrolling on small
   screens). A

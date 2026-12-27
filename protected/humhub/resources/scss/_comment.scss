@@ -35,7 +35,7 @@
                     // focus. A touch screen has no hover and always shows it (docs/ui/keyboard.md,
                     // "What hover shows, focus shows").
                     @media (hover: hover) {
-                        > .dropdown > .dropdown-toggle:not(.show) {
+                        > .dropdown > [data-bs-toggle]:not(.show) {
                             opacity: 0;
                         }
                     }
@@ -45,14 +45,14 @@
                 // how the pseudo-class works, regardless of DOM nesting depth in
                 // between) - a nested reply's .single-comment is also a descendant
                 // of its parent .single-comment, so hovering the reply would reveal
-                // the PARENT's own dropdown-toggle too without the :not(:has(...))
+                // the PARENT's own toggle too without the :not(:has(...))
                 // guard below. That guard keeps only the innermost hovered
                 // .single-comment "active"; replies never nest further (one level
                 // only, see CommentEntry.vue), so a single :has() check suffices.
-                &:hover:not(:has(.single-comment:hover)) > .nav-pills.preferences > .dropdown > .dropdown-toggle,
+                &:hover:not(:has(.single-comment:hover)) > .nav-pills.preferences > .dropdown > [data-bs-toggle],
                 // ...and for the keyboard, while the focus is inside this comment but not inside a
                 // nested reply (docs/ui/keyboard.md, "What hover shows, focus shows")
-                &:focus-within:not(:has(.single-comment:focus-within)) > .nav-pills.preferences > .dropdown > .dropdown-toggle {
+                &:focus-within:not(:has(.single-comment:focus-within)) > .nav-pills.preferences > .dropdown > [data-bs-toggle] {
                     opacity: 1;
                 }
 
