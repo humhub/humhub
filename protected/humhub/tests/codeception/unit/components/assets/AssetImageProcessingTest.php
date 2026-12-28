@@ -40,7 +40,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
 
     protected function _after()
     {
-        if ($this->restoreDriver !== null) {
+        if ($this->restoreDriver instanceof \Closure) {
             ($this->restoreDriver)();
             $this->restoreDriver = null;
         }
