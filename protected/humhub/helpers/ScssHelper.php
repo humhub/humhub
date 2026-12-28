@@ -80,7 +80,7 @@ class ScssHelper
 
             return $resolvedVariables;
         } catch (Exception $e) {
-            throw new RuntimeException('Error resolving SCSS variables: ' . $e->getMessage());
+            throw new RuntimeException('Error resolving SCSS variables: ' . $e->getMessage(), previous: $e);
         }
     }
 

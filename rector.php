@@ -93,6 +93,7 @@ return RectorConfig::configure()
         \Rector\CodeQuality\Rector\BooleanAnd\SimplifyEmptyArrayCheckRector::class,
         \Rector\CodeQuality\Rector\BooleanNot\ReplaceConstantBooleanNotRector::class,
         \Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector::class,
+        \Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector::class,
         \Rector\CodeQuality\Rector\ClassConstFetch\VariableConstFetchToClassConstFetchRector::class,
         \Rector\CodeQuality\Rector\Class_\InlineConstructorDefaultToPropertyRector::class,
         \Rector\CodeQuality\Rector\Class_\RemoveReadonlyPropertyVisibilityOnReadonlyClassRector::class,
