@@ -14,6 +14,7 @@ return RectorConfig::configure()
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector::class,
         \Rector\DeadCode\Rector\StaticCall\RemoveParentCallWithoutParentRector::class,
         \Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector::class,
+        \Rector\Php73\Rector\String_\SensitiveHereNowDocRector::class,
         // migrations record historical database values, a later class rename must not change them
         \Rector\Php55\Rector\String_\StringClassNameToClassConstantRector::class => [
             __DIR__ . '/protected/humhub/migrations/*',
