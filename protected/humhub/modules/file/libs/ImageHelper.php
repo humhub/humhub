@@ -92,7 +92,6 @@ class ImageHelper
      * Removes the bytes that follow the ICC profile of an image, as in the photos of Samsung Galaxy phones:
      * libpng 1.6.47 and later refuse to write a PNG whose profile is longer than the length it declares.
      *
-     * @param ImageInterface $image
      * @since 1.19.7
      */
     public static function fixIccProfile(ImageInterface $image): void

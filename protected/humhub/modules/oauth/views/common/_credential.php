@@ -7,7 +7,6 @@ use humhub\widgets\bootstrap\Button;
 /**
  * A credential shown once, with copy buttons.
  *
- * @var View $this
  * @var string|null $hint
  * @var array<array{id: string, label: string, value: string, copy?: bool}> $fields
  * @var string $copied status message after copying
