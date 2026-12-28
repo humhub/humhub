@@ -281,7 +281,7 @@ class ActiveRecord extends \yii\db\ActiveRecord
 
         foreach ($scenarios as $scenario => $scenarioAttributes) {
             foreach ($attributes as $attribute) {
-                $attrIndex = array_search($attribute, $scenarioAttributes);
+                $attrIndex = array_search($attribute, $scenarioAttributes, true);
                 if ($attrIndex !== false) {
                     unset($scenarios[$scenario][$attrIndex]);
                 }

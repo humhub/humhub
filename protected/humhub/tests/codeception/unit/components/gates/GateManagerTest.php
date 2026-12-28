@@ -55,7 +55,7 @@ class GateManagerTest extends HumHubDbTestCase
 
         $this->assertContains('early', $ids);
         $this->assertContains('late', $ids);
-        $this->assertLessThan(array_search('late', $ids), array_search('early', $ids));
+        $this->assertLessThan(array_search('late', $ids, true), array_search('early', $ids, true));
     }
 
     public function testDeregisterRemovesGate(): void
