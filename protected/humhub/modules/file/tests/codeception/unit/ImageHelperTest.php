@@ -308,7 +308,7 @@ class ImageHelperTest extends HumHubDbTestCase
         $this->assertFalse($file->store->has((new PreviewImage())->getId()));
     }
 
-    public function testPreviewImageAltIsEncodedOnce()
+    public function testPreviewImageAltIsEncodedOnce(): void
     {
         $file = $this->createImageFile($this->createJpeg(40, 20));
         $file->file_name = 'Sample "A" & B.jpg';
