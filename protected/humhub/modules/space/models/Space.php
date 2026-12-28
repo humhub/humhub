@@ -435,7 +435,7 @@ class Space extends ContentContainerActiveRecord
      */
     public function checkVisibility($attribute, $params)
     {
-        $visibility = $this->$attribute;
+        $visibility = $this->{$attribute};
 
         // Not changed
         if (!$this->isNewRecord && $visibility == $this->getOldAttribute($attribute)) {

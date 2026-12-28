@@ -154,7 +154,7 @@ class LdapSettings extends Model
         $settings = Yii::$app->getModule('ldap')->settings;
 
         $isFixed = $settings->isFixed('password');
-        if ((string)$settings->get('password') === '' || (!$isFixed && $this->$attribute !== static::PASSWORD_FIELD_DUMMY)) {
+        if ((string)$settings->get('password') === '' || (!$isFixed && $this->{$attribute} !== static::PASSWORD_FIELD_DUMMY)) {
             return;
         }
 

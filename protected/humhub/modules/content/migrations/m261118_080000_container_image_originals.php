@@ -54,7 +54,7 @@ class m261118_080000_container_image_originals extends Migration
                         continue;
                     }
 
-                    $image = $container->$getImage();
+                    $image = $container->{$getImage}();
                     if ($image->file !== $path . '/' . $guid . '.jpg' || !$fs->fileExists($image->file)) {
                         // Replaced by a module (see ContentContainerActiveRecord::EVENT_INIT_PROFILE_IMAGE), or deleted
                         continue;

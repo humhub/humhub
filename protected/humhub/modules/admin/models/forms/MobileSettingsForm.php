@@ -61,7 +61,7 @@ class MobileSettingsForm extends Model
 
     public function validateWhiteListedDomains($attribute, $params): void
     {
-        if (!$this->$attribute) {
+        if (!$this->{$attribute}) {
             return;
         }
 

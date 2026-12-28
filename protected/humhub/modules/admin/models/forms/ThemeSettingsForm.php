@@ -61,7 +61,7 @@ class ThemeSettingsForm extends Model
         $themeVariables = Yii::$app->view->theme->variables;
         foreach (static::COLORS as $color) {
             $attribute = static::colorAttribute($color);
-            $this->$attribute = Yii::$app->settings->get($attribute) ?: $themeVariables->getThemeDefault($color);
+            $this->{$attribute} = Yii::$app->settings->get($attribute) ?: $themeVariables->getThemeDefault($color);
         }
     }
 
@@ -155,7 +155,7 @@ class ThemeSettingsForm extends Model
             $textColor = $textDefault;
         }
 
-        $ratio = ScssHelper::getContrastRatio($textColor, $this->$attribute);
+        $ratio = ScssHelper::getContrastRatio($textColor, $this->{$attribute});
         if ($ratio < static::MIN_SURFACE_CONTRAST) {
             $this->addError($attribute, Yii::t('AdminModule.settings', 'The text is not readable on this color (contrast {ratio}:1, at least {min}:1 is needed). Choose a {direction} color.', [
                 'ratio' => round($ratio, 1),
@@ -236,7 +236,7 @@ class ThemeSettingsForm extends Model
         $theme = $this->getSelectedTheme();
         foreach (static::COLORS as $color) {
             $attribute = static::colorAttribute($color);
-            $value = ScssHelper::normalizeHexColor((string)$this->$attribute);
+            $value = ScssHelper::normalizeHexColor((string)$this->{$attribute});
             $default = ScssHelper::normalizeHexColor((string)$theme->variables->getThemeDefault($color));
             Yii::$app->settings->set($attribute, $value === $default ? null : $value);
         }

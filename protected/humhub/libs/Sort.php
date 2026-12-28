@@ -63,7 +63,7 @@ class Sort
         }
 
         if (property_exists($obj, $field)) {
-            return $obj->$field ?? $default;
+            return $obj->{$field} ?? $default;
         }
 
         return PHP_INT_MAX;

@@ -58,7 +58,7 @@ class Invite extends Model
      */
     public function checkEmails($attribute)
     {
-        if (empty($this->$attribute)) {
+        if (empty($this->{$attribute})) {
             return;
         }
 

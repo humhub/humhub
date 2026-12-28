@@ -103,7 +103,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         $this->validatePropertyName($name, __METHOD__);
 
         /** @noinspection PhpExpressionAlwaysNullInspection */
-        return $this->$name ?? null;
+        return $this->{$name} ?? null;
     }
 
     public static function isSerializing(?self $object, bool $end = false): bool
@@ -135,7 +135,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     {
         $this->validatePropertyName($name, __METHOD__);
 
-        $this->$name = $value;
+        $this->{$name} = $value;
 
         return $this;
     }
@@ -149,7 +149,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
     {
         $name = $this->validatePropertyName($name, __METHOD__);
 
-        unset($this->$name);
+        unset($this->{$name});
 
         return $this;
     }
@@ -171,7 +171,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             $fields = array_fill_keys($fields, null);
 
             foreach ($fields as $field => &$value) {
-                $value = $this->$field;
+                $value = $this->{$field};
             }
             unset($value);
 
@@ -357,7 +357,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
         }
 
         foreach ($args as $k => $v) {
-            $this->$k = $v;
+            $this->{$k} = $v;
         }
 
         return $this;
@@ -397,7 +397,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
             return null;
         }
 
-        $data = $this->$field;
+        $data = $this->{$field};
 
         /**
          * this only works as of PHP v8
@@ -703,7 +703,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
                 );
             }
 
-            $result->$field = &$value;
+            $result->{$field} = &$value;
 
             // destroy reference
             unset($value);
@@ -869,7 +869,7 @@ class StdClass extends \stdClass implements ArrayAccess, Stringable, SeekableIte
                 if (is_array($serialized) || $serialized instanceof ArrayAccess) {
                     $serialized[$key] = $item;
                 } else {
-                    $serialized->$key = $item;
+                    $serialized->{$key} = $item;
                 }
             }
         }

@@ -52,7 +52,7 @@ class MultiSelect extends BasePicker
     {
         if ($this->selection === null) {
             $attribute = $this->attribute;
-            $this->selection = ($this->model) ? $this->model->$attribute : [];
+            $this->selection = ($this->model) ? $this->model->{$attribute} : [];
         }
 
         if (empty($this->selection)) {
