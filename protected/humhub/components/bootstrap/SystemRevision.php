@@ -12,8 +12,6 @@ use humhub\libs\UUID;
 use humhub\components\ModuleManager;
 
 /**
- * SystemRevision
- *
  * This component manages a global "signature" of the current system state.
  * It is used to invalidate frontend caches and synchronize multiple web nodes.
  *

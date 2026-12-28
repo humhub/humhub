@@ -14,8 +14,6 @@ use humhub\components\export\SpreadsheetExport;
 use yii\data\ArrayDataProvider;
 
 /**
- * Class SpreadsheetExportTest
- *
  * This class was originally developed by Paul Klimov <klimov.paul@gmail.com> and his
  * project csv-grid (https://github.com/yii2tech/csv-grid).
  */
@@ -51,7 +49,6 @@ class SpreadsheetExportTest extends Unit
     }
 
     /**
-     * Test export
      * @throws \PhpOffice\PhpSpreadsheet\Exception
      * @throws \PhpOffice\PhpSpreadsheet\Writer\Exception
      * @throws \yii\base\InvalidConfigException

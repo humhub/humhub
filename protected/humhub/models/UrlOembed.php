@@ -418,8 +418,6 @@ class UrlOembed extends ActiveRecord
     }
 
     /**
-     * Get provider option by URL
-     *
      * @param string $option 'name', 'pattern', 'endpoint'
      * @return array|null
      */

@@ -9,8 +9,6 @@
 namespace humhub\widgets\form;
 
 /**
- * Multiselect
- *
  * @since 1.3
  * @author Luke
  */

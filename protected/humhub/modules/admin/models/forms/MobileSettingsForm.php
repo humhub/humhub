@@ -14,8 +14,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * MobileSettingsForm
- *
  * @since 1.18.0
  */
 class MobileSettingsForm extends Model

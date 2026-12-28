@@ -11,8 +11,6 @@ namespace humhub\widgets;
 use humhub\components\Widget;
 
 /**
- * Class CounterSet
- *
  * @since 1.3
  * @package humhub\widgets
  */

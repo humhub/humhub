@@ -11,8 +11,6 @@ namespace humhub\libs;
 use Stringable;
 
 /**
- * StringHelper
- *
  * @since 1.1
  * @author luke
  */

@@ -27,9 +27,6 @@ use yii\base\BaseObject;
 use yii\base\Configurable;
 use yii\base\Model;
 
-/**
- * Class DataTypeHelperTest
- */
 class DataTypeHelperTest extends Unit
 {
     public function testClassTypeHelperCase1(): void

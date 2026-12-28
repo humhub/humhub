@@ -15,8 +15,6 @@ use yii\helpers\Url;
 use function random_bytes;
 
 /**
- * Response
- *
  * Also applies the configured default headers ({@see $defaultHeaders}) to every response.
  *
  * @author Luke

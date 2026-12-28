@@ -20,8 +20,6 @@ use yii\db\ActiveQuery;
 use yii\helpers\ArrayHelper;
 
 /**
- * FileManager
- *
  * @todo Add caching
  * @since 1.2
  * @author Luke

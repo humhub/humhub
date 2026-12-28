@@ -2,9 +2,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m241022_084028_delete_desktop_notified
- */
 class m241022_084028_delete_desktop_notified extends Migration
 {
     /**

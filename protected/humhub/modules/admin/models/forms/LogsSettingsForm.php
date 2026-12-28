@@ -6,8 +6,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * LogsSettingsForm
- *
  * @since 1.2
  */
 class LogsSettingsForm extends Model

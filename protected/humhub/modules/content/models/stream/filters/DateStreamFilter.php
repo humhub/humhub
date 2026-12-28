@@ -15,7 +15,6 @@ use Yii;
 use yii\helpers\FormatConverter;
 
 /**
- * Class DateStreamFilter
  * @package humhub\modules\content\models\stream\filters
  *
  * @property-read string $dateFrom

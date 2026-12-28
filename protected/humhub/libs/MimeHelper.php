@@ -12,8 +12,6 @@ use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\models\File;
 
 /**
- * MimeHelper
- *
  * @author luke
  */
 class MimeHelper

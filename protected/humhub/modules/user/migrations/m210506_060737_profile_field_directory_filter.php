@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m210506_060737_profile_field_directory_filter
- */
 class m210506_060737_profile_field_directory_filter extends Migration
 {
     /**

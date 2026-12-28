@@ -10,8 +10,6 @@
 namespace humhub\libs;
 
 /**
- * Class Sort
- *
  * @package humhub\libs
  */
 class Sort

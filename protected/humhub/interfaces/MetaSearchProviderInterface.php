@@ -23,9 +23,6 @@ interface MetaSearchProviderInterface
      */
     public function getName(): string;
 
-    /**
-     * Get sort order
-     */
     public function getSortOrder(): int;
 
     /**

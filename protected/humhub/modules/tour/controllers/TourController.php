@@ -14,8 +14,6 @@ use humhub\modules\user\models\User;
 use Yii;
 
 /**
- * TourController
- *
  * @author andystrobel
  * @package humhub.modules_core.tour.controllers
  * @since 0.5

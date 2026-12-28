@@ -21,8 +21,6 @@ use humhub\modules\notification\models\Notification;
 use humhub\components\access\ControllerAccess;
 
 /**
- * EntryController
- *
  * @since 0.5
  */
 class EntryController extends Controller

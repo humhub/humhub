@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m200217_122108_profile_translation_fix
- */
 class m200217_122108_profile_translation_fix extends Migration
 {
     /**

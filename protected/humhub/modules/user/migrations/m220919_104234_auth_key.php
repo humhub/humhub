@@ -2,9 +2,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m220919_104234_auth_key
- */
 class m220919_104234_auth_key extends Migration
 {
     /**
