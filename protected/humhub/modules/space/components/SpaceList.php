@@ -137,7 +137,7 @@ class SpaceList extends FilterableList
                     self::SCOPE_ARCHIVED => Yii::t('SpaceModule.base', 'Archived'),
                 ],
                 apply: $this->applyScope(...),
-                applyMap: [self::SCOPE_ARCHIVED => static fn(QueryListBuilder $list) => self::onlyArchived($list)],
+                applyMap: [self::SCOPE_ARCHIVED => self::onlyArchived(...)],
                 definition: [
                     'label' => Yii::t('SpaceModule.base', 'Status'),
                     'sortOrder' => 300,

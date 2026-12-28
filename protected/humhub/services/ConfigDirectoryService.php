@@ -111,7 +111,7 @@ final readonly class ConfigDirectoryService
 
         $entries = array_values(array_filter(
             $entries,
-            fn(string $entry): bool => $this->isLeftover($entry),
+            $this->isLeftover(...),
         ));
 
         sort($entries);
