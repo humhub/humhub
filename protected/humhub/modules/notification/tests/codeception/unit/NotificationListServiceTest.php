@@ -215,6 +215,8 @@ class NotificationListServiceTest extends HumHubDbTestCase
 
     /**
      * Installs a notification manager whose modules register exactly the given classes.
+     *
+     * @param class-string[] $classes
      */
     private function setRegisteredNotifications(array $classes): void
     {

@@ -149,6 +149,9 @@ class LdapAttributeSyncTest extends HumHubDbTestCase
         Yii::$app->userSourceCollection->setUserSource('ldap', $source);
     }
 
+    /**
+     * @param string[] $allowedAuthClientIds
+     */
     private function installGenericSource(array $allowedAuthClientIds): void
     {
         Yii::$app->userSourceCollection->setUserSource('generic', new GenericUserSource([
@@ -164,6 +167,9 @@ class LdapAttributeSyncTest extends HumHubDbTestCase
         return (new AuthClientService($client))->updateUser($this->user);
     }
 
+    /**
+     * @param array<string, string> $attributes
+     */
     private function makeClient(string $id, array $attributes): BaseClient
     {
         $client = new class extends BaseClient {
@@ -178,6 +184,9 @@ class LdapAttributeSyncTest extends HumHubDbTestCase
         return $client;
     }
 
+    /**
+     * @param array<string, string> $profileAttributes
+     */
     private function makeLdapClient(array $profileAttributes): LdapAuth
     {
         $client = new LdapAuth(['connectionId' => 'ldap']);

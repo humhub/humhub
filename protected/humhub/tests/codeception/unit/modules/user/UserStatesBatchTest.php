@@ -61,6 +61,8 @@ class UserStatesBatchTest extends HumHubDbTestCase
 
     /**
      * The users as a list page loads them: with their profile and container.
+     *
+     * @param int[] $ids
      */
     private function users(array $ids): array
     {

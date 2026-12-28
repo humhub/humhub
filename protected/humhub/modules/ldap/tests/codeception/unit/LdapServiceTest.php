@@ -186,6 +186,9 @@ class LdapServiceTest extends HumHubDbTestCase
     // Helpers
     // ---------------------------------------------------------------------------
 
+    /**
+     * @param array<string, int> $overrides
+     */
     private function createTestConfig(array $overrides = []): LdapConnectionConfig
     {
         return new LdapConnectionConfig(array_merge([

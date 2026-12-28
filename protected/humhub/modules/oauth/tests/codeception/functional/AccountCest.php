@@ -52,6 +52,9 @@ class AccountCest
         Yii::$app->cache->flush();
     }
 
+    /**
+     * @param string[] $scopes
+     */
     private function usedGrant(int $userId, string $clientId, array $scopes, array $attributes = []): Grant
     {
         $grant = (new GrantService())->createOAuthGrant(User::findOne(['id' => $userId]), Client::findByClientId($clientId), $scopes);
@@ -71,6 +74,9 @@ class AccountCest
         $I->setGroupPermission(self::USER1_GROUP, CreatePersonalAccessToken::class);
     }
 
+    /**
+     * @param array<string, string> $attributes
+     */
     private function adminClient(array $attributes = []): Client
     {
         Module::instance()->settings->set('allowClients', true);

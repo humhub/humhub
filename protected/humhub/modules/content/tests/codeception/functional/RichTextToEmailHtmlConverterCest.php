@@ -50,11 +50,17 @@ class RichTextToEmailHtmlConverterCest
         return (bool)preg_match('/with image[ =\r\n]+<img.+?src=".+?&amp;token=.+?".+?>/is', $emailMessage);
     }
 
+    /**
+     * @param array<string, mixed> $link
+     */
     protected function linkIsDetectedInEmail(string $emailMessage, array $link): bool
     {
         return (bool)preg_match('/with link <a href="' . preg_quote((string) $link['url'], '/') . '".+?> ' . preg_quote((string) $link['text'], '/') . ' <\/a>/is', $emailMessage);
     }
 
+    /**
+     * @param array<string, mixed> $link
+     */
     protected function linkedImageIsDetectedInEmail(string $emailMessage, array $link): bool
     {
         return (bool)preg_match('/with linked image <a href="' . preg_quote((string) $link['url'], '/') . '".+?> <img.+?src=".+?&amp;token=.+?".+?> <\/a>/is', $emailMessage);
@@ -73,6 +79,9 @@ class RichTextToEmailHtmlConverterCest
         return $file;
     }
 
+    /**
+     * @param array<string, mixed> $link
+     */
     protected function createComment(File $file, array $link): void
     {
         $post = Post::findOne(['id' => 2]);

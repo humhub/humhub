@@ -194,6 +194,8 @@ class LoginIdentity extends Model
      *   means the user can authenticate via form.
      * - Source without an allow-list (e.g. LocalUserSource default): the password
      *   screen is only useful if the user actually has a local password set.
+     *
+     * @param string[] $allowedIds
      */
     private function hasUsableFormAuth(User $user, array $allowedIds): bool
     {
