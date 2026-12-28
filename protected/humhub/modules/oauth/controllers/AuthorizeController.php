@@ -492,7 +492,7 @@ class AuthorizeController extends Controller
     private function redirectUri(AuthorizationRequestInterface $authRequest): string
     {
         if ($authRequest->getRedirectUri() !== null) {
-            return (string)$authRequest->getRedirectUri();
+            return $authRequest->getRedirectUri();
         }
 
         $registered = $authRequest->getClient()->getRedirectUri();
