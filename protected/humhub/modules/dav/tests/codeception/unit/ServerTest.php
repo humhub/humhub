@@ -403,7 +403,7 @@ class ServerTest extends HumHubDbTestCase
             $this->assertSame([], $files());
 
             $this->assertSame(201, $put('._a', 10000));
-            array_map(static fn(string $file) => touch($file, time() - 60), $files());
+            array_map(static fn(string $file): bool => touch($file, time() - 60), $files());
             // Too large to replace it: the previous content stays
             $this->assertSame(403, $put('._a', 10001));
             $this->assertSame(10000, strlen(DavTestClient::body($client->request('GET', 'test/._a'))));
