@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9028: Code: removed comments that only repeat the name of the class, method or property
 - Enh #9027: The ⋮ button of posts and comments is a ghost icon button (`.btn.btn-ghost.btn-icon-only`) like in cards and page headers
 - Enh #9026: Vue: `DropdownMenu` renders the ghost ⋮ button itself (`ghost-toggle`), used by headers, data table rows and `SelectionMenu`
 - Fix #9025: Status messages shown after a redirect are now escaped for the inline script they are output in
