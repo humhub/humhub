@@ -519,9 +519,7 @@ abstract class BasePicker extends JsInputWidget
      */
     protected function sortLockedItemsFirst(array $items): array
     {
-        usort($items, function ($a, $b): int {
-            return (int)!$this->isLockedItem($a) <=> (int)!$this->isLockedItem($b);
-        });
+        usort($items, fn($a, $b): int => (int)!$this->isLockedItem($a) <=> (int)!$this->isLockedItem($b));
 
         return $items;
     }
