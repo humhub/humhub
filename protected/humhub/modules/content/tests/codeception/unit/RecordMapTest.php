@@ -6,6 +6,8 @@
  * @license   https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\modules\content\tests\codeception\unit;
 
 use humhub\models\RecordMap;

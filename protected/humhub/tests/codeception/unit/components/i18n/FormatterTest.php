@@ -7,6 +7,8 @@
  *
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit;
 
 use Codeception\Test\Unit;

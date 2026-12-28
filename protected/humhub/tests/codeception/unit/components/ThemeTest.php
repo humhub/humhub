@@ -10,6 +10,8 @@
  * @noinspection PhpIllegalPsrClassPathInspection
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components;
 
 use Codeception\Test\Unit;
