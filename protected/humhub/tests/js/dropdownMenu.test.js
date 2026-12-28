@@ -80,6 +80,24 @@ describe('DropdownMenu', () => {
         expect(toggle.classes()).not.toContain('nav-link');
     });
 
+    it('renders the ghost ⋮ button as the toggle with ghostToggle, outside a .btn-group', () => {
+        const wrapper = mount(DropdownMenu, {
+            props: {
+                toggleAriaLabel: 'More actions for Emma',
+                toggleTitle: 'More actions',
+                ghostToggle: true,
+                ghostToggleClass: 'my-toggle',
+            },
+        });
+
+        const toggle = wrapper.find('a[data-bs-toggle="dropdown"]');
+        expect(toggle.classes()).toEqual(['btn', 'btn-ghost', 'btn-icon-only', 'my-toggle']);
+        expect(toggle.element.innerHTML).toBe('<i class="ti ti-dots-vertical" aria-hidden="true"></i>');
+        expect(toggle.attributes('aria-label')).toBe('More actions for Emma');
+        expect(toggle.attributes('title')).toBe('More actions');
+        expect(wrapper.find('.btn-group').exists()).toBe(false);
+    });
+
     // Data-driven mode: `menuId`/`entries` — see the component's own "Data-driven mode"
     // docblock for the resolution pipeline these tests exercise. Every test uses its own
     // unique `menuId` to stay isolated from every other test's registry state (the registry

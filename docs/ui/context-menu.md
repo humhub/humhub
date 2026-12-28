@@ -137,7 +137,9 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
 - **Vue:** `DropdownMenu.vue` with a free slot or data-driven entries (`menuId`, `entries`),
   extensible through `registerMenuEntry()` / `removeMenuEntry()`. It opens at the pointer via
   `open(event)` for right-click, and uses Bootstrap's dropdown JS for toggling and keyboard
-  handling. An entry's `icon` renders as `.dropdown-item-icon`, a destructive one passes
+  handling. `ghost-toggle` gives it the ghost ⋮ icon button as its trigger (`ghost-toggle-class` for
+  extra classes), used by the page and card headers, the data table's rows and `SelectionMenu`.
+  An entry's `icon` renders as `.dropdown-item-icon`, a destructive one passes
   `htmlOptions: { class: 'dropdown-item-danger' }`.
 
 **Gaps:**

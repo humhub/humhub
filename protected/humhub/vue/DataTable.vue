@@ -185,11 +185,10 @@
                                         :context="{ row }"
                                         :toggle-aria-label="rowLabel('More actions for {name}', row)"
                                         :toggle-title="texts.actions"
-                                        toggle-class="btn btn-ghost btn-icon-only data-table-actions-toggle"
+                                        ghost-toggle
+                                        ghost-toggle-class="data-table-actions-toggle"
                                         root-class="data-table-actions-menu list-unstyled m-0"
-                                    >
-                                        <template #toggle><i class="ti ti-dots-vertical" aria-hidden="true"></i></template>
-                                    </DropdownMenu>
+                                    />
                                 </td>
                             </tr>
                             <tr v-if="hasDetails && isExpanded(row)" :id="detailsId(row)" class="data-table-row-details">
