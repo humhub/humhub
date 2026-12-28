@@ -1,8 +1,8 @@
 //
 // Dropdowns and context menus: Bootstrap's `.dropdown-menu`, one look wherever it sits (the
 // `$dropdown-*` variables, see variables.scss), plus a row's icon column and a destructive row.
-// The ⋮ trigger of the legacy `.nav-pills.preferences` menus looks like a ghost icon button
-// (`_nav.scss`). See docs/ui/context-menu.md.
+// The size and place of the ⋮ in a `.nav-pills.preferences` menu, and its legacy `.dropdown-toggle` markup
+// (removed in 1.21), are in `_nav.scss`. See docs/ui/context-menu.md.
 // --------------------------------------------------
 
 // A leading icon, a little larger than the label (in the label's em)

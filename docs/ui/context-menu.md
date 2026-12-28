@@ -107,12 +107,15 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
   header). Only the top bar, Select2 and the rich text editor keep menus of their own; the
   account menu is filled like the top bar (`.dropdown-menu-topbar`).
 - **Legacy markup:** a leading `<i>` in a row takes the icon column like `.dropdown-item-icon`,
-  a plain `<a>` in `.dropdown-menu > li` gets the row style, and the ⋮ toggle of
-  `.nav-pills.preferences` (wall entries, panels, comments) looks like the ghost icon button. It
-  sits inside the padding of its card or comment, in line with the end of the text and centred on
-  its first line (the title, or the author's line).
-- **File:** `_dropdown.scss`, behind `$prev-dropdown` (the caret for every theme); the legacy ⋮
-  toggle in `_nav.scss`.
+  a plain `<a>` in `.dropdown-menu > li` gets the row style, and a `.nav-link.dropdown-toggle` in
+  `.nav-pills.preferences` (`PanelMenu`, modules) looks like the ghost icon button until 1.21.
+- **Posts and comments:** the menu sits in the entry's corner, `ul.nav.nav-pills.preferences`
+  instead of the plain `.dropdown`, inside the padding of its card or comment, in line with the end
+  of the text and centred on its first line (the author's line). Its trigger is the ghost icon button
+  at 28px (`$preferences-toggle-size`, set as `--hh-btn-height`). In a comment it shows on hover and
+  focus.
+- **File:** `_dropdown.scss`, behind `$prev-dropdown` (the caret for every theme); the ⋮ of
+  `.nav-pills.preferences` in `_nav.scss`.
 - **Sass variables:** Bootstrap's `$dropdown-padding-x/y`, `$dropdown-item-padding-x/y`,
   `$dropdown-border-radius`, `$dropdown-box-shadow`, `$dropdown-link-hover-bg`,
   `$dropdown-divider-margin-y`, `$dropdown-min-width`, `$dropdown-link-active-bg`; plus
@@ -135,7 +138,8 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
   extensible through `registerMenuEntry()` / `removeMenuEntry()`. It opens at the pointer via
   `open(event)` for right-click, and uses Bootstrap's dropdown JS for toggling and keyboard
   handling. `ghost-toggle` gives it the ghost ⋮ icon button as its trigger (`ghost-toggle-class` for
-  extra classes), used by the page and card headers, the data table's rows and `SelectionMenu`.
+  extra classes), used by the page and card headers, the data table's rows, comments and
+  `SelectionMenu`.
   An entry's `icon` renders as `.dropdown-item-icon`, a destructive one passes
   `htmlOptions: { class: 'dropdown-item-danger' }`.
 

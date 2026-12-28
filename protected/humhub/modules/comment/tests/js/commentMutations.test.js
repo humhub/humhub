@@ -132,7 +132,7 @@ const openCommentMenu = async (wrapper, permissions = { canEdit: true, canDelete
         ? Promise.resolve(permissions)
         : inner(url, ...rest)));
 
-    wrapper.findAll('.dropdown-toggle')[index].element.dispatchEvent(new Event('show.bs.dropdown'));
+    wrapper.findAll('.preferences .btn')[index].element.dispatchEvent(new Event('show.bs.dropdown'));
     await flushPromises();
 };
 

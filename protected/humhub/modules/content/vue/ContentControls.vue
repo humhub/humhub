@@ -11,7 +11,7 @@
         :loading="loading"
         @open="load"
     >
-        <template #toggle><slot name="toggle"></slot></template>
+        <template #toggle><slot name="toggle"><i class="ti ti-dots-vertical" aria-hidden="true"></i></slot></template>
         <slot :capabilities="capabilities"></slot>
     </DropdownMenu>
 </template>
@@ -83,7 +83,7 @@ export default {
          */
         suppress: { type: Array, default: () => [] },
         toggleAriaLabel: { type: String, default: null },
-        toggleClass: { type: String, default: 'nav-link dropdown-toggle' },
+        toggleClass: { type: String, default: 'btn btn-ghost btn-icon-only' },
         /**
          * Passed straight to `DropdownMenu`. The default is the platform's corner-controls
          * markup, which is positioned `absolute` platform-wide — a host rendering this menu

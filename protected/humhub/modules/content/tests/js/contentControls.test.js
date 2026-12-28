@@ -59,6 +59,21 @@ describe('ContentControls', () => {
         expect(globalThis.humhubStubs.client.get).not.toHaveBeenCalled();
     });
 
+    it('renders the ghost ⋮ button as the toggle, unless the host brings its own', () => {
+        const toggle = mount(ContentControls, { props: { contentId: 42 } }).find('.preferences [data-bs-toggle="dropdown"]');
+
+        expect(toggle.classes()).toEqual(['btn', 'btn-ghost', 'btn-icon-only']);
+        expect(toggle.find('i.ti.ti-dots-vertical[aria-hidden="true"]').exists()).toBe(true);
+
+        const own = mount(ContentControls, {
+            props: { contentId: 42, toggleClass: 'btn btn-light' },
+            slots: { toggle: 'Actions' },
+        }).find('[data-bs-toggle="dropdown"]');
+
+        expect(own.classes()).toEqual(['btn', 'btn-light']);
+        expect(own.element.innerHTML).toBe('Actions');
+    });
+
     it('passes rootClass through to the dropdown', () => {
         const wrapper = mount(ContentControls, {
             props: { contentId: 42, rootClass: 'nav nav-pills mb-0' },
