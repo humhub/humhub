@@ -134,7 +134,7 @@ class CommentPayloadCache
         }
 
         $key = array_merge(
-            [__CLASS__, $contentId, static::getToken($contentId), Yii::$app->language],
+            [self::class, $contentId, static::getToken($contentId), Yii::$app->language],
             $keyParts,
         );
 
