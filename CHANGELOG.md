@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9032: Code: exceptions thrown in a `catch` keep the previous one, strict `in_array()` and `array_search()` on values of the same type
 - Enh #9027: The ⋮ button of posts and comments is a ghost icon button (`.btn.btn-ghost.btn-icon-only`) like in cards and page headers
 - Enh #9026: Vue: `DropdownMenu` renders the ghost ⋮ button itself (`ghost-toggle`), used by headers, data table rows and `SelectionMenu`
 - Fix #9025: Status messages shown after a redirect are now escaped for the inline script they are output in
