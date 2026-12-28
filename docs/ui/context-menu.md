@@ -138,7 +138,8 @@ style is set through `$dropdown-*` variables. Class names and SCSS follow [Styli
   extensible through `registerMenuEntry()` / `removeMenuEntry()`. It opens at the pointer via
   `open(event)` for right-click, and uses Bootstrap's dropdown JS for toggling and keyboard
   handling. `ghost-toggle` gives it the ghost ⋮ icon button as its trigger (`ghost-toggle-class` for
-  extra classes), used by the page and card headers, the data table's rows and `SelectionMenu`.
+  extra classes), used by the page and card headers, the data table's rows, comments and
+  `SelectionMenu`.
   An entry's `icon` renders as `.dropdown-item-icon`, a destructive one passes
   `htmlOptions: { class: 'dropdown-item-danger' }`.
 

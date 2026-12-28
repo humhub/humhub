@@ -2,14 +2,13 @@
     <div class="comment-entry-loader float-end"></div>
     <DropdownMenu
         :toggle-aria-label="toggleMenuLabel"
-        toggle-class="btn btn-ghost btn-icon-only"
+        ghost-toggle
         menu-id="comment.controls"
         :entries="entries"
         :context="{ comment }"
         :loading="loadingPermissions"
         @open="$emit('open')"
     >
-        <template #toggle><i class="ti ti-dots-vertical" aria-hidden="true"></i></template>
         <li>
             <!--
                 Plain anchor reusing the exact legacy attributes
