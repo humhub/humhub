@@ -171,6 +171,8 @@ class LoginIdentity extends Model
      * e-mail address as a one-shot login hint in the session, so the auth
      * client can forward it to the IdP and the IdP can pre-fill its login
      * mask ({@see LoginHintService}).
+     *
+     * @return array<int|string, string>
      */
     private function externalRedirect(User $user, string $clientId): array
     {

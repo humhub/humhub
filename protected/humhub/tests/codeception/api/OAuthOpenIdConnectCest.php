@@ -54,7 +54,7 @@ class OAuthOpenIdConnectCest
      * Signs in as user 2 and exchanges the code like a relying party: `client_secret_basic`, no PKCE.
      *
      * @param string[] $scopes
-     * @return array the token response
+     * @return array<string, mixed> the token response
      */
     private function signIn(ApiTester $I, Client $client, array $scopes, ?int $authTime = null): array
     {
@@ -69,7 +69,7 @@ class OAuthOpenIdConnectCest
     }
 
     /**
-     * @return array the token response
+     * @return array<string, mixed> the token response
      */
     private function refresh(ApiTester $I, Client $client, string $refreshToken): array
     {
