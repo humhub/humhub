@@ -126,7 +126,7 @@ class AltchaCaptchaValidatorTest extends HumHubDbTestCase
         ));
 
         $solution = $altcha->solveChallenge($challenge->challenge, $challenge->salt, Algorithm::SHA256, $challenge->maxNumber);
-        $this->assertNotNull($solution);
+        $this->assertInstanceOf(\AltchaOrg\Altcha\Solution::class, $solution);
 
         return [
             'algorithm' => $challenge->algorithm,
