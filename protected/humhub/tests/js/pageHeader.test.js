@@ -130,7 +130,8 @@ describe('PageHeader', () => {
         const actionsEl = wrapper.find('.page-header-actions');
         expect(actionsEl.element.lastElementChild.classList.contains('page-header-actions-menu')).toBe(true);
         const toggle = actionsEl.find('.page-header-actions-menu [data-bs-toggle="dropdown"]');
-        expect(toggle.classes()).toEqual(expect.arrayContaining(['btn', 'btn-ghost', 'btn-icon-only']));
+        expect(toggle.classes()).toEqual(['btn', 'btn-ghost', 'btn-icon-only']);
+        expect(toggle.find('i.ti.ti-dots-vertical').exists()).toBe(true);
         expect(toggle.attributes('aria-label')).toBeTruthy();
         expect(actionsEl.find('.dropdown-menu a.dropdown-item[href="/export"]').text()).toBe('Export');
         expect(actionsEl.find('a[data-action-id="export"]').exists()).toBe(false);

@@ -1686,6 +1686,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     markup. Needed because its root is hard-coded `.nav nav-pills preferences`, which
     `_nav.scss` fills with the primary colour and positions absolutely — correct for a
     content-controls menu, wrong for a labelled dropdown button.
+  - `DropdownMenu` grew `ghostToggle` and `ghostToggleClass` props: the ghost ⋮ icon button as the
+    toggle. Use `ghost-toggle` instead of `toggle-class="btn btn-ghost btn-icon-only"` with a
+    `dots-vertical` icon in the `toggle` slot; extra classes go into `ghost-toggle-class`.
   - **Fixed**: `_list.scss` no longer colours `a.dropdown-item` inside an `.hh-list` row. Its
     rule tied with `_nav.scss`'s menu-item colour (both 0,2,2) and won on import order, so a
     dropdown rendered inside a list was painted with the list's text colour on the menu's own
