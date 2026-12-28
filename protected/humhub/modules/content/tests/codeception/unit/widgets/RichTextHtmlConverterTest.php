@@ -1068,7 +1068,7 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
             '<p>Test mention <a href="http://localhost/index-test.php?r=user%2Fprofile&amp;cguid=01e50e0d-82cd-41fc-8b0c-552392f5839c" target="_blank" rel="nofollow noreferrer noopener">@&lt;a href=//evil.example&gt;Log in&lt;/a&gt;</a></p>',
         );
 
-        $this->assertEquals(
+        $this->assertSame(
             'Test mention @<a href=//evil.example>Log in</a>(' . $user->createUrl(null, [], true) . ')',
             RichText::convert('Test mention ' . MentioningExtension::buildMentioning($user), RichText::FORMAT_PLAINTEXT),
         );
