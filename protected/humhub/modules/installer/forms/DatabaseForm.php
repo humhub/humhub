@@ -110,7 +110,7 @@ class DatabaseForm extends Model
             'username' => Yii::t('InstallerModule.base', 'Username'),
             'password' => Yii::t('InstallerModule.base', 'Password'),
             'database' => Yii::t('InstallerModule.base', 'Name of Database'),
-            'create' => Yii::t('InstallerModule.base', 'Create the database if it doesn\'t exist yet.'),
+            'create' => Yii::t('InstallerModule.base', "Create the database if it doesn't exist yet."),
         ];
     }
 

@@ -26,7 +26,7 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
      * of the same set to create variants to maximise search.
      * @var array
      */
-    protected $multiCharacterSearchVariants = [['\'', '’', '`'], ['"', '”', '“']];
+    protected $multiCharacterSearchVariants = [["'", '’', '`'], ['"', '”', '“']];
 
     /**
      * Filter query by visible records for the given or current user

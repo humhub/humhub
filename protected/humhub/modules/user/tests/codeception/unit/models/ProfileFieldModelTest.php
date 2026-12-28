@@ -367,7 +367,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
             'sort_order' => 900,
             'visible' => 1,
         ], '');
-        $field->field_type_config = Json::encode(['template' => '{{ range(1, 3)|join(\', \') }}{% for c in firstname|split(\'\') %}{{ c|upper }}{% endfor %}']);
+        $field->field_type_config = Json::encode(['template' => "{{ range(1, 3)|join(', ') }}{% for c in firstname|split('') %}{{ c|upper }}{% endfor %}"]);
         $this->assertTrue($field->save(), implode(' ', $field->getErrorSummary(true)));
         $this->assertSame('1, 2, 3ADMIN', $field->getUserValue($user));
 
@@ -459,7 +459,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         $class = AutoloadProbe::class;
         $this->assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
         // Backslashes are escaped in a Twig string
-        $field = $this->createTemplateField('{% if 1 is constant(\'' . addslashes($class) . '::X\') %}x{% endif %}');
+        $field = $this->createTemplateField("{% if 1 is constant('" . addslashes($class) . "::X') %}x{% endif %}");
         // Not allowed: the field shows nothing instead of breaking the page
         $this->assertSame('', $field->getUserValue($user));
         $this->assertFalse(class_exists($class, false), 'The class of the constant was loaded');

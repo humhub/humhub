@@ -614,7 +614,7 @@ class UserController extends Controller
         ];
 
         $profileColumns = (new Query())
-            ->select(['CONCAT(\'profile.\', internal_name)'])
+            ->select(["CONCAT('profile.', internal_name)"])
             ->from(ProfileField::tableName())
             ->orderBy(['profile_field_category_id' => SORT_ASC, 'sort_order' => SORT_ASC])
             ->column();

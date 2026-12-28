@@ -292,7 +292,7 @@ class CommentApiCest
 
     public function testPermissionsAsModerator(ApiTester $I): void
     {
-        $I->wantTo('read what I may do with someone else\'s comment');
+        $I->wantTo("read what I may do with someone else's comment");
 
         // Admin may moderate a foreign comment but not edit it (`canManageAllContent` is not
         // granted by default). This is what the entry's context menu asks for when it opens -

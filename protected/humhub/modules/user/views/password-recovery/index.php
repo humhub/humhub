@@ -26,7 +26,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Password recovery');
         <div class="card-body">
             <?php $form = ActiveForm::begin(['enableClientValidation' => false]); ?>
 
-            <p><?= Yii::t('UserModule.auth', 'Just enter your e-mail address. We\'ll send you recovery instructions!'); ?></p>
+            <p><?= Yii::t('UserModule.auth', "Just enter your e-mail address. We'll send you recovery instructions!"); ?></p>
 
             <?= $form->field($model, 'email')->input('email', ['id' => 'email_txt', 'placeholder' => Yii::t('UserModule.auth', 'Your email'), 'autocomplete' => 'email'])->label(null, ['class' => 'form-label fw-normal']) ?>
 

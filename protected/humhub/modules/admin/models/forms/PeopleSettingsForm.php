@@ -80,7 +80,7 @@ class PeopleSettingsForm extends Model
     public function attributeHints()
     {
         return [
-            'defaultSortingGroup' => Yii::t('AdminModule.user', 'Select a prioritised group whose members are displayed before all others when the sorting option \'Default\' is selected. The users within the group and the users outside the group are additionally sorted by their last login.'),
+            'defaultSortingGroup' => Yii::t('AdminModule.user', "Select a prioritised group whose members are displayed before all others when the sorting option 'Default' is selected. The users within the group and the users outside the group are additionally sorted by their last login."),
         ];
     }
 

@@ -234,7 +234,7 @@ class FileVariants
     {
         $type = self::findType($name);
         if ($type === null) {
-            return ['name' => [Yii::t('FileModule.base', 'A variant of this name can\'t be written.')]];
+            return ['name' => [Yii::t('FileModule.base', "A variant of this name can't be written.")]];
         }
 
         if (!$this->isMediaFor($type)) {

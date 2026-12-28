@@ -189,7 +189,7 @@ class WallStreamFilterNavigation extends FilterNavigation
     {
         $this->addFilter([
             'id' => DefaultStreamFilter::FILTER_INVOLVED,
-            'title' => Yii::t('ContentModule.base', 'I\'m involved'),
+            'title' => Yii::t('ContentModule.base', "I'm involved"),
             'sortOrder' => 100,
         ], static::FILTER_BLOCK_BASIC);
 

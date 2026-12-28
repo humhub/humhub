@@ -70,7 +70,7 @@ class TourCest
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
-        $I->waitForText('Yours, and other users\' posts will appear here.');
+        $I->waitForText("Yours, and other users' posts will appear here.");
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
@@ -82,7 +82,7 @@ class TourCest
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
-        $I->waitForText('Yay! You\'re done.', 10, '.popover.tour');
+        $I->waitForText("Yay! You're done.", 10, '.popover.tour');
         $I->wait(1);
         $I->click('Profile Guide', '.popover.tour');
 
@@ -106,7 +106,7 @@ class TourCest
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
-        $I->waitForText('Hurray! You\'re done!', 10, '.popover.tour');
+        $I->waitForText("Hurray! You're done!", 10, '.popover.tour');
         $I->wait(1);
         $I->click('Administration (Modules)', '.popover.tour');
 
@@ -118,7 +118,7 @@ class TourCest
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
-        $I->waitForText('Hurray! That\'s all for now.', 10, '.popover.tour');
+        $I->waitForText("Hurray! That's all for now.", 10, '.popover.tour');
         $I->wait(1);
         $I->click('End guide', '.popover.tour');
 

@@ -29,7 +29,7 @@ return [
                 'element' => '#icon-notifications',
                 'popover' => [
                     'title' => Yii::t('TourModule.base', '<strong>Notifications</strong>'),
-                    'description' => Yii::t('TourModule.base', 'Don\'t lose track of things!<br /><br />This icon will keep you informed of activities and posts that concern you directly.'),
+                    'description' => Yii::t('TourModule.base', "Don't lose track of things!<br /><br />This icon will keep you informed of activities and posts that concern you directly."),
                 ],
             ],
             [

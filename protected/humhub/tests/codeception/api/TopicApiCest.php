@@ -56,20 +56,20 @@ class TopicApiCest
         $I->sendGet('topic/picker', ['q' => 'Api']);
 
         $I->seeResponseCodeIs(200);
-        Assert::assertSame(['Api Global', 'Api Own', 'Api Public'], $I->grabDataFromResponseByJsonPath('$.results[*].name'), 'not the private space\'s');
+        Assert::assertSame(['Api Global', 'Api Own', 'Api Public'], $I->grabDataFromResponseByJsonPath('$.results[*].name'), "not the private space's");
 
         [$global, $own, $public] = $I->grabDataFromResponseByJsonPath('$.results')[0];
         Assert::assertSame(['id', 'name', 'color', 'container'], array_keys($global));
         Assert::assertSame($this->topicIds['Api Global'], $global['id']);
         Assert::assertNull($global['container']);
         $user = User::findOne(['id' => 4]);
-        Assert::assertSame(['id' => 8, 'guid' => $user->guid, 'name' => $user->displayName], $own['container'], 'a profile: the user\'s guid and display name');
+        Assert::assertSame(['id' => 8, 'guid' => $user->guid, 'name' => $user->displayName], $own['container'], "a profile: the user's guid and display name");
         Assert::assertSame(['id' => 5, 'guid' => '5396d499-20d6-4233-800b-c6c86e5fa34b', 'name' => 'Space 2'], $public['container']);
     }
 
     public function testNamesTopicsOrTakesAContainer(ApiTester $I): void
     {
-        $I->wantTo('resolve topic ids and list a container\'s topics with the global ones');
+        $I->wantTo("resolve topic ids and list a container's topics with the global ones");
         $I->amLoggedInAs(4);
 
         $I->sendGet('topic/picker', ['ids' => $this->topicIds['Api Public'] . ',' . $this->topicIds['Api Private']]);

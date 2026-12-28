@@ -157,10 +157,10 @@ class AccountController extends BaseAccountController
         // Before saving: afterwards the new username is the current one
         $messages = [];
         if ($model->isUsernameChanged()) {
-            $messages[] = Yii::t('UserModule.account', 'Your username has been successfully changed. We\'ve just sent an e-mail to you with new information.');
+            $messages[] = Yii::t('UserModule.account', "Your username has been successfully changed. We've just sent an e-mail to you with new information.");
         }
         if ($model->isEmailChanged()) {
-            $messages[] = Yii::t('UserModule.account', 'We\'ve just sent a confirmation e-mail to your new address. Please follow the instructions inside.');
+            $messages[] = Yii::t('UserModule.account', "We've just sent a confirmation e-mail to your new address. Please follow the instructions inside.");
         }
 
         if (!$model->save()) {

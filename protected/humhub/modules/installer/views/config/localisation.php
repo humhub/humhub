@@ -19,7 +19,7 @@ use humhub\widgets\form\ActiveForm;
     </div>
 
     <div class="card-body">
-        <p><?= Yii::t('InstallerModule.base', 'Language and timezone are automatically set according to the user\'s browser settings. If that is not possible, the default settings are used.') ?></p>
+        <p><?= Yii::t('InstallerModule.base', "Language and timezone are automatically set according to the user's browser settings. If that is not possible, the default settings are used.") ?></p>
 
         <?php $form = ActiveForm::begin() ?>
 

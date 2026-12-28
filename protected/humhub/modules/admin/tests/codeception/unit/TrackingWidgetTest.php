@@ -36,7 +36,7 @@ class TrackingWidgetTest extends HumHubDbTestCase
         $this->assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
 
         // Backslashes are escaped in a Twig string
-        foreach (['{% if 1 is constant(\'' . addslashes($class) . '::X\') %}x{% endif %}', '{{ nonce|raw }}', '{% if %}'] as $code) {
+        foreach (["{% if 1 is constant('" . addslashes($class) . "::X') %}x{% endif %}", '{{ nonce|raw }}', '{% if %}'] as $code) {
             Yii::$app->settings->set('trackingHtmlCode', $code);
             $this->assertSame('', TrackingWidget::widget(), $code);
         }
@@ -47,7 +47,7 @@ class TrackingWidgetTest extends HumHubDbTestCase
     public function testInvalidTrackingCodeIsNotSaved(): void
     {
         $form = new StatisticSettingsForm();
-        $form->trackingHtmlCode = '{% if 1 is constant(\'PHP_INT_SIZE\') %}x{% endif %}';
+        $form->trackingHtmlCode = "{% if 1 is constant('PHP_INT_SIZE') %}x{% endif %}";
         $this->assertFalse($form->validate());
         $this->assertTrue($form->hasErrors('trackingHtmlCode'));
 

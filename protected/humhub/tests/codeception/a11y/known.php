@@ -14,7 +14,7 @@ declare(strict_types=1);
 return [
     // WCAG 2.5.8: targets below 24 × 24px
     ['rule' => 'target-size', 'target' => '[data-contentcontainer-id=',
-        'reason' => '2.5.8: the author link in a stream entry\'s header is 19px high'],
+        'reason' => "2.5.8: the author link in a stream entry's header is 19px high"],
     ['rule' => 'target-size', 'target' => '#search-menu',
         'reason' => '2.5.8: the search toggle beside the open account menu'],
 
