@@ -905,7 +905,7 @@ class SelfTest
     }
 
     /**
-     * @return array
+     * @return array<string, array<string, string>>
      */
     public static function getSupportedDatabaseDrivers()
     {

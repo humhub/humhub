@@ -17,8 +17,6 @@ use yii\base\InvalidConfigException;
 use yii\imagine\Image;
 
 /**
- * Class ImageHelper
- *
  * @since 1.5.2
  * @package humhub\modules\file\libs
  */

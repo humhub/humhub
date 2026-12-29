@@ -11,8 +11,6 @@ namespace humhub\components\mail;
 use humhub\services\MailLinkService;
 
 /**
- * Message
- *
  * @since 1.2
  * @author Luke
  */

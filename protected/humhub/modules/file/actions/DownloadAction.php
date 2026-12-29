@@ -28,8 +28,6 @@ use yii\web\BadRequestHttpException;
 use yii\web\HttpException;
 
 /**
- * DownloadAction
- *
  * @since 1.2
  *
  * @property-read string $storedFilePath

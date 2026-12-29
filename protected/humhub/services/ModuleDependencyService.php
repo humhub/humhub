@@ -187,6 +187,7 @@ class ModuleDependencyService
     }
 
     /**
+     * @param array<string, mixed> $moduleInfo
      * @return array<string, array{minVersion?: string}>
      */
     private static function readDependencies(array $moduleInfo): array

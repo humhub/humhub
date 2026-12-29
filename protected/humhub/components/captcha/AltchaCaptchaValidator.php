@@ -35,9 +35,9 @@ class AltchaCaptchaValidator extends Validator
     public function validateAttribute($model, $attribute): void
     {
         $errorMessage = null;
-        if ($model->$attribute) {
+        if ($model->{$attribute}) {
             try {
-                $decodedValue = base64_decode((string)$model->$attribute, true);
+                $decodedValue = base64_decode((string)$model->{$attribute}, true);
                 if ($decodedValue === false) {
                     $errorMessage = 'Invalid base64 encoding';
                 } else {
@@ -63,7 +63,7 @@ class AltchaCaptchaValidator extends Validator
                 $errorMessage,
                 $model::class,
                 $attribute,
-                strlen((string)$model->$attribute),
+                strlen((string)$model->{$attribute}),
             ));
         }
 

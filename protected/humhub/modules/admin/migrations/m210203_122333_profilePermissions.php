@@ -2,9 +2,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m210203_122333_profilePermissions
- */
 class m210203_122333_profilePermissions extends Migration
 {
     /**

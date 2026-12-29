@@ -4,9 +4,6 @@ use humhub\modules\user\models\Password;
 use yii\db\Expression;
 use yii\db\Migration;
 
-/**
- * Class m240523_081438_fix_null_password
- */
 class m240523_081438_fix_null_password extends Migration
 {
     /**

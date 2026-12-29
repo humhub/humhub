@@ -662,6 +662,9 @@ class ContentCreatedTest extends HumHubDbTestCase
         return $post;
     }
 
+    /**
+     * @param string[] $classes
+     */
     private function assertPublicationNotifications(Post $post, array $classes): void
     {
         $this->assertSame($classes, Notification::find()
@@ -706,6 +709,9 @@ class ContentCreatedTest extends HumHubDbTestCase
         );
     }
 
+    /**
+     * @param array<string, bool> $payload
+     */
     private function createRecord(int $userId, int $originatorId, Post $post, array $payload = []): Notification
     {
         $record = new Notification([

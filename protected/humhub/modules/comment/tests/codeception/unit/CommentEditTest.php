@@ -135,6 +135,9 @@ class CommentEditTest extends HumHubDbTestCase
         return Comment::findOne(['id' => $comment->id]);
     }
 
+    /**
+     * @param array<string, int> $attributes
+     */
     private function createFile(array $attributes = []): File
     {
         $file = new File();

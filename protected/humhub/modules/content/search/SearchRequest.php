@@ -97,13 +97,13 @@ class SearchRequest extends Model
 
     protected function normalizeDate(string $dateFieldName)
     {
-        if ($this->hasErrors($dateFieldName) || empty($this->$dateFieldName)) {
+        if ($this->hasErrors($dateFieldName) || empty($this->{$dateFieldName})) {
             return;
         }
 
         $format = FormatConverter::convertDateIcuToPhp(self::DATE_FORMAT, 'date', Yii::$app->formatter->locale);
 
-        $this->$dateFieldName = DateTime::createFromFormat($format, $this->$dateFieldName)->format('Y-m-d');
+        $this->{$dateFieldName} = DateTime::createFromFormat($format, $this->{$dateFieldName})->format('Y-m-d');
     }
 
     public function getSearchQuery(): SearchQuery

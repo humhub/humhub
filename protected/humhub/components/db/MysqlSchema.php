@@ -12,8 +12,6 @@ use PDOException;
 use yii\db\mysql\Schema;
 
 /**
- * Class MysqlSchema
- *
  * This class is a hotfix for Yii2 bug #18207 and will be removed with HumHub 1.7+.
  *
  * @see https://github.com/yiisoft/yii2/issues/18207

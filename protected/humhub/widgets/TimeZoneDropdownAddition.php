@@ -77,7 +77,7 @@ class TimeZoneDropdownAddition extends JsInputWidget
     {
         if (!$this->value && $this->hasModel()) {
             $attribute = $this->attribute;
-            $this->value = $this->model->$attribute;
+            $this->value = $this->model->{$attribute};
         } elseif (empty($this->value)) {
             $this->value = Yii::$app->formatter->timeZone;
         }

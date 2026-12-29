@@ -18,7 +18,6 @@ use Yii;
 use yii\helpers\Url;
 
 /**
- * Class HeaderCounterSet
  * @package humhub\modules\space\widgets
  */
 class HeaderCounterSet extends CounterSet

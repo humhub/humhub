@@ -227,8 +227,6 @@ class InviteForm extends Model
     }
 
     /**
-     * Add User to invite list
-     *
      * @return bool true if user can be added to invite list
      */
     private function addUserToInviteList(User $user): bool
@@ -259,9 +257,9 @@ class InviteForm extends Model
     public function checkInvite($attribute, $params)
     {
         // Check if email field is not empty
-        if ($this->$attribute != '') {
+        if ($this->{$attribute} != '') {
 
-            $invites = $this->$attribute;
+            $invites = $this->{$attribute};
 
             foreach ($invites as $userGuid) {
                 $userGuid = preg_replace("/[^A-Za-z0-9\-]/", '', (string) $userGuid);
@@ -302,8 +300,8 @@ class InviteForm extends Model
     {
 
         // Check if email field is not empty
-        if ($this->$attribute != '') {
-            $emails = explode(',', (string) $this->$attribute);
+        if ($this->{$attribute} != '') {
+            $emails = explode(',', (string) $this->{$attribute});
 
             // Loop over each given e-mail
             foreach ($emails as $email) {

@@ -4,9 +4,6 @@ use humhub\components\Migration;
 use humhub\modules\content\jobs\SearchRebuildIndex;
 use humhub\modules\file\libs\FileHelper;
 
-/**
- * Class m240715_150726_fulltext_index
- */
 class m240715_150726_fulltext_index extends Migration
 {
     /**

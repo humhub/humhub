@@ -8,9 +8,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m190309_201944_rename_settings
- */
 class m190309_201944_rename_settings extends Migration
 {
     /**

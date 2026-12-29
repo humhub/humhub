@@ -5,9 +5,6 @@ namespace humhub\modules\admin\models\forms;
 use Yii;
 use yii\base\Model;
 
-/**
- * ProxySettingsForm
- */
 class ProxySettingsForm extends Model
 {
     public $enabled;

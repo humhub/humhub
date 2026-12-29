@@ -29,7 +29,7 @@ class CheckPasswordValidator extends Validator
      */
     public function validateAttribute($object, $attribute)
     {
-        $value = $object->$attribute;
+        $value = $object->{$attribute};
 
         $this->user ??= Yii::$app->user->getIdentity();
 

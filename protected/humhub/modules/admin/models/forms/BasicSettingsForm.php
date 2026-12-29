@@ -10,7 +10,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * BasicSettingsForm
  * @since 0.5
  */
 class BasicSettingsForm extends Model

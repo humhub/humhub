@@ -269,7 +269,7 @@ class HForm extends \yii\base\Component
         if ($model) {
             $options = $this->getOptionsFromDefinition($definition);
 
-            if (isset($model->$name, $options['value'])) {
+            if (isset($model->{$name}, $options['value'])) {
                 unset($options['value']);
             }
 
@@ -303,7 +303,7 @@ class HForm extends \yii\base\Component
                             $options['itemOptions']['disabled'] = 'disabled';
                         }
 
-                        $value = $model->$name;
+                        $value = $model->{$name};
 
                         if (is_string($value)) {
                             // Rendering must not change the model

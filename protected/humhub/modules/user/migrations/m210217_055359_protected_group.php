@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m210217_055359_protected_group
- */
 class m210217_055359_protected_group extends Migration
 {
     /**

@@ -14,8 +14,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * MobileSettingsForm
- *
  * @since 1.18.0
  */
 class MobileSettingsForm extends Model
@@ -61,7 +59,7 @@ class MobileSettingsForm extends Model
 
     public function validateWhiteListedDomains($attribute, $params): void
     {
-        if (!$this->$attribute) {
+        if (!$this->{$attribute}) {
             return;
         }
 

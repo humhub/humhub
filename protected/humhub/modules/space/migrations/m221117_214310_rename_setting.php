@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m221117_214310_rename_setting
- */
 class m221117_214310_rename_setting extends Migration
 {
     /**

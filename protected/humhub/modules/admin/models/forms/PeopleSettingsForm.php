@@ -15,7 +15,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * PeopleSettingsForm
  * @since 1.9
  */
 class PeopleSettingsForm extends Model

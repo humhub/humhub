@@ -20,6 +20,6 @@ class DelegateAccessValidator extends ActionAccessValidator
     protected function validate($rule)
     {
         $handler = $this->handler;
-        return $this->owner->$handler($rule, $this);
+        return $this->owner->{$handler}($rule, $this);
     }
 }

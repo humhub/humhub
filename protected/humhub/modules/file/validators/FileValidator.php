@@ -18,8 +18,6 @@ use humhub\modules\file\libs\FileHelper;
 use humhub\modules\file\libs\FileQuota;
 
 /**
- * FileValidator
- *
  * @inheritdoc
  * @since 1.2
  * @author Luke

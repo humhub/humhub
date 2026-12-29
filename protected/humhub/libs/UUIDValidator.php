@@ -149,7 +149,7 @@ class UUIDValidator extends StringValidator
 
     public function validateAttribute($model, $attribute)
     {
-        $value = $model->$attribute;
+        $value = $model->{$attribute};
 
         $result = $this->internalValidateValue($value, $changed, $model, $attribute);
 
@@ -160,7 +160,7 @@ class UUIDValidator extends StringValidator
         }
 
         if ($changed) {
-            $model->$attribute = $value;
+            $model->{$attribute} = $value;
         }
     }
 

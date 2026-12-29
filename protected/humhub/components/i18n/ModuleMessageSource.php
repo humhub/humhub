@@ -14,8 +14,6 @@ use Yii;
 use yii\base\InvalidConfigException;
 
 /**
- * ModuleMessageSource
- *
  * @since 1.4
  * @package humhub\components\i18n
  */

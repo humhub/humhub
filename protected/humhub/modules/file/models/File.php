@@ -274,8 +274,6 @@ class File extends ActiveRecord implements ViewableInterface
     }
 
     /**
-     * Get hash
-     *
      * @param int $length Return number of first chars of the file hash, 0 - unlimited
      *
      * @return string
@@ -539,8 +537,6 @@ class File extends ActiveRecord implements ViewableInterface
     }
 
     /**
-     * Get File History by ID
-     *
      * @param int $fileHistoryId
      */
     public function getFileHistoryById($fileHistoryId): ?FileHistory

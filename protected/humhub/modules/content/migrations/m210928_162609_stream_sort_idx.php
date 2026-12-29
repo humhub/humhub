@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m210928_162609_stream_sort_idx
- */
 class m210928_162609_stream_sort_idx extends Migration
 {
     /**

@@ -13,8 +13,6 @@ use humhub\modules\dashboard\stream\DashboardStreamQuery;
 use humhub\modules\content\actions\ContentContainerStream;
 
 /**
- * DashboardStreamAction
- *
  * Note: This stream action is also used for activity e-mail content.
  *
  * @since 0.11

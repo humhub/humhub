@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace humhub\widgets;
 
 /**
- * Interface Reloadable
- *
  * This interface is used for JsWidgets which can be reloaded.
  *
  * @package humhub\widgets

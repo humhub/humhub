@@ -28,6 +28,9 @@ class ScopeFilterTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param string[] $scopes
+     */
     private function grant(array $scopes): Grant
     {
         $user = User::findOne(['id' => 1]);

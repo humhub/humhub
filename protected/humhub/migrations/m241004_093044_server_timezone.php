@@ -2,9 +2,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m241004_093044_server_timezone
- */
 class m241004_093044_server_timezone extends Migration
 {
     /**

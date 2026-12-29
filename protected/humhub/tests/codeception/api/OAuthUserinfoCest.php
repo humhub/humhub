@@ -30,6 +30,8 @@ class OAuthUserinfoCest
 
     /**
      * The api suite does not roll back: the caller deletes the client (its grants cascade).
+     *
+     * @param string[] $scopes
      */
     private function adminClient(array $scopes): Client
     {

@@ -37,6 +37,9 @@ class ResultSet
         ];
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function __unserialize(array $data): void
     {
         $this->pagination = $data['pagination'];

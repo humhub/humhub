@@ -14,8 +14,6 @@ use Yii;
 use yii\data\ActiveDataProvider;
 
 /**
- * PendingRegistrationSearch
- *
  * @author buddha
  */
 class PendingRegistrationSearch extends Invite

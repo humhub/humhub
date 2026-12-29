@@ -296,6 +296,9 @@ class FileVariants
         ]));
     }
 
+    /**
+     * @param array<string, mixed> $type
+     */
     private function isMediaFor(array $type): bool
     {
         foreach ($type['mimeTypes'] as $prefix) {

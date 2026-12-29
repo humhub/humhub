@@ -8,9 +8,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m240916_150536_extend_language
- */
 class m240916_150536_extend_language extends Migration
 {
     /**

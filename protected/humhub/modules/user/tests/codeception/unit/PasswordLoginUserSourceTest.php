@@ -39,6 +39,9 @@ class PasswordLoginUserSourceTest extends HumHubDbTestCase
      */
     private const PASSWORD = 'user^humhub@PASS%worD!';
 
+    /**
+     * @param string[] $allowedAuthClientIds
+     */
     private function registerSource(string $id, array $allowedAuthClientIds): void
     {
         Yii::$app->userSourceCollection->setUserSource($id, new GenericUserSource([

@@ -27,8 +27,6 @@ use yii\helpers\Inflector;
 use yii\helpers\Url;
 
 /**
- * FileHelper
- *
  * @since 1.2
  * @author Luke
  */

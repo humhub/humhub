@@ -62,6 +62,9 @@ class BaseControllerAuthTest extends HumHubDbTestCase
         $this->assertTrue($this->runAuthenticator($this->controllerWithoutAuthMethods(['index'])));
     }
 
+    /**
+     * @param string[] $guestAllowedActions
+     */
     private function controllerWithoutAuthMethods(array $guestAllowedActions = []): BaseController
     {
         return new class ('test', Yii::$app, [], $guestAllowedActions) extends BaseController {

@@ -3,9 +3,6 @@
 use humhub\components\Migration;
 use yii\db\Schema;
 
-/**
- * Class m201130_073907_default_permissions
- */
 class m201130_073907_default_permissions extends Migration
 {
     /**

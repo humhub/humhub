@@ -316,7 +316,7 @@ class Profile extends ActiveRecord
     {
         foreach (static::getValidProfileFields(true) as $profileField) {
             $key = $profileField->internal_name;
-            $this->$key = $profileField->getFieldType()->beforeProfileSave($this->$key);
+            $this->{$key} = $profileField->getFieldType()->beforeProfileSave($this->{$key});
         }
 
         return parent::beforeSave($insert);

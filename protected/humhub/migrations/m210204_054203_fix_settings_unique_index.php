@@ -3,9 +3,6 @@
 use humhub\models\Setting;
 use yii\db\Migration;
 
-/**
- * Class m210204_054203_fix_settings_unique_index
- */
 class m210204_054203_fix_settings_unique_index extends Migration
 {
     /**
