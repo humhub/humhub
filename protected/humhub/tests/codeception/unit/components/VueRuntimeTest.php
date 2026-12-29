@@ -137,6 +137,9 @@ class VueRuntimeTest extends HumHubDbTestCase
 
     /**
      * A manifest as the build writes it, in place of the module's own for this request.
+     *
+     * @param string[] $components
+     * @param string[] $overrides
      */
     private function fakeManifest(string $moduleId, array $components, array $overrides, bool $theme = false): void
     {

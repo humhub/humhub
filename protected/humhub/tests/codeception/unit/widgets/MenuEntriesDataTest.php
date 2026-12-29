@@ -23,6 +23,9 @@ use tests\codeception\_support\HumHubDbTestCase;
  */
 class MenuEntriesDataTest extends HumHubDbTestCase
 {
+    /**
+     * @param (DropdownDivider|MenuLink)[] $entries
+     */
     private function menu(array $entries): Menu
     {
         $menu = new MenuEntriesDataTestMenu();

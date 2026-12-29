@@ -292,6 +292,9 @@ class A11yCest
         return dirname(Yii::getAlias('@humhub'), 2) . '/node_modules/axe-core/axe.min.js';
     }
 
+    /**
+     * @param int[] $viewport
+     */
     private function setViewport(AcceptanceTester $I, array $viewport): void
     {
         $I->resizeWindow($viewport[0], $viewport[1]);

@@ -326,6 +326,8 @@ class BaseNotificationTest extends HumHubDbTestCase
     /**
      * A group of {@see TestGroupedNotification}s to user 1 about post 1, one per originator in
      * creation order; the loaded group head.
+     *
+     * @param (int|null)[] $originatorIds
      */
     private function createGroup(array $originatorIds): BaseNotification
     {

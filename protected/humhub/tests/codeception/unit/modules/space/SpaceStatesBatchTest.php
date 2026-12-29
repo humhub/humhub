@@ -44,6 +44,9 @@ class SpaceStatesBatchTest extends HumHubDbTestCase
         return $count() - $before - 1;
     }
 
+    /**
+     * @param int[] $ids
+     */
     private function spaces(array $ids): array
     {
         return Space::find()->where(['id' => $ids])->all();

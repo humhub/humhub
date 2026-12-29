@@ -365,6 +365,9 @@ class FileHelperTest extends HumHubDbTestCase
         static::assertSame([], FileHelper::filterStreamFiles([$visible->guid]));
     }
 
+    /**
+     * @param array<string, int> $attributes
+     */
     private function createStreamFile(array $attributes): File
     {
         $file = new File();

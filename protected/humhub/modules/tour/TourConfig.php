@@ -124,6 +124,9 @@ class TourConfig
         return array_key_exists($tourId, self::get());
     }
 
+    /**
+     * @param array<string, mixed> $config
+     */
     private static function getConfigValue(array $config, string $key): mixed
     {
         if (array_key_exists($key, $config)) {

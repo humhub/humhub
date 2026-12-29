@@ -58,6 +58,9 @@ class PostEmptyMessageTest extends HumHubDbTestCase
         return $post;
     }
 
+    /**
+     * @param array<string, int> $attributes
+     */
     private function createFile(array $attributes = []): File
     {
         $file = new File();

@@ -151,6 +151,9 @@ class MysqlDriver extends AbstractDriver
         return $resultSet;
     }
 
+    /**
+     * @param string[] $matchFields
+     */
     private function createMysqlFullTextQuery(SearchQuery $query, array $matchFields = []): string
     {
         $againstQuery = '';

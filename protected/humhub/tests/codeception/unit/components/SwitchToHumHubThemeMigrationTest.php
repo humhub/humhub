@@ -123,6 +123,8 @@ class SwitchToHumHubThemeMigrationTest extends HumHubDbTestCase
 
     /**
      * Stores the old theme as active, with its variables cached as 1.17 did
+     *
+     * @param array<string, string> $variables
      */
     private function activateOldTheme(array $variables): void
     {
