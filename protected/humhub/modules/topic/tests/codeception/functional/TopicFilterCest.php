@@ -47,7 +47,7 @@ class TopicFilterCest
         // Link of a topic of a post on the profile, see Topic::getUrl()
         $I->amUser2();
         // The current container is kept for the whole PHP process, here from a page of a previous test
-        ContentContainerHelper::setCurrent(null);
+        ContentContainerHelper::setCurrent();
         $I->amOnRoute('/user/profile/home', ['cguid' => $user1->guid, 'topics' => [$profileTopic->id, $spaceTopic->id]]);
         $I->seeResponseCodeIs(200);
         $I->seeInSource($profileTopic->name);

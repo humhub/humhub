@@ -135,7 +135,7 @@ class WallEntryIconsTest extends HumHubDbTestCase
         $html = WallEntryIcons::widget(['object' => $post]);
 
         $this->assertStringNotContainsString(trim((string) HiddenIcon::getByModel($post)), $html);
-        $this->assertStringContainsString(trim((string) LockCommentsIcon::getByModel($post)), $html);
+        $this->assertStringContainsString(trim(LockCommentsIcon::getByModel($post)), $html);
     }
 
     public function testWithoutAnyIconTheHeaderLineEndsWithoutASeparator(): void
