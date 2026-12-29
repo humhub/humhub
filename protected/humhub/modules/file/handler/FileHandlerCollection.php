@@ -14,8 +14,6 @@ use Yii;
 use yii\base\Component;
 
 /**
- * FileHandlerCollection
- *
  * @since 1.2
  * @author Luke
  */

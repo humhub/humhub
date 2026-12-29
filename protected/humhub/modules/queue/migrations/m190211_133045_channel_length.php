@@ -8,9 +8,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m190211_133045_channel_length
- */
 class m190211_133045_channel_length extends Migration
 {
     /**

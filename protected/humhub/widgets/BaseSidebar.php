@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace humhub\widgets;
 
 /**
- * BaseSidebar
- *
  * @since 1.1
  * @author Luke
  */

@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m210111_105355_hash
- */
 class m210111_105355_hash extends Migration
 {
     /**

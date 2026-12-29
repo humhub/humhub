@@ -5,9 +5,6 @@ use yii\db\Expression;
 use yii\db\Migration;
 use yii\db\Query;
 
-/**
- * Class m240422_162959_new_is_untouched_settings
- */
 class m240422_162959_new_is_untouched_settings extends Migration
 {
     /**

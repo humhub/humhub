@@ -16,8 +16,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * AuthenticationSettingsForm
- *
  * @since 0.5
  */
 class AuthenticationSettingsForm extends Model

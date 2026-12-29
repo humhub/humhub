@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m200930_151639_add_about
- */
 class m200930_151639_add_about extends Migration
 {
     /**

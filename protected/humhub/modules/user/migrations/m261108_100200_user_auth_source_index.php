@@ -13,8 +13,6 @@ use humhub\components\Migration;
  *
  * The index is not unique on purpose: existing installations may hold
  * duplicate rows, and the services handle them.
- *
- * Class m261108_100200_user_auth_source_index
  */
 class m261108_100200_user_auth_source_index extends Migration
 {

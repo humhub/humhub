@@ -14,8 +14,6 @@ use yii\base\BaseObject;
 use humhub\modules\queue\interfaces\JobInterface;
 
 /**
- * ActiveJob
- *
  * @since 1.3
  * @author Luke
  */

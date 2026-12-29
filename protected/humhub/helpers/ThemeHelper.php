@@ -22,8 +22,6 @@ use yii\base\InvalidConfigException;
 use yii\helpers\ArrayHelper;
 
 /**
- * ThemeHelper
- *
  * @since 1.3
  */
 class ThemeHelper

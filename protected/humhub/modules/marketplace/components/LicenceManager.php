@@ -20,8 +20,6 @@ use yii\base\Event;
 use yii\base\InvalidConfigException;
 
 /**
- * Class LicenceManager
- *
  * @package humhub\modules\marketplace\components
  */
 class LicenceManager extends Component

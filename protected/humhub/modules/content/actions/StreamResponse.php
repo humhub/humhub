@@ -46,9 +46,6 @@ class StreamResponse
      */
     public $errorCode;
 
-    /**
-     * StreamResponse constructor.
-     */
     public function __construct(private readonly StreamQuery $streamQuery)
     {
     }

@@ -12,8 +12,6 @@ use DateTime;
 use Yii;
 
 /**
- * DateTimeHelper
- *
  * @author Luke
  */
 class DateTimeHelper

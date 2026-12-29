@@ -13,9 +13,6 @@ use Codeception\Test\Unit;
 use humhub\libs\MimeHelper;
 use humhub\modules\file\models\File;
 
-/**
- * Class MimeHelperTest
- */
 class MimeHelperTest extends Unit
 {
     /**
@@ -56,9 +53,6 @@ class MimeHelperTest extends Unit
         ];
     }
 
-    /**
-     * Test unknown extension
-     */
     public function testUnknownExtension(): void
     {
         $this->assertEquals(MimeHelper::ICON_FILE, MimeHelper::getMimeIconClassByExtension('unknown'));

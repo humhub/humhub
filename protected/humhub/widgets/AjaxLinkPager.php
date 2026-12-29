@@ -12,8 +12,6 @@ use yii\bootstrap5\Html;
 use yii\helpers\ArrayHelper;
 
 /**
- * AjaxLinkPager
- *
  * @inheritdoc
  * @author luke
  */

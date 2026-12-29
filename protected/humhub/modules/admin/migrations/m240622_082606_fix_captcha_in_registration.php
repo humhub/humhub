@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m240622_082606_fix_captcha_in_registration
- */
 class m240622_082606_fix_captcha_in_registration extends Migration
 {
     /**

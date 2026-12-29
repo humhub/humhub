@@ -17,8 +17,6 @@ use Yii;
 use yii\data\Pagination;
 
 /**
- * BrowseController
- *
  * @author Luke
  * @package humhub.modules_core.space.controllers
  * @since 0.5

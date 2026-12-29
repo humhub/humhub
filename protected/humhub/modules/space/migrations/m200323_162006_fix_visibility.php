@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m200323_162006_fix_visibility
- */
 class m200323_162006_fix_visibility extends Migration
 {
     /**
