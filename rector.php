@@ -27,6 +27,10 @@ return RectorConfig::configure()
         \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class => [
             __DIR__ . '/protected/humhub/modules/space/tests/codeception/functional/MailInviteCest.php',
         ],
+        // views keep the "$this" tag for the IDE
+        \Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector::class => [
+            '*/views/*',
+        ],
         __DIR__ . '/protected/humhub/config/*',
         __DIR__ . '/protected/humhub/messages/*',
         __DIR__ . '/protected/humhub/modules/*/messages/*',

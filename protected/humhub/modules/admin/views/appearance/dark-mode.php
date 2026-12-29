@@ -9,8 +9,10 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /**
+ * @var $this View
  * @var $model DarkModeSettingsForm
  */
+
 AdminAsset::register($this);
 
 $logoDark = Yii::$app->img->logoDark;

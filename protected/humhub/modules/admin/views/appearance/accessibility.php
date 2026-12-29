@@ -7,6 +7,7 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /**
+ * @var $this View
  * @var $model AccessibilitySettingsForm
  */
 ?>
