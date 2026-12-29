@@ -20,8 +20,8 @@ class MailLinkService
 {
     private readonly ?string $appUrl;
     private readonly ?string $sitePattern;
-    private ?string $hid;
-    private bool $isEnabled;
+    private readonly ?string $hid;
+    private readonly bool $isEnabled;
 
     public function __construct()
     {

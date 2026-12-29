@@ -51,7 +51,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $controls = $this->controls(Post::findOne(['id' => 1]));
         $controls->initControls();
 
-        $classes = array_map(fn(MenuEntry $entry) => $entry::class, $controls->getEntries());
+        $classes = array_map(fn(MenuEntry $entry): string => $entry::class, $controls->getEntries());
 
         // `[DeleteLink::class, [...], [...]]` - the form modules keep passing - became the
         // entry itself, not a widget wrapper.
@@ -129,7 +129,7 @@ class WallEntryControlsTest extends HumHubDbTestCase
         $controls = $this->controls(Post::findOne(['id' => 1]), $options);
         $controls->initControls();
 
-        $classes = array_map(fn(MenuEntry $entry) => $entry::class, $controls->getEntries());
+        $classes = array_map(fn(MenuEntry $entry): string => $entry::class, $controls->getEntries());
         $this->assertNotContains(PinLink::class, $classes);
     }
 
