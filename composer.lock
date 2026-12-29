@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8c53cff46180b3103b8ffbe8c8cd417c",
+    "content-hash": "89d440b80a84600427eae0fa1425dfe5",
     "packages": [
         {
             "name": "altcha-org/altcha",
@@ -14502,16 +14502,16 @@
         },
         {
             "name": "mspirkov/yii2-phpstan",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mspirkov/yii2-phpstan.git",
-                "reference": "6352459f90b191f1c5b44c6d08500c2f7551e57b"
+                "reference": "4528142cbc5e52399e22790d842746f0893bce08"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/6352459f90b191f1c5b44c6d08500c2f7551e57b",
-                "reference": "6352459f90b191f1c5b44c6d08500c2f7551e57b",
+                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/4528142cbc5e52399e22790d842746f0893bce08",
+                "reference": "4528142cbc5e52399e22790d842746f0893bce08",
                 "shasum": ""
             },
             "require": {
@@ -14523,10 +14523,10 @@
                 "mspirkov/yii2-phpstan-rules": "self.version"
             },
             "require-dev": {
-                "ergebnis/phpstan-rules": "^2.19",
+                "ergebnis/phpstan-rules": "^2.20",
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "kubawerlos/php-cs-fixer-custom-fixers": "^3.37",
-                "mspirkov/yii2-db": "^0.3",
+                "mspirkov/yii2-db": "^1.0",
                 "nikic/php-parser": "^5.10",
                 "phpstan/phpstan-phpunit": "^2.1",
                 "phpstan/phpstan-strict-rules": "^2.1",
@@ -14564,7 +14564,7 @@
                     "email": "spirkov.2001@mail.ru"
                 }
             ],
-            "description": "PHPStan rules and type extensions for projects using the Yii2 framework",
+            "description": "PHPStan extension for Yii2: type inference for Yii::$app, DI container, behaviors, ActiveQuery and ArrayHelper, plus validation and code quality rules",
             "keywords": [
                 "PHPStan",
                 "code analyse",
@@ -14575,10 +14575,10 @@
             ],
             "support": {
                 "issues": "https://github.com/mspirkov/yii2-phpstan/issues",
-                "source": "https://github.com/mspirkov/yii2-phpstan/tree/1.0.0"
+                "source": "https://github.com/mspirkov/yii2-phpstan/tree/1.1.0"
             },
-            "time": "2026-12-21T12:40:27+00:00",
-            "published-time": "2026-12-21T13:03:58+00:00"
+            "time": "2026-12-29T07:26:27+00:00",
+            "published-time": "2026-12-29T08:05:24+00:00"
         },
         {
             "name": "php-webdriver/webdriver",
