@@ -13,8 +13,6 @@ use humhub\modules\user\source\UserSourceCollection;
 use Yii;
 
 /**
- * DisplayNameColumn
- *
  * @author Luke
  */
 class DisplayNameColumn extends BaseColumn

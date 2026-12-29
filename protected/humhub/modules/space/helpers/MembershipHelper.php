@@ -14,8 +14,6 @@ use humhub\modules\space\models\Membership;
 use humhub\modules\space\models\Space;
 
 /**
- * MembershipHelper
- *
  * @since 1.3
  * @author Luke
  */

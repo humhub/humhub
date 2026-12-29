@@ -43,8 +43,6 @@ class IntegrityController extends Controller
     }
 
     /**
-     * Shows a test headline
-     *
      * @param string $headline
      */
     public function showTestHeadline($headline)
@@ -54,8 +52,6 @@ class IntegrityController extends Controller
     }
 
     /**
-     * Shows a fix
-     *
      * If not in interactive mode, it returns true otherwise a confirm dialog will be shown.
      *
      * @param string $headline
@@ -72,8 +68,6 @@ class IntegrityController extends Controller
     }
 
     /**
-     * Shows a warning
-     *
      * @param string $message
      */
     public function showWarning($message)

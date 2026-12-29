@@ -3,9 +3,6 @@
 use humhub\components\Migration;
 use humhub\modules\comment\models\Comment;
 
-/**
- * Class m220302_135158_add_content_id
- */
 class m220302_135158_add_content_id extends Migration
 {
     /**

@@ -2,9 +2,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m230217_175411_content_hidden
- */
 class m230217_175411_content_hidden extends Migration
 {
     /**

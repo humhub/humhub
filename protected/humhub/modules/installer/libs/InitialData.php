@@ -24,8 +24,6 @@ use yii\base\Exception;
 use yii\helpers\Url;
 
 /**
- * InitialData
- *
  * @author luke
  */
 class InitialData

@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m211124_180441_admin_group_label
- */
 class m211124_180441_admin_group_label extends Migration
 {
     /**

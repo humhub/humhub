@@ -21,8 +21,6 @@ use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
 
 /**
- * Class View
- *
  * @property Theme $theme the Theme component
  * @property ViewMeta $meta The View Meta Service
  * @property-write mixed $viewContext

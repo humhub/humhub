@@ -11,7 +11,6 @@ namespace humhub\modules\installer\libs;
 use Yii;
 
 /**
- * Class EnvironmentChecker
  * @package humhub\modules\installer\libs
  */
 class EnvironmentChecker

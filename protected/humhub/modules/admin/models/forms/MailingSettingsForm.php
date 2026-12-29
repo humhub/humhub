@@ -11,8 +11,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * MailingSettingsForm
- *
  * @since 0.5
  */
 class MailingSettingsForm extends Model

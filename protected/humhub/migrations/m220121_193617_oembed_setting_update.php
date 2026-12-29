@@ -4,9 +4,6 @@ use humhub\models\UrlOembed;
 use yii\db\Migration;
 use yii\helpers\Json;
 
-/**
- * Class m220121_193617_oembed_setting_update
- */
 class m220121_193617_oembed_setting_update extends Migration
 {
     /**

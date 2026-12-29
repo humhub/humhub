@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m210331_115144_default_timezone
- */
 class m210331_115144_default_timezone extends Migration
 {
     /**

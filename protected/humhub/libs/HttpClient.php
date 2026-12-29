@@ -12,8 +12,6 @@ use yii\httpclient\Client;
 use yii\httpclient\CurlTransport;
 
 /**
- * Class HttpClient
- *
  * @since 1.5
  * @package humhub\libs
  * @property $transport CurlTransport

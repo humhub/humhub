@@ -18,8 +18,6 @@ use yii\base\Exception;
 use yii\base\Model;
 
 /**
- * MailSummaryForm
- *
  * @since 1.2
  * @author Luke
  */

@@ -3,9 +3,6 @@
 use humhub\models\Setting;
 use yii\db\Migration;
 
-/**
- * Class m220606_205507_mailer_settings
- */
 class m220606_205507_mailer_settings extends Migration
 {
     /**

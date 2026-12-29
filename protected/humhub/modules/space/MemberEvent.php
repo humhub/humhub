@@ -14,8 +14,6 @@ use humhub\modules\user\models\User;
 use yii\base\Event;
 
 /**
- * MemberEvent
- *
  * @since 1.2
  * @author Luke
  */

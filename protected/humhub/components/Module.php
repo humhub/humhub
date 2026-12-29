@@ -170,8 +170,6 @@ class Module extends \yii\base\Module
     }
 
     /**
-     * Get Assets Url
-     *
      * @return string Image Url
      */
     public function getAssetsUrl(): string

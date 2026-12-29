@@ -104,8 +104,6 @@ class Formatter extends \yii\i18n\Formatter
     }
 
     /**
-     * Fix unicode chars
-     *
      * @param string $value
      */
     private function fixUnicodeChars($value): string

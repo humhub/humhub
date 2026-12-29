@@ -12,9 +12,6 @@ use humhub\components\Widget;
 use Yii;
 use yii\helpers\Url;
 
-/**
- * Class ExportButton
- */
 class ExportButton extends Widget
 {
     /** @var string|null */
