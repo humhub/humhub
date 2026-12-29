@@ -365,7 +365,7 @@ class UrlOembed extends ActiveRecord
 
         $html = Html::tag('strong', Yii::t('base', 'Allow content from external source'))
             . Html::tag('br')
-            . Yii::t('base', 'Do you want to enable content from \'{urlPrefix}\'?', ['urlPrefix' => Html::tag('strong', Html::encode($urlPrefix))])
+            . Yii::t('base', "Do you want to enable content from '{urlPrefix}'?", ['urlPrefix' => Html::tag('strong', Html::encode($urlPrefix))])
             . Html::tag('br')
             . Html::tag('label', '<input type="checkbox"> ' . Yii::t('base', 'Always allow content from this provider!'))
             . Html::tag('br')
@@ -418,8 +418,6 @@ class UrlOembed extends ActiveRecord
     }
 
     /**
-     * Get provider option by URL
-     *
      * @param string $option 'name', 'pattern', 'endpoint'
      * @return array|null
      */

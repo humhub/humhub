@@ -20,6 +20,9 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class GrantServiceTest extends HumHubDbTestCase
 {
+    /**
+     * @param string[] $scopes
+     */
     private function createClient(string $type, array $scopes): Client
     {
         $client = new Client([
@@ -114,6 +117,9 @@ class GrantServiceTest extends HumHubDbTestCase
         $this->assertSame(['content:read'], (new GrantService())->getEffectiveScopes($this->createPatGrant(['openid', 'content:read'])));
     }
 
+    /**
+     * @param string[] $scopes
+     */
     private function createPatGrant(array $scopes): Grant
     {
         $grant = new Grant(['user_id' => 1, 'type' => Grant::TYPE_PAT, 'name' => 'PAT']);

@@ -27,6 +27,9 @@ class ImageColumnTest extends HumHubDbTestCase
         $this->assertStringNotContainsString('visually-hidden', $html);
     }
 
+    /**
+     * @param array<string, string> $column
+     */
     private function renderGrid(array $column): string
     {
         return GridView::widget([

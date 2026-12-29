@@ -77,7 +77,7 @@ class NotificationApiCest
         $I->seeResponseIsJson();
         $ids = $this->grabIds($I);
         Assert::assertContains($mine, $ids);
-        Assert::assertNotContains($foreign, $ids, 'someone else\'s notification is not in my list');
+        Assert::assertNotContains($foreign, $ids, "someone else's notification is not in my list");
 
         $entry = $I->grabDataFromResponseByJsonPath('$.results[?(@.id == ' . $mine . ')]')[0];
         Assert::assertSame(

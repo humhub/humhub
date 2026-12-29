@@ -13,8 +13,6 @@ use humhub\modules\user\widgets\Image as UserImage;
 use Yii;
 
 /**
- * ImageColumn
- *
  * @since 1.3
  * @author Luke
  */

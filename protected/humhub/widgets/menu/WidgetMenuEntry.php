@@ -12,8 +12,6 @@ use Exception;
 use Yii;
 
 /**
- * Class WidgetMenuEntry
- *
  * Widget based menu entry
  *
  * @since 1.4

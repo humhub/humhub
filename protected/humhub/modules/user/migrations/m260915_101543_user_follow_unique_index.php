@@ -10,8 +10,6 @@ use humhub\modules\user\models\Follow;
  *
  * Mirrors the equivalent fix already applied to the `like` table in
  * humhub\modules\like\migrations\m240425_144905_unique_index.
- *
- * Class m260915_101543_user_follow_unique_index
  */
 class m260915_101543_user_follow_unique_index extends Migration
 {

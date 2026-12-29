@@ -206,6 +206,7 @@ final readonly class NotificationSettingsService
      * ({@see NotificationSpaceService::IS_TOUCHED_SETTINGS}); a partial update without `spaces`
      * leaves that untouched.
      *
+     * @param array<string, mixed> $data
      * @return array<string, string[]> the errors by field - `categories`, `categories.<category>`,
      * `categories.<category>.<channel>`, `spaces`, `privacy` -, empty on success
      */

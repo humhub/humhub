@@ -6,9 +6,6 @@ use humhub\modules\user\models\ProfileField;
 use yii\db\Migration;
 use yii\helpers\Json;
 
-/**
- * Class m240423_170311_profile_checkbox_list_field
- */
 class m240423_170311_profile_checkbox_list_field extends Migration
 {
     /**

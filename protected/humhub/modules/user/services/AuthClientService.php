@@ -20,8 +20,6 @@ use Yii;
 use yii\authclient\ClientInterface;
 
 /**
- * AuthClientService
- *
  * @since 1.14
  */
 class AuthClientService

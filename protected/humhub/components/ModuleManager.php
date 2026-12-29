@@ -538,8 +538,6 @@ class ModuleManager extends Component
     }
 
     /**
-     * Filter modules by keyword
-     *
      * @param Module[]|null $modules list of modules, defaulting to installed non-core modules
      * @param null|string $keyword
      *

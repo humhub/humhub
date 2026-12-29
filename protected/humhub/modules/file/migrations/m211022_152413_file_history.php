@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m211022_152413_file_history
- */
 class m211022_152413_file_history extends Migration
 {
     /**

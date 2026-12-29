@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m190920_142605_fix_language_codes
- */
 class m190920_142605_fix_language_codes extends Migration
 {
     /**

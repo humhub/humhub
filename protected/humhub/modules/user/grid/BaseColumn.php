@@ -41,7 +41,7 @@ abstract class BaseColumn extends DataColumn
             if ($attributeName === null) {
                 return $record;
             }
-            return $record->$attributeName;
+            return $record->{$attributeName};
         }
         if (is_array($record)) {
             $attribute = $this->userAttribute ?: 'id';

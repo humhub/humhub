@@ -95,8 +95,6 @@ class ContentTag extends ActiveRecord
     }
 
     /**
-     * ContentTag constructor.
-     *
      * Can be called either with a yii contfig array or with contentcontainer and name.
      *
      * @param array|ContentContainerActiveRecord $contentContainer

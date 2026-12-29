@@ -15,8 +15,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * LdapSettings
- *
  * @see LdapAuth for more information
  * @since 0.5
  */
@@ -154,7 +152,7 @@ class LdapSettings extends Model
         $settings = Yii::$app->getModule('ldap')->settings;
 
         $isFixed = $settings->isFixed('password');
-        if ((string)$settings->get('password') === '' || (!$isFixed && $this->$attribute !== static::PASSWORD_FIELD_DUMMY)) {
+        if ((string)$settings->get('password') === '' || (!$isFixed && $this->{$attribute} !== static::PASSWORD_FIELD_DUMMY)) {
             return;
         }
 

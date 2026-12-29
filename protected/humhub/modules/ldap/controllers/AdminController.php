@@ -16,7 +16,6 @@ use humhub\modules\ldap\Module;
 use Yii;
 
 /**
- * Class AdminController
  * @package humhub\modules\ldap\controllers
  */
 class AdminController extends Controller

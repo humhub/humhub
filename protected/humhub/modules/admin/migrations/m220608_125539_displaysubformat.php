@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m220608_125539_displaysubformat
- */
 class m220608_125539_displaysubformat extends Migration
 {
     /**

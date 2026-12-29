@@ -132,12 +132,12 @@ class DbDateValidator extends DateValidator
     public function validateAttribute($model, $attribute)
     {
         // If the date is already in system format, we do not need any further translation or parsing
-        if (DateHelper::isInDbFormat($model->$attribute, $this->isDateOnly())) {
+        if (DateHelper::isInDbFormat($model->{$attribute}, $this->isDateOnly())) {
             return;
         }
 
         $timeValue = $this->getTimeValue($model);
-        $timestamp = $this->parseDateTimeValue($model->$attribute, $timeValue);
+        $timestamp = $this->parseDateTimeValue($model->{$attribute}, $timeValue);
 
         if ($timestamp === false) {
             $this->addError($model, $attribute, $this->message, []);
@@ -158,7 +158,7 @@ class DbDateValidator extends DateValidator
             $targetAttribute = $this->targetAttribute ?? $attribute;
 
             if ($this->convertToFormat !== null) {
-                $model->$targetAttribute = $date->format($this->convertToFormat);
+                $model->{$targetAttribute} = $date->format($this->convertToFormat);
             }
         }
     }
@@ -237,7 +237,7 @@ class DbDateValidator extends DateValidator
     {
         if ($this->hasTime()) {
             $attributeName = $this->timeAttribute;
-            return $model->$attributeName ?: null;
+            return $model->{$attributeName} ?: null;
         }
 
         return null;

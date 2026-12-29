@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m200729_080349_commentIndex_fix_order
- */
 class m200729_080349_commentIndex_fix_order extends Migration
 {
     /**

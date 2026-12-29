@@ -14,8 +14,6 @@ use humhub\modules\file\models\File;
 use yii\base\Component;
 
 /**
- * BaseFileHandler
- *
  * @since 1.2
  * @author Luke
  */

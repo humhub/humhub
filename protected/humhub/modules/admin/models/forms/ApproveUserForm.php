@@ -349,7 +349,7 @@ class ApproveUserForm extends Model
 
         $this->subject = Yii::t(
             'AdminModule.user',
-            'About the account request for \'{displayName}\'.',
+            "About the account request for '{displayName}'.",
             ['{displayName}' => Html::encode($this->user->displayName)],
         );
 
@@ -418,7 +418,7 @@ class ApproveUserForm extends Model
 
         $this->subject = Yii::t(
             'AdminModule.user',
-            'Account Request for \'{displayName}\' has been declined.',
+            "Account Request for '{displayName}' has been declined.",
             ['{displayName}' => Html::encode($this->user->displayName)],
         );
 

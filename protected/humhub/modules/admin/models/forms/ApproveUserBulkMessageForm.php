@@ -62,7 +62,7 @@ class ApproveUserBulkMessageForm extends Model
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
-        $this->subject = Yii::t('AdminModule.user', 'About the account request for \'{displayName}\'.', ['{displayName}' => '{displayName}']);
+        $this->subject = Yii::t('AdminModule.user', "About the account request for '{displayName}'.", ['{displayName}' => '{displayName}']);
         $this->message = $module->settings->get('auth.registrationSendMessageMailContent')
             ?: ApproveUserForm::getDefaultSendMessageMailContent();
     }

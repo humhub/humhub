@@ -29,7 +29,7 @@ class FakeGate implements UserGateInterface
     public function __construct(array $config = [])
     {
         foreach ($config as $name => $value) {
-            $this->$name = $value;
+            $this->{$name} = $value;
         }
     }
 

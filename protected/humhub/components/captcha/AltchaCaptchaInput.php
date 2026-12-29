@@ -81,7 +81,7 @@ class AltchaCaptchaInput extends InputWidget
             'hidefooter' => true,
             'hidelogo' => true,
             'strings' => json_encode([
-                'label' => Yii::t('base', 'I\'m not a robot'),
+                'label' => Yii::t('base', "I'm not a robot"),
                 'verified' => Yii::t('base', 'Verified'),
             ], JSON_THROW_ON_ERROR),
         ], $this->options));

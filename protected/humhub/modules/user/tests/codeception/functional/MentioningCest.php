@@ -25,7 +25,7 @@ class MentioningCest
 {
     public function testUserCarriesTheLineUnderTheName(FunctionalTester $I): void
     {
-        $I->wantTo('see the line under a user\'s name as the description of the mention suggestion');
+        $I->wantTo("see the line under a user's name as the description of the mention suggestion");
 
         // The fixtures have no `title` field, only its column with Sara's "Test Master"
         Yii::$app->db->createCommand()->insert(ProfileField::tableName(), [

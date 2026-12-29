@@ -88,6 +88,9 @@ class UserListTest extends HumHubDbTestCase
         return array_map('intval', (new UserList())->build($params, $context)->query()->select('user.id')->column());
     }
 
+    /**
+     * @param int[] $ids
+     */
     private function sorted(array $ids): array
     {
         sort($ids);

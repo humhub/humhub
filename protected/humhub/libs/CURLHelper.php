@@ -11,8 +11,6 @@ namespace humhub\libs;
 use Yii;
 
 /**
- * CURLHelper
- *
  * @author luke
  */
 class CURLHelper

@@ -7,7 +7,6 @@ use humhub\helpers\Html;
 use humhub\widgets\Icon;
 
 /**
- * Class WallStreamModuleEntryWidget
  * @package humhub\modules\content\widgets\stream
  * @since 1.7
  */

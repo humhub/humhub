@@ -181,12 +181,12 @@ class Birthday extends BaseType
         $internalName = $this->profileField->internal_name;
         $birthdayDate = \DateTime::createFromFormat(
             'Y-m-d',
-            $user->profile->$internalName ?? '',
+            $user->profile->{$internalName} ?? '',
             new DateTimeZone(Yii::$app->formatter->timeZone),
         );
 
         $internalNameHideAge = $this->profileField->internal_name . '_hide_year';
-        $hideAge = $user->profile->$internalNameHideAge;
+        $hideAge = $user->profile->{$internalNameHideAge};
 
         /*
          * the current value is invalid or empty
@@ -240,7 +240,7 @@ class Birthday extends BaseType
     {
         // you may configure the default for hideAge as administrator. currently the global default is 0.
         $internalNameHideAge = $this->profileField->internal_name . '_hide_year';
-        $profile->$internalNameHideAge ??= $this->defaultHideAge;
+        $profile->{$internalNameHideAge} ??= $this->defaultHideAge;
     }
 
 }

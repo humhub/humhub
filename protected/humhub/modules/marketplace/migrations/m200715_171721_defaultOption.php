@@ -3,9 +3,6 @@
 use humhub\modules\marketplace\Module;
 use yii\db\Migration;
 
-/**
- * Class m200715_171721_defaultOption
- */
 class m200715_171721_defaultOption extends Migration
 {
     /**

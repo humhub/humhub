@@ -16,7 +16,7 @@ use humhub\widgets\form\ActiveForm;
 
 <?php ContentCard::begin([
     'title' => Yii::t('AdminModule.user', 'People'),
-    'description' => Yii::t('AdminModule.user', 'Select which user information should be displayed in the \'People\' overview. You can select any profile fields, even those you have created individually. '),
+    'description' => Yii::t('AdminModule.user', "Select which user information should be displayed in the 'People' overview. You can select any profile fields, even those you have created individually. "),
 ]) ?>
 <?php $form = ActiveForm::begin(); ?>
 

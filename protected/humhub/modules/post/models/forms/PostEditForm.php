@@ -16,7 +16,6 @@ use yii\base\Model;
 use yii\web\ServerErrorHttpException;
 
 /**
- * PostEditForm
  * @package humhub\modules\post\models\forms
  *
  * @since 1.11

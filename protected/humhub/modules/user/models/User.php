@@ -253,7 +253,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
-        if (in_array(strtolower((string) $this->$attribute), $module->forbiddenUsernames)) {
+        if (in_array(strtolower((string) $this->{$attribute}), $module->forbiddenUsernames)) {
             $this->addError($attribute, Yii::t('UserModule.account', 'You cannot use this username.'));
         }
     }
@@ -266,8 +266,8 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function validateTimeZone($attribute, $params)
     {
-        if (!in_array($this->$attribute, DateTimeZone::listIdentifiers())) {
-            $this->$attribute = null;
+        if (!in_array($this->{$attribute}, DateTimeZone::listIdentifiers())) {
+            $this->{$attribute} = null;
         }
     }
 
@@ -316,7 +316,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         foreach (['groupUsers', 'groups', 'managerGroups'] as $relation) {
             if ($this->isRelationPopulated($relation)) {
-                unset($this->$relation);
+                unset($this->{$relation});
             }
         }
     }

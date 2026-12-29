@@ -122,7 +122,7 @@ class AppearanceImagesForm extends Model
         foreach (array_keys(static::IMAGES) as $attribute) {
             $files = UploadedFile::getInstancesByName($attribute);
             if ($files !== []) {
-                $this->$attribute = $files[0];
+                $this->{$attribute} = $files[0];
                 $loaded = true;
             }
         }
@@ -137,8 +137,8 @@ class AppearanceImagesForm extends Model
         }
 
         foreach (static::IMAGES as $attribute => $image) {
-            if ($this->$attribute instanceof UploadedFile) {
-                Yii::$app->img->$image->setUploadedFile($this->$attribute);
+            if ($this->{$attribute} instanceof UploadedFile) {
+                Yii::$app->img->{$image}->setUploadedFile($this->{$attribute});
             }
         }
 

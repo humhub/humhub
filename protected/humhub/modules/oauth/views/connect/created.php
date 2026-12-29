@@ -34,7 +34,7 @@ $expiry = $grant->expires_at === null
 ]) ?>
 
 <?= $this->render('@oauth/views/common/_credential', [
-    'hint' => Yii::t('OauthModule.base', 'Copy the password now. You won\'t be able to see it again.'),
+    'hint' => Yii::t('OauthModule.base', "Copy the password now. You won't be able to see it again."),
     'fields' => $fields,
     'copied' => Yii::t('OauthModule.base', 'Copied to your clipboard.'),
     'doneUrl' => null,

@@ -8,8 +8,6 @@ use yii\db\Migration;
 
 /**
  * Fix for https://github.com/humhub/humhub/issues/6919
- *
- * Class m240419_095931_fix_user_profile_country_code
  */
 class m240419_095931_fix_user_profile_country_code extends Migration
 {

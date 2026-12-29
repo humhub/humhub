@@ -475,7 +475,7 @@ class AuthController extends Controller
             && (!$authClientService->allowSelfRegistration() && !in_array($authClient->id, $this->module->allowUserRegistrationFromAuthClientIds))
         ) {
             Yii::warning('Could not register user automatically: Anonymous registration disabled. AuthClient: ' . $authClient::class, 'user');
-            Yii::$app->session->setFlash('error', Yii::t('UserModule.base', 'You\'re not registered.'));
+            Yii::$app->session->setFlash('error', Yii::t('UserModule.base', "You're not registered."));
             return $this->redirect(['/user/auth/login']);
         }
 

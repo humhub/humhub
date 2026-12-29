@@ -306,6 +306,9 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame(1, (int)Grant::find()->where(['client_id' => $client->id])->count(), 'the grant is kept');
     }
 
+    /**
+     * @param string[] $scopes
+     */
     private function adminClient(array $scopes): Client
     {
         $client = new Client([

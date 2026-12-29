@@ -46,7 +46,7 @@ final class CommentDeletedNotification extends BaseNotification
      */
     protected function getMessage(array $params): string
     {
-        return Yii::t('CommentModule.notifications', 'Your comment \'{commentText}\' has been deleted by {displayName} for \'{reason}\'', $params);
+        return Yii::t('CommentModule.notifications', "Your comment '{commentText}' has been deleted by {displayName} for '{reason}'", $params);
     }
 
     /**

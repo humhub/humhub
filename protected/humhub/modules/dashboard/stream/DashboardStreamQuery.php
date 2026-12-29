@@ -7,8 +7,6 @@ use humhub\modules\content\models\stream\ContentContainerStreamQuery;
 use Yii;
 
 /**
- * Class DashboardStreamQuery
- *
  * @since 1.8
  */
 class DashboardStreamQuery extends ContentContainerStreamQuery

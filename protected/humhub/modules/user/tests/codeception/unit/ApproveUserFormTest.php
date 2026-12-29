@@ -325,7 +325,7 @@ Admin Tester', $form->message);
         }
 
         $this->assertMailSent(1);
-        $this->assertEqualsLastEmailSubject('About the account request for \'UnApproved User\'.');
+        $this->assertEqualsLastEmailSubject("About the account request for 'UnApproved User'.");
         $this->assertEqualsLastEmailTo($user->email);
     }
 
@@ -336,7 +336,7 @@ Admin Tester', $form->message);
         }
 
         $this->assertMailSent(1);
-        $this->assertEqualsLastEmailSubject('Account Request for \'UnApproved User\' has been declined.');
+        $this->assertEqualsLastEmailSubject("Account Request for 'UnApproved User' has been declined.");
         $this->assertEqualsLastEmailTo($user->email);
         $this->assertNull(User::findOne(['id' => $this->unapprovedUser->id]));
     }
@@ -358,7 +358,7 @@ Admin Tester', $form->message);
         }
 
         $this->assertMailSent(1);
-        $this->assertEqualsLastEmailSubject('Account Request for \'UnApproved User\' has been approved.');
+        $this->assertEqualsLastEmailSubject("Account Request for 'UnApproved User' has been approved.");
         $this->assertEqualsLastEmailTo($user->email);
         $user = User::findOne(['id' => $user->id]);
         $this->assertEquals(User::STATUS_ENABLED, $user->status);

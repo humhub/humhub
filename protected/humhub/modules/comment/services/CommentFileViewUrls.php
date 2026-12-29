@@ -36,7 +36,7 @@ class CommentFileViewUrls
     }
 
     /**
-     * @param array $window as returned by {@see \humhub\modules\comment\serializers\CommentSerializer::window()}
+     * @param array<string, mixed> $window as returned by {@see \humhub\modules\comment\serializers\CommentSerializer::window()}
      */
     public static function forWindow(array $window): array
     {
@@ -68,6 +68,7 @@ class CommentFileViewUrls
     }
 
     /**
+     * @param array<string, mixed> $comment
      * @return array[] the serialized files of a comment and of its reply previews
      */
     private static function filesOf(array $comment): array
@@ -82,6 +83,7 @@ class CommentFileViewUrls
 
     /**
      * @param File[] $files by id
+     * @param array<string, mixed> $comment
      */
     private static function withViewUrls(array $comment, array $files): array
     {

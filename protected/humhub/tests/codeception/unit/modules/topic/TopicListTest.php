@@ -91,7 +91,7 @@ class TopicListTest extends HumHubDbTestCase
         $this->assertSame(
             ['Global Alpha', 'Global Beta', 'Own Delta', 'Public Gamma'],
             $this->names(),
-            'global, a public space\'s and the own profile\'s; neither a private space\'s nor another profile\'s nor a tag of another module',
+            "global, a public space's and the own profile's; neither a private space's nor another profile's nor a tag of another module",
         );
     }
 
@@ -137,7 +137,7 @@ class TopicListTest extends HumHubDbTestCase
     {
         $this->assertSame(['Global Alpha', 'Global Beta', 'Public Gamma'], $this->names(['containerId' => '5']));
         $this->assertSame(['Global Alpha', 'Global Beta', 'Own Delta'], $this->names(['containerId' => 8]), 'the own profile');
-        $this->assertSame(['Global Alpha', 'Global Beta', 'Private Beta'], $this->names(['containerId' => '12'], 2), 'a member\'s private space');
+        $this->assertSame(['Global Alpha', 'Global Beta', 'Private Beta'], $this->names(['containerId' => '12'], 2), "a member's private space");
         $this->assertSame(['Global Beta', 'Private Beta'], $this->names(['containerId' => '12', 'q' => 'Beta'], 2));
     }
 

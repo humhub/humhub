@@ -195,7 +195,7 @@ class CheckboxList extends BaseType
         $internalName = $this->profileField->internal_name;
         $internalNameOther = self::getOtherColumnName($internalName);
 
-        $value = $user->profile->$internalName;
+        $value = $user->profile->{$internalName};
         if ($raw && is_array($value)) {
             // The value is an array once the profile form was rendered (HForm) or submitted, until the profile is saved
             $value = implode(self::MULTI_VALUE_DELIMITER, $value);
@@ -207,8 +207,8 @@ class CheckboxList extends BaseType
                 $value = explode(self::MULTI_VALUE_DELIMITER, $value);
             }
             foreach ($value as $v) {
-                if ($v === 'other' && !empty($user->profile->$internalNameOther)) {
-                    $translatedValues[] = $user->profile->$internalNameOther;
+                if ($v === 'other' && !empty($user->profile->{$internalNameOther})) {
+                    $translatedValues[] = $user->profile->{$internalNameOther};
                 } elseif (isset($options[$v])) {
                     $translatedValues[] = Yii::t($this->profileField->getTranslationCategory(), $options[$v]);
                 }

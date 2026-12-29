@@ -3,8 +3,6 @@
 namespace humhub\libs;
 
 /**
- * Class I18NHelper
- *
  * @since 1.4
  * @package humhub\libs
  */

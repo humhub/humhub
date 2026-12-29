@@ -8,9 +8,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class uninstall
- */
 class uninstall extends Migration
 {
     /**

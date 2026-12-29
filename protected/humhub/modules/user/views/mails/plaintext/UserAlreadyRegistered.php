@@ -12,7 +12,7 @@
 
 <?= Yii::t('UserModule.base', 'Did you forget your password?') ?>
 
-<?= Yii::t('UserModule.base', 'If this wasn\'t you, you can disregard this message.') ?>
+<?= Yii::t('UserModule.base', "If this wasn't you, you can disregard this message.") ?>
 
 
 <?= Yii::t('UserModule.base', 'Password recovery') ?>: <?= $passwordRecoveryUrl ?>

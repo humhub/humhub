@@ -3,9 +3,6 @@
 use humhub\components\Migration;
 use humhub\modules\content\models\Content;
 
-/**
- * Class m230217_112400_content_scheduled_at
- */
 class m230217_112400_content_scheduled_at extends Migration
 {
     /**

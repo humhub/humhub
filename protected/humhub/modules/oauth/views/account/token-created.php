@@ -11,7 +11,7 @@ use humhub\helpers\Html;
 <section class="settings-section mb-4">
     <h3 class="card-title"><?= Yii::t('OauthModule.base', 'Token “{name}” created', ['name' => Html::encode($name)]) ?></h3>
     <?= $this->render('@oauth/views/common/_credential', [
-        'hint' => Yii::t('OauthModule.base', 'Copy the token now. You won\'t be able to see it again.'),
+        'hint' => Yii::t('OauthModule.base', "Copy the token now. You won't be able to see it again."),
         'fields' => [
             ['id' => 'oauth-created-token', 'label' => Yii::t('OauthModule.base', 'Personal access token'), 'value' => $token, 'copy' => true],
         ],

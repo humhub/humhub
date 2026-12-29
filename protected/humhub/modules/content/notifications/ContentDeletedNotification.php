@@ -46,7 +46,7 @@ final class ContentDeletedNotification extends BaseNotification
      */
     protected function getMessage(array $params): string
     {
-        return Yii::t('ContentModule.notifications', 'Your {contentTitle} has been deleted by {displayName} for \'{reason}\'', $params);
+        return Yii::t('ContentModule.notifications', "Your {contentTitle} has been deleted by {displayName} for '{reason}'", $params);
     }
 
     /**

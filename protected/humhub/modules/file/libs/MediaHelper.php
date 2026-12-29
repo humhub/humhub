@@ -192,10 +192,10 @@ class MediaHelper
     {
         FileMetadata::update($file, static function (Metadata $metadata) use ($set, $drop): void {
             foreach ($set as $key => $value) {
-                $metadata->$key = $value;
+                $metadata->{$key} = $value;
             }
             foreach ($drop as $key) {
-                unset($metadata->$key);
+                unset($metadata->{$key});
             }
         });
     }

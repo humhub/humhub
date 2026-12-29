@@ -19,6 +19,9 @@ use Yii;
  */
 class LdapAuthTest extends HumHubDbTestCase
 {
+    /**
+     * @param array<string, string|null> $configOverrides
+     */
     private function makeLdapAuth(array $configOverrides = []): LdapAuth
     {
         $config = new LdapConnectionConfig(array_merge([

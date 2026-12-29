@@ -12,9 +12,6 @@ use Codeception\Test\Unit;
 use humhub\services\ModuleDiscoveryService;
 use Yii;
 
-/**
- * Class ModuleAutoLoaderTest
- */
 class ModuleAutoLoaderTest extends Unit
 {
     /** @var array list of expected core modules */

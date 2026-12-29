@@ -16,8 +16,6 @@ use humhub\modules\queue\LongRunningActiveJob;
 use Yii;
 
 /**
- * SendMailSummary
- *
  * @since 1.2
  * @author Luke
  */

@@ -59,6 +59,9 @@ class ModuleListTest extends HumHubDbTestCase
         return array_values(array_map(static fn(Module $module) => $module->id, $list->build($params, new ListContext())->items()));
     }
 
+    /**
+     * @param array<string, string> $params
+     */
     private function errors(array $params): array
     {
         try {

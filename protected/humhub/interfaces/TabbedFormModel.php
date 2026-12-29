@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace humhub\interfaces;
 
 /**
- * Interface TabbedFormModel
  * It is related for Model classes only
  *
  * @property-read array $tabs

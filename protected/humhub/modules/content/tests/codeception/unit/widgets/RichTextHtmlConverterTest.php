@@ -1045,7 +1045,7 @@ class RichTextHtmlConverterTest extends HumHubDbTestCase
     {
         $this->assertConversionResult(
             "```x\"><b>y</b>\ncode\n```",
-            "<pre><code class=\"language-x&quot;&gt;&lt;b&gt;y&lt;/b&gt;\">code" . PHP_EOL . "</code></pre>",
+            '<pre><code class="language-x&quot;&gt;&lt;b&gt;y&lt;/b&gt;">code' . PHP_EOL . "</code></pre>",
         );
     }
 

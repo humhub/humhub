@@ -14,8 +14,6 @@ use Yii;
 use yii\base\Exception;
 
 /**
- * Class AuthHelper
- *
  * @since 1.4
  * @package humhub\modules\user\helpers
  */

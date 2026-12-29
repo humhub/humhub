@@ -92,7 +92,7 @@ class SubtitlesController extends Controller
         $content = $request->getBodyParam('content');
 
         if (!is_string($name) || !self::isSubtitles($name)) {
-            $errors = ['name' => [Yii::t('FileModule.base', 'A variant of this name can\'t be written.')]];
+            $errors = ['name' => [Yii::t('FileModule.base', "A variant of this name can't be written.")]];
         } elseif (!is_string($content)) {
             $errors = ['content' => [Yii::t('FileModule.base', 'The text is required.')]];
         } else {
@@ -123,7 +123,7 @@ class SubtitlesController extends Controller
         if (!is_string($name) || !self::isSubtitles($name)) {
             Yii::$app->response->setStatusCode(422);
 
-            return $this->asJson(['errors' => ['name' => [Yii::t('FileModule.base', 'A variant of this name can\'t be written.')]]]);
+            return $this->asJson(['errors' => ['name' => [Yii::t('FileModule.base', "A variant of this name can't be written.")]]]);
         }
 
         if (!(new FileVariants($file))->delete($name)) {

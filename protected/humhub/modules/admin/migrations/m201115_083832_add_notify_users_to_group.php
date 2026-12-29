@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m201115_083832_add_notify_users_to_group
- */
 class m201115_083832_add_notify_users_to_group extends Migration
 {
     /**

