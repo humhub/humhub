@@ -13,8 +13,6 @@ use humhub\libs\ActionColumn;
 use humhub\modules\user\models\User;
 
 /**
- * UserActionColumn
- *
  * @author Luke
  * @deprecated since 1.20 the user list is the `DataTable` island of
  * {@see \humhub\modules\admin\widgets\UserTable}; add, replace or remove row actions on

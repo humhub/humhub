@@ -108,9 +108,6 @@ class DashboardMemberStreamFilter extends StreamQueryFilter
         $this->query->andWhere($containerFilterOrContidion);
     }
 
-    /**
-     * Filters content by visibility
-     */
     private function filterContentVisibility(): void
     {
         $visibilityOrCondition = ['OR'];

@@ -66,6 +66,9 @@ class BasePickerTest extends HumHubDbTestCase
         return (object)['id' => $id, 'name' => $name, 'image' => $image, 'sub' => $sub];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function config(string $html): array
     {
         // Yii renders array attributes as single-quoted Json::htmlEncode() output

@@ -14,8 +14,6 @@ use humhub\components\Event;
 use humhub\modules\user\models\User;
 
 /**
- * UserEvent
- *
  * @since 1.2
  * @author Luke
  */

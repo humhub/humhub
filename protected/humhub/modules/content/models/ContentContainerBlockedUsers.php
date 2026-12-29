@@ -19,8 +19,6 @@ use humhub\modules\user\Module;
 use Yii;
 
 /**
- * Class ContentContainerBlockedUsers
- *
  * @property int $contentcontainer_id
  * @property int $user_id
  *

@@ -153,7 +153,7 @@ class LikeService
     }
 
     /**
-     * @param array $row a `like` row with `content_id` and `content_addon_record_id`
+     * @param array<string, mixed> $row a `like` row with `content_id` and `content_addon_record_id`
      * @param array<string, int> $recordIdByKey see {@see self::buildBatchCondition()}
      */
     private static function resolveBatchRow(array $row, array $recordIdByKey): ?int

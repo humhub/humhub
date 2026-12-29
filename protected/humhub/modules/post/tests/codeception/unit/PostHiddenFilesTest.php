@@ -114,6 +114,9 @@ class PostHiddenFilesTest extends HumHubDbTestCase
         return Post::findOne(['id' => $post->id]);
     }
 
+    /**
+     * @param array<string, int> $attributes
+     */
     private function createFile(array $attributes = []): File
     {
         $file = new File();

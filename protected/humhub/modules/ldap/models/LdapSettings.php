@@ -15,8 +15,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * LdapSettings
- *
  * @see LdapAuth for more information
  * @since 0.5
  */

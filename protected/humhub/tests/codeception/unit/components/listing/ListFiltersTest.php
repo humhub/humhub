@@ -38,11 +38,11 @@ class ListFiltersTest extends HumHubDbTestCase
         return $filter->parse($raw === null ? [] : [$filter->key() => $raw], new ListContext());
     }
 
-    private function assertValue(mixed $expected, FilterValue $value): void
+    private function assertValue(mixed $expected, FilterValue $value, string $message = ''): void
     {
         $this->assertTrue($value->present, 'present');
         $this->assertSame([], $value->errors);
-        $this->assertSame($expected, $value->value);
+        $this->assertSame($expected, $value->value, $message);
     }
 
     private function assertAbsent(FilterValue $value): void

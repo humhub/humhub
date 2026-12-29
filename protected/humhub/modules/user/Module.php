@@ -341,7 +341,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * Get default group
      * @return Group
      */
     public function getDefaultGroup()
@@ -350,7 +349,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * Get default group id
      * @return int|null
      */
     public function getDefaultGroupId()
@@ -360,7 +358,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * Set default group
      * @param int
      */
     public function setDefaultGroup($id)

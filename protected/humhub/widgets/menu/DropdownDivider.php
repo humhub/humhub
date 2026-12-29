@@ -11,8 +11,6 @@ namespace humhub\widgets\menu;
 use humhub\helpers\Html;
 
 /**
- * Class DropdownDivider
- *
  * Used for rendering divider within a DropdownMenu.
  *
  * Usage:

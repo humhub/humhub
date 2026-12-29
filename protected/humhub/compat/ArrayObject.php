@@ -51,8 +51,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
     protected $protectedProperties;
 
     /**
-     * Constructor
-     *
      * @param array $storage
      * @param int $flags
      * @param string $iteratorClass

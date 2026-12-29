@@ -93,7 +93,7 @@ class CommentSerializer
      * {@see \humhub\modules\like\serializers\LikeSerializer::statesByRecordId()}) - kept
      * here so the shape's structure stays known in exactly one place.
      *
-     * @param array $window as returned by {@see self::window()}
+     * @param array<string, mixed> $window as returned by {@see self::window()}
      * @return int[]
      */
     public static function recordIds(array $window): array

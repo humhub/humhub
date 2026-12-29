@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 use yii\db\Migration;
 
-/**
- * Class m200715_184207_commentIndex
- */
 class m200715_184207_commentIndex extends Migration
 {
     /**

@@ -20,8 +20,6 @@ use Yii;
 use yii\web\HttpException;
 
 /**
- * SecurityController
- *
  * @since 1.1
  * @author Luke
  */

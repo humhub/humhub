@@ -9,8 +9,6 @@
 namespace humhub\widgets\menu;
 
 /**
- * Class LeftNavigation
- *
  * @since 1.4
  * @package humhub\widgets\menu
  */

@@ -25,8 +25,6 @@ use Yii;
 use yii\base\Widget;
 
 /**
- * LanguageChooser
- *
  * @author luke
  * @since 0.11
  */

@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace humhub\modules\queue\interfaces;
 
 /**
- * QueueInfoInterface
- *
  * @author Luke
  */
 interface QueueInfoInterface

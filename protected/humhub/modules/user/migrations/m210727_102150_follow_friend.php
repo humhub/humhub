@@ -3,9 +3,6 @@
 use humhub\modules\user\models\User;
 use yii\db\Migration;
 
-/**
- * Class m210727_102150_follow_friend
- */
 class m210727_102150_follow_friend extends Migration
 {
     /**

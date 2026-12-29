@@ -4,9 +4,6 @@ use humhub\components\InstallationState;
 use humhub\components\Migration;
 use humhub\modules\user\models\Group;
 
-/**
- * Class m201228_064513_default_group
- */
 class m201228_064513_default_group extends Migration
 {
     /**

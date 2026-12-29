@@ -317,6 +317,9 @@ class DisplayImageTest extends HumHubDbTestCase
         return $imagick;
     }
 
+    /**
+     * @param int[] $rgb
+     */
     private function assertColor(array $rgb, Imagick $imagick): void
     {
         $color = $imagick->getImagePixelColor(5, 5)->getColor();

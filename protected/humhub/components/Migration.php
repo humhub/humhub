@@ -472,8 +472,6 @@ class Migration extends \yii\db\Migration
     }
 
     /**
-     * Renames a class
-     *
      * This is often required because some classes are also stored in the database,
      * e.g. for polymorphic relations.
      *

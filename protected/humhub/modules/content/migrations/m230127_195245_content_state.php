@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m230127_195245_content_state
- */
 class m230127_195245_content_state extends Migration
 {
     /**

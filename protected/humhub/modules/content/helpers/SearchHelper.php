@@ -11,8 +11,6 @@ namespace humhub\modules\content\helpers;
 use yii\base\BaseObject;
 
 /**
- * SearchHelper
- *
  * @since 1.2.3
  * @author Luke
  */

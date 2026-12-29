@@ -53,7 +53,6 @@ class Column extends BaseObject
     public $styles = [];
 
     /**
-     * Renders the header cell content.
      * The default implementation simply renders [[header]].
      * This method may be overridden to customize the rendering of the header cell.
      * @return string the rendering result
@@ -64,7 +63,6 @@ class Column extends BaseObject
     }
 
     /**
-     * Renders the footer cell content.
      * The default implementation simply renders [[footer]].
      * This method may be overridden to customize the rendering of the footer cell.
      * @return string the rendering result
@@ -75,7 +73,6 @@ class Column extends BaseObject
     }
 
     /**
-     * Renders the data cell content.
      * @param mixed $model the data model
      * @param mixed $key the key associated with the data model
      * @param int $index zero-based index of data model among models array returned by [[GridView::dataProvider]].

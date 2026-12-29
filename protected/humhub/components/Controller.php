@@ -233,8 +233,6 @@ class Controller extends \yii\web\Controller
     }
 
     /**
-     * Append a page title.
-     *
      * @param string $title
      */
     public function appendPageTitle($title)
@@ -243,8 +241,6 @@ class Controller extends \yii\web\Controller
     }
 
     /**
-     * Prepend a page title.
-     *
      * @param string $title
      */
     public function prependPageTitle($title)
@@ -253,8 +249,6 @@ class Controller extends \yii\web\Controller
     }
 
     /**
-     * Set the page title.
-     *
      * @param string $title
      */
     public function setPageTitle($title)

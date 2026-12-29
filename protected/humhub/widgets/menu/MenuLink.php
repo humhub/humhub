@@ -15,8 +15,6 @@ use humhub\widgets\bootstrap\Button;
 use Yii;
 
 /**
- * Class MenuLink
- *
  * Used to render menu link entries.
  *
  * @since 1.4
@@ -185,8 +183,6 @@ class MenuLink extends MenuEntry
     }
 
     /**
-     * Sets the URL
-     *
      * @param array|string $url
      * @return static
      */

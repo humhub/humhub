@@ -49,9 +49,6 @@ class WallCreateContentFormContainer extends Widget
         ]);
     }
 
-    /**
-     * Get top sorted Form class
-     */
     public function getTopSortedFormClass(): ?string
     {
         $forms = [];

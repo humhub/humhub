@@ -2,9 +2,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m210924_114847_container_blocked_users
- */
 class m210924_114847_container_blocked_users extends Migration
 {
     /**

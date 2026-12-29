@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m181029_160453_collation
- */
 class m181029_160453_collation extends Migration
 {
     /**

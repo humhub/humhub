@@ -9,9 +9,6 @@ use humhub\modules\user\models\GroupPermission;
 use yii\db\Migration;
 use yii\db\Query;
 
-/**
- * Class m240807_230603_add_permissions_to_existing_user_groups
- */
 class m240807_230603_add_permissions_to_existing_user_groups extends Migration
 {
     /**

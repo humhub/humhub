@@ -263,6 +263,9 @@ class VisualCest
         $this->screenshot($I, $name, false);
     }
 
+    /**
+     * @param int[] $viewport
+     */
     private function setViewport(AcceptanceTester $I, array $viewport): void
     {
         $I->resizeWindow($viewport[0], $viewport[1]);

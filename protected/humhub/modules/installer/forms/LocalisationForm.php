@@ -13,8 +13,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * LocalisationForm
- *
  * @since 1.17
  */
 class LocalisationForm extends Model

@@ -12,8 +12,6 @@ use humhub\components\ActiveRecord;
 use yii\base\InvalidArgumentException;
 
 /**
- * Class ContentTagRelation
- *
  * @property int $id
  * @property int $content_id
  * @property int $tag_id
@@ -29,7 +27,6 @@ class ContentTagRelation extends ActiveRecord
     }
 
     /**
-     * ContentTagRelation constructor.
      * @param array $content
      * @param ContentTag|null $tag
      * @param array $config

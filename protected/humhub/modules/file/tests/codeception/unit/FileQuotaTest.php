@@ -136,6 +136,9 @@ class FileQuotaTest extends HumHubDbTestCase
         $this->assertTrue((new FileValidator())->validate($this->upload(11)));
     }
 
+    /**
+     * @param int[] $quotas
+     */
     private function setQuotas(array $quotas): void
     {
         foreach ($quotas as $groupId => $quota) {

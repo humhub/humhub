@@ -33,6 +33,8 @@ class UsernameResolver
      *
      * A name starting with the prefix of deleted users (`deleted-`, {@see ReservedUsernameValidator}) is never
      * returned: it becomes `deleted_…`, and a given one counts as a name in use for USERNAME_AUTO_OR_ERROR.
+     *
+     * @param array<string, mixed> $attributes
      */
     public function resolve(array $attributes, string $strategy): ?string
     {
@@ -74,6 +76,9 @@ class UsernameResolver
         return $this->makeUnique($this->unreserve($username));
     }
 
+    /**
+     * @param array<string, mixed> $attributes
+     */
     private function deriveBase(array $attributes): string
     {
         if (!empty($attributes['email'])) {

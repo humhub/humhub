@@ -12,8 +12,6 @@ use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\services\PwaService;
 
 /**
- * UrlManager
- *
  * @since 1.3
  * @author Luke
  */

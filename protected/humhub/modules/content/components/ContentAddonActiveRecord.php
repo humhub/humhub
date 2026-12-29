@@ -14,8 +14,6 @@ use yii\base\InvalidCallException;
 use yii\db\ActiveQuery;
 
 /**
- * ContentAddonActiveRecord
- *
  * Content addons are content types like Comments or Likes.
  * These are always belongs to a Content object and uses the permissions and states of the assigned Content object.
  *

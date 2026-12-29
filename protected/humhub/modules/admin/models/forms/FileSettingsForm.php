@@ -7,7 +7,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * FileSettingsForm
  * @property int $maxFileSize
  * @property int $excludeMediaFilesPreview Exclude media files from stream attachment list
  * @property int $useXSendfile

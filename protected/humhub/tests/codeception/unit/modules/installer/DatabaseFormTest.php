@@ -38,6 +38,9 @@ class DatabaseFormTest extends Unit
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, string> $dbConfig
+     */
     private function setDbConfig(array $dbConfig): void
     {
         ConfigHelper::instance()->setEnv(['components' => ['db' => $dbConfig]]);

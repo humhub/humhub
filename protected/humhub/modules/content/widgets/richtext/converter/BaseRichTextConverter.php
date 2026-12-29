@@ -130,9 +130,6 @@ abstract class BaseRichTextConverter extends GithubMarkdown
      */
     protected $escapeBackslashBreak = true;
 
-    /**
-     * BaseRichTextParser constructor.
-     */
     public function __construct(array $options = [])
     {
         $this->options = $options;

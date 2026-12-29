@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace humhub\libs;
 
 /**
- * Class RestrictedCallException
  * @package humhub\libs
  * @since 1.3.13
  */

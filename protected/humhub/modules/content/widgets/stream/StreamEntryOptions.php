@@ -58,7 +58,6 @@ class StreamEntryOptions extends Model
     public $isInjected = false;
 
     /**
-     * StreamEntryOptions constructor.
      * @param StreamEntryOptions|array|null $base
      * @param array $config
      */

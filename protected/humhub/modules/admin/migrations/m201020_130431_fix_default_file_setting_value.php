@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m201020_130431_fix_default_file_setting_value
- */
 class m201020_130431_fix_default_file_setting_value extends Migration
 {
     /**
