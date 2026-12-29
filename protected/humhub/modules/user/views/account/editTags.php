@@ -9,7 +9,7 @@ use humhub\widgets\form\ActiveForm;
 ?>
 
 <?php $this->beginContent('@user/views/account/_userProfileLayout.php', [
-    'description' => Yii::t('UserModule.account', 'Add tags to your profile describing you and highlighting your skills and interests. Your tags will be displayed in your profile and in the \'People\' directory.'),
+    'description' => Yii::t('UserModule.account', "Add tags to your profile describing you and highlighting your skills and interests. Your tags will be displayed in your profile and in the 'People' directory."),
 ]) ?>
 <?php $form = ActiveForm::begin(['id' => 'profile-tags-form', 'acknowledge' => true]) ?>
 

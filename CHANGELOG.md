@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9031: Code: double quotes instead of escaped single quotes
 - Enh #9030: Code: curly braces on dynamic property and method names
 - Enh #9029: Code: array types in `@param` and `@return` tags
 - Enh #9028: Code: removed comments that only repeat the name of the class, method or property

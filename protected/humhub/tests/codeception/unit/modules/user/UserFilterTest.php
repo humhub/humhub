@@ -178,7 +178,7 @@ class UserFilterTest extends HumHubDbTestCase
 
         try {
             $list->build(['authorId' => '2'], $this->context(null));
-            $this->fail('a guest\'s person filter is refused');
+            $this->fail("a guest's person filter is refused");
         } catch (ListValidationException $e) {
             $this->assertSame(['authorId' => ['This filter is not available.']], $e->errors);
         }

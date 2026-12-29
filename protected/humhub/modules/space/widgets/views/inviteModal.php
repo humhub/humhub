@@ -31,7 +31,7 @@ $footer = '<a id="space-invite-submit-btn" href="#" data-action-click="ui.modal.
 if ($canInviteByLink) {
     $footer .= Button::primary(Yii::t('SpaceModule.base', 'Send the link via email'))
         ->link('mailto:' .
-            '?subject=' . rawurlencode(Yii::t('UserModule.base', 'You\'ve been invited to join {space} on {appName}', ['space' => $model->space->name, 'appName' => Yii::$app->name])) .
+            '?subject=' . rawurlencode(Yii::t('UserModule.base', "You've been invited to join {space} on {appName}", ['space' => $model->space->name, 'appName' => Yii::$app->name])) .
             '&body=' . rawurlencode((string) $this->renderFile($this->findViewFile('@humhub/modules/user/views/mails/plaintext/UserInviteSpace'), [
                 'originator' => Yii::$app->user->identity,
                 'space' => $model->space,

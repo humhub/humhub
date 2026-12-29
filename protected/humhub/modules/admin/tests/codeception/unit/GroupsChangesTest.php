@@ -79,7 +79,7 @@ class GroupsChangesTest extends HumHubDbTestCase
 
         $userEditForm = UserEditForm::findOne(['id' => 1]);
         $userEditForm->initGroupSelection();
-        $this->assertEquals('Groups (Note: The Administrator group of this user can\'t be managed with your permissions)', $userEditForm->getGroupLabel());
+        $this->assertEquals("Groups (Note: The Administrator group of this user can't be managed with your permissions)", $userEditForm->getGroupLabel());
 
         $userEditForm->groupSelection = [$group2->id];
         $this->assertTrue($userEditForm->save());

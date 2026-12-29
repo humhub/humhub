@@ -9,7 +9,7 @@ class DraftCest
         $I->amSpaceAdmin(false, 3);
 
         $I->wantTo('create a draft post.');
-        $I->waitForText('What\'s on your mind?');
+        $I->waitForText("What's on your mind?");
         $I->click('#contentFormBody .humhub-ui-richtext[contenteditable]');
         $I->fillField('#contentFormBody .humhub-ui-richtext[contenteditable]', 'Some Schabernack');
         $I->click('#contentFormBody ul.nav-pills');

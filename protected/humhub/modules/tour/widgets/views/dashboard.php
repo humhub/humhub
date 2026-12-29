@@ -43,7 +43,7 @@ $removeEntry = new MenuLink([
     'options' => ['id' => 'getting-started-panel', 'class' => 'panel-tour'],
 ]) ?>
         <p>
-            <?= Yii::t('TourModule.base', 'Get to know your way around the site\'s most important features with the following guides:') ?>
+            <?= Yii::t('TourModule.base', "Get to know your way around the site's most important features with the following guides:") ?>
         </p>
 
         <ul class="tour-list">

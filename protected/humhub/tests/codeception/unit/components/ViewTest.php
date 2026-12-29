@@ -50,7 +50,7 @@ class ViewTest extends HumHubDbTestCase
 
         $this->assertSame(1, preg_match('/humhub\.modules\.ui\.status\.error\((".*?")\)/', $html, $matches));
         // No character that is special in HTML may reach the inline script
-        $this->assertDoesNotMatchRegularExpression('/[<>&\']/', $matches[1]);
+        $this->assertDoesNotMatchRegularExpression("/[<>&']/", $matches[1]);
         $this->assertSame($message, json_decode($matches[1], false, 512, JSON_THROW_ON_ERROR));
     }
 

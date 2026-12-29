@@ -40,7 +40,7 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         // Apostrophe and quotation marks
         (new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'Here\'s a "sentence"']))->save();
         (new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'Here’s a “sentence”']))->save();
-        $this->assertCount(2, $this->getSearchResultByKeyword('Here\'s a sentence')->results);
+        $this->assertCount(2, $this->getSearchResultByKeyword("Here's a sentence")->results);
         $this->assertCount(2, $this->getSearchResultByKeyword('"Here\'s a sentence"')->results);
 
         // Markdown syntax
@@ -74,7 +74,7 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         $this->assertCount(1, $this->getSearchResultByKeyword('¡ggg!')->results);
         $this->assertCount(1, $this->getSearchResultByKeyword('"¡ggg!"')->results);
         $this->assertCount(1, $this->getSearchResultByKeyword('"hhh"')->results);
-        $this->assertCount(1, $this->getSearchResultByKeyword('\'iiii\'')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword("'iiii'")->results);
         $this->assertCount(1, $this->getSearchResultByKeyword('"\'iiii\'"')->results);
         $this->assertCount(1, $this->getSearchResultByKeyword('<jjj>')->results);
         $this->assertCount(1, $this->getSearchResultByKeyword('"<jjj>"')->results);

@@ -372,7 +372,7 @@ class FileApiCest
 
     public function testRefusesTheVersionsOfAFileTheCallerCannotSee(ApiTester $I): void
     {
-        $I->wantTo('not read the versions of somebody else\'s unattached file');
+        $I->wantTo("not read the versions of somebody else's unattached file");
         $id = $this->seedFile(2);
 
         $I->amLoggedInAs(1);

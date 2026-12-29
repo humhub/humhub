@@ -45,6 +45,6 @@ class MobileAppHelper
 
     protected static function sendFlutterMessage($msg): void
     {
-        Yii::$app->view->registerJs('if (window.flutterChannel) { window.flutterChannel.postMessage(\'' . $msg . '\'); }');
+        Yii::$app->view->registerJs("if (window.flutterChannel) { window.flutterChannel.postMessage('" . $msg . "'); }");
     }
 }

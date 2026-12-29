@@ -11,7 +11,7 @@ class ScheduledCest
         $I->amSpaceAdmin(false, 3);
 
         $I->wantTo('create a scheduled post.');
-        $I->waitForText('What\'s on your mind?');
+        $I->waitForText("What's on your mind?");
         $I->click('#contentFormBody .humhub-ui-richtext[contenteditable]');
         $postContent = 'Sample text for a scheduled post';
         $I->fillField('#contentFormBody .humhub-ui-richtext[contenteditable]', $postContent);

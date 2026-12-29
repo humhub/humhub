@@ -122,7 +122,7 @@ class Group extends ActiveRecord
     public function validateShowAtRegistration($attribute, $params)
     {
         if ($this->is_admin_group && $this->show_at_registration) {
-            $this->addError($attribute, 'Admin group can\'t be a registration group!');
+            $this->addError($attribute, "Admin group can't be a registration group!");
         }
     }
 
@@ -133,7 +133,7 @@ class Group extends ActiveRecord
     public function validateIsDefaultGroup($attribute)
     {
         if ($this->is_admin_group && $this->is_default_group) {
-            $this->addError($attribute, 'Admin group can\'t be a default group!');
+            $this->addError($attribute, "Admin group can't be a default group!");
         }
 
         if ($this->getOldAttribute($attribute) && !$this->is_default_group) {
@@ -174,7 +174,7 @@ class Group extends ActiveRecord
             'managerGuids' => Yii::t('UserModule.base', 'The Group Manager can approve pending registrations of this group.'),
             'notify_users' => Yii::t('AdminModule.user', 'Send notifications to users when added to or removed from the group.'),
             'show_at_registration' => Yii::t('AdminModule.user', 'Make the group selectable at registration.'),
-            'show_at_directory' => Yii::t('AdminModule.user', 'Will be used as a filter in \'People\'.'),
+            'show_at_directory' => Yii::t('AdminModule.user', "Will be used as a filter in 'People'."),
             'is_default_group' => Yii::t('AdminModule.user', 'Applied to new or existing users without any other group membership.'),
             'file_quota' => Yii::t('AdminModule.user', 'Storage space each member may use for uploaded files, including versions and previews. Members get the highest quota of their groups. 0 = unlimited.'),
         ];

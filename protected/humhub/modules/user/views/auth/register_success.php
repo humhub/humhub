@@ -24,7 +24,7 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Almost there!');
             <p><?= Yii::t('UserModule.auth', 'An email has been sent to {emailAddress}. Please check your inbox to complete the registration.', [
                 'emailAddress' => $model->email,
             ]) ?></p>
-            <p><?= Yii::t('UserModule.auth', 'If you don\'t see the email, please check your spam folder.') ?></p>
+            <p><?= Yii::t('UserModule.auth', "If you don't see the email, please check your spam folder.") ?></p>
             <?= Button::light(Yii::t('UserModule.auth', 'Back'))
                 ->link(Url::home())
                 ->cssClass('w-100')
