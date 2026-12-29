@@ -33,11 +33,11 @@ class CheckboxColumn extends DataColumn
             $attr = $this->attribute;
 
             if (!$this->disabled) {
-                return Html::checkbox($attr, $model->$attr, ['aria-label' => $this->label ?? $this->header]);
+                return Html::checkbox($attr, $model->{$attr}, ['aria-label' => $this->label ?? $this->header]);
             }
 
             // A disabled checkbox has no name and reads as a control (WCAG 1.3.1, 4.1.2)
-            return $model->$attr
+            return $model->{$attr}
                 ? Icon::get('check') . Html::tag('span', Yii::t('base', 'Yes'), ['class' => 'visually-hidden'])
                 : Html::tag('span', Yii::t('base', 'No'), ['class' => 'visually-hidden']);
         };

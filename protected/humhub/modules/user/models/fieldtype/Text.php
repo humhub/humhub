@@ -180,8 +180,8 @@ class Text extends BaseType
             $linkPrefix = $this->linkPrefix;
             $rules[] = [$this->profileField->internal_name, function ($attribute) use ($linkPrefix): void {
                 // Prepend the value with the Link Prefix (e.g. https://)
-                if ($linkPrefix && $this->$attribute && !str_starts_with((string) $this->$attribute, $linkPrefix)) {
-                    $this->$attribute = $linkPrefix . $this->$attribute;
+                if ($linkPrefix && $this->{$attribute} && !str_starts_with((string) $this->{$attribute}, $linkPrefix)) {
+                    $this->{$attribute} = $linkPrefix . $this->{$attribute};
                 }
             }];
             $rules[] = [$this->profileField->internal_name, 'url'];
@@ -217,7 +217,7 @@ class Text extends BaseType
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
     {
         $internalName = $this->profileField->internal_name;
-        $value = $user->profile->$internalName ?? '';
+        $value = $user->profile->{$internalName} ?? '';
         $valueFormatted = $encode ? Html::encode($value) : $value;
 
         if (!$raw && $value !== '' && (in_array($this->validator, [self::VALIDATOR_EMAIL, self::VALIDATOR_URL]) || !empty($this->linkPrefix))) {

@@ -41,7 +41,7 @@ abstract class SpaceBaseColumn extends DataColumn
         }
 
         $attributeName = $this->spaceAttribute;
-        return $record->$attributeName;
+        return $record->{$attributeName};
     }
 
 }

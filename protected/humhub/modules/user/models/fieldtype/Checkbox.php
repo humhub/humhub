@@ -96,7 +96,7 @@ class Checkbox extends BaseType
         $profileField = $this->profileField;
         if ($profileField->required) {
             $rules[] = [$profileField->internal_name, function ($attribute) use ($profileField): void {
-                if (!$this->$attribute) {
+                if (!$this->{$attribute}) {
                     $this->addError($attribute, Yii::t('UserModule.profile', '{attribute} is required!', ['{attribute}' => $profileField->title]));
                 }
             }, 'except' => Profile::SCENARIO_EDIT_ADMIN];
@@ -112,7 +112,7 @@ class Checkbox extends BaseType
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
     {
         $internalName = $this->profileField->internal_name;
-        $value = $user->profile->$internalName;
+        $value = $user->profile->{$internalName};
 
         if (empty($value)) {
             return '';

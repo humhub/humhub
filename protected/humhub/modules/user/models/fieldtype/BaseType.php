@@ -340,7 +340,7 @@ class BaseType extends Model
                 continue;
             }
 
-            $data[$attributeName] = $this->$attributeName;
+            $data[$attributeName] = $this->{$attributeName};
         }
 
         return $data;
@@ -368,7 +368,7 @@ class BaseType extends Model
         if (is_array($config)) {
             foreach ($config as $key => $value) {
                 if (property_exists($this, $key)) {
-                    $this->$key = $value;
+                    $this->{$key} = $value;
                 }
             }
         }
@@ -479,11 +479,11 @@ class BaseType extends Model
      */
     public function validateListOptions(string $attribute): void
     {
-        if (!is_string($this->$attribute) || $this->$attribute === '') {
+        if (!is_string($this->{$attribute}) || $this->{$attribute} === '') {
             return;
         }
 
-        foreach (preg_split('/[\r\n]+/', $this->$attribute) as $option) {
+        foreach (preg_split('/[\r\n]+/', $this->{$attribute}) as $option) {
             if (!str_contains($option, '=>')) {
                 $this->addError($attribute, Yii::t('UserModule.profile', 'Each line must be formatted as Key=>Value!'));
                 return;
