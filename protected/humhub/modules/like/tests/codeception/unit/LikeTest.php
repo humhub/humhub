@@ -181,7 +181,7 @@ class LikeTest extends HumHubDbTestCase
 
         $this->assertFalse(Like::find()->where(['content_id' => $comment->content_id])->exists());
         // The likes are deleted one after the other, not one nested delete per level of the chain
-        $this->assertEquals(1, $maxDepth);
+        $this->assertSame(1, $maxDepth);
     }
 
 }
