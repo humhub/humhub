@@ -77,7 +77,7 @@ class MessageController extends \yii\console\controllers\MessageController
     protected function extractMessages($fileName, $translator, $ignoreCategories = [])
     {
         $extension = pathinfo($fileName, PATHINFO_EXTENSION);
-        if (in_array($extension, ['js', 'jsx', 'vue'])) {
+        if (in_array($extension, ['js', 'jsx', 'vue'], true)) {
             return Yii::createObject(JsMessageExtractor::class)->extract($fileName, ['i18n.t'], $ignoreCategories);
         }
 

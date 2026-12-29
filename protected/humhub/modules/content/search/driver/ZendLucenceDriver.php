@@ -150,8 +150,8 @@ class ZendLucenceDriver extends AbstractDriver
         foreach ($hits as $hit) {
             try {
                 $contentId = $hit->getDocument()->getField('content_id')->getUtf8Value();
-            } catch (\Exception) {
-                throw new \Exception('Could not get content id from Lucence search result');
+            } catch (\Exception $e) {
+                throw new \Exception('Could not get content id from Lucence search result', previous: $e);
             }
 
             $content = Content::findOne(['id' => $contentId]);

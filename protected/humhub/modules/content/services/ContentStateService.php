@@ -54,7 +54,7 @@ class ContentStateService extends Component
      */
     public function denyState(int $state)
     {
-        $stateIndex = array_search($state, $this->states);
+        $stateIndex = array_search($state, $this->states, true);
         if ($stateIndex !== false) {
             unset($this->states[$stateIndex]);
         }
@@ -107,7 +107,7 @@ class ContentStateService extends Component
      */
     public function canChange($state): bool
     {
-        return in_array((int)$state, $this->states);
+        return in_array((int)$state, $this->states, true);
     }
 
     /**
