@@ -1,0 +1,47 @@
+name: Rector
+
+on:
+    workflow_dispatch:
+    push:
+        branches:
+            - master
+            - develop
+            - next
+        paths:
+            - '**.php'
+            - 'rector.php'
+            - 'composer.json'
+            - 'composer.lock'
+            - '.github/workflows/rector.yml'
+    pull_request:
+        branches:
+            - master
+            - develop
+            - next
+        paths:
+            - '**.php'
+            - 'rector.php'
+            - 'composer.json'
+            - 'composer.lock'
+            - '.github/workflows/rector.yml'
+
+permissions:
+    contents: read
+
+jobs:
+    rector:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install PHP with extensions
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.2'
+                  extensions: curl, intl, pdo, pdo_mysql, zip, exif, fileinfo, mbstring, gd, ldap
+
+            - name: Install dependencies with composer
+              run: composer install --prefer-dist --no-interaction --no-progress --ansi
+
+            - name: Run Rector
+              run: composer rector -- --dry-run --no-progress-bar
