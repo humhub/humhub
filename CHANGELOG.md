@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9039: Dev: PHPStan also analyzes the tests
 - Enh #9032: Code: exceptions thrown in a `catch` keep the previous one, strict `in_array()` and `array_search()` on values of the same type
 - Enh #9031: Code: double quotes instead of escaped single quotes
 - Enh #9030: Code: curly braces on dynamic property and method names
