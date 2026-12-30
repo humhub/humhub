@@ -3,8 +3,8 @@
 use humhub\helpers\Html;
 use humhub\widgets\Icon;
 
-/* @var $label string */
-/* @var $input string */
+/** @var string $label */
+/** @var string $input */
 
 ?>
 

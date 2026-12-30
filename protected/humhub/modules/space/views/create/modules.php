@@ -6,9 +6,9 @@ use humhub\modules\space\models\Space;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $availableModules array available modules for space */
-/* @var $space Space */
-/* @var $this View */
+/** @var array $availableModules available modules for space */
+/** @var Space $space */
+/** @var View $this */
 
 SpaceAsset::register($this);
 ?>

@@ -8,7 +8,7 @@ use humhub\modules\user\widgets\ProfileHeaderControls;
 use humhub\modules\user\widgets\ProfileHeaderCounterSet;
 use humhub\modules\user\widgets\UserFollowButton;
 
-/* @var $container ContentContainerActiveRecord */
+/** @var ContentContainerActiveRecord $container */
 
 $controls = [[ProfileEditButton::class, ['user' => $container]]];
 if (!FriendshipButton::isVisibleForUser($container)) {

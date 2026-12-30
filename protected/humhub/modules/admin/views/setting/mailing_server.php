@@ -7,9 +7,9 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 use yii\web\View;
 
-/* @var $this View */
-/* @var $model MailingSettingsForm */
-/* @var SettingsManager $settings */
+/** @var View $this */
+/** @var MailingSettingsForm $model */
+/** @var SettingsManager $settings */
 
 $mailerTransportTypeIsFixed = $settings->isFixed('mailerTransportType');
 

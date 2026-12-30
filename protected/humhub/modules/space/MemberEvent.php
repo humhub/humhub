@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace humhub\modules\space;
 
+use humhub\modules\space\models\Space;
 use humhub\modules\user\models\User;
 use yii\base\Event;
 
@@ -20,7 +21,7 @@ use yii\base\Event;
 class MemberEvent extends Event
 {
     /**
-     * @var models\Space
+     * @var Space
      */
     public $space;
 

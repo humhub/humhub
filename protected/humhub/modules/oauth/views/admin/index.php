@@ -10,8 +10,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\MultiSelect;
 use yii\helpers\Url;
 
-/* @var $this \humhub\components\View */
-/* @var $model SettingsForm */
+/** @var \humhub\components\View $this */
+/** @var SettingsForm $model */
 ?>
 
 <?php $this->beginContent('@admin/views/authentication/_authenticationLayout.php') ?>

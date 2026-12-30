@@ -7,8 +7,8 @@
 
 use humhub\helpers\Html;
 
-/* @var $container \humhub\modules\content\components\ContentContainerActiveRecord */
-/* @var $url string */
+/** @var \humhub\modules\content\components\ContentContainerActiveRecord $container */
+/** @var string $url */
 
 ?>
 

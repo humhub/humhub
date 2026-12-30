@@ -9,8 +9,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\ColorInput;
 
 /**
- * @var $this View
- * @var $model ThemeSettingsForm
+ * @var View $this
+ * @var ThemeSettingsForm $model
  */
 
 $themeVariables = Yii::$app->view->theme->variables;

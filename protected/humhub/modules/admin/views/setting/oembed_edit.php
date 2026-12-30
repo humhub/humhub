@@ -5,7 +5,7 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 use yii\web\View;
 
-/* @var $name string */
+/** @var string $name */
 /** @var OEmbedProviderForm $model */
 
 parse_str($model->endpoint ?? '', $query);

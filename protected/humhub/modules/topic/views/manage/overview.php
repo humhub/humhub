@@ -19,11 +19,11 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $this View */
-/* @var $contentContainer ContentContainerActiveRecord */
-/* @var $addModel Topic */
-/* @var $topicSettings TopicSettingsForm */
-/* @var $title string */
+/** @var View $this */
+/** @var ContentContainerActiveRecord $contentContainer */
+/** @var Topic $addModel */
+/** @var TopicSettingsForm $topicSettings */
+/** @var string $title */
 ?>
 
 

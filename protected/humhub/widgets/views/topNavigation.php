@@ -4,9 +4,9 @@ use humhub\assets\TopNavigationAsset;
 use humhub\helpers\Html;
 use humhub\widgets\Icon;
 
-/* @var $this \humhub\components\View */
-/* @var $menu \humhub\widgets\TopMenu */
-/* @var $entries \humhub\widgets\menu\MenuLink[] */
+/** @var \humhub\components\View $this */
+/** @var \humhub\widgets\TopMenu $menu */
+/** @var \humhub\widgets\menu\MenuLink[] $entries */
 
 TopNavigationAsset::register($this);
 

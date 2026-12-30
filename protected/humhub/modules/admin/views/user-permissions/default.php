@@ -8,9 +8,9 @@ use humhub\modules\user\widgets\PermisionGridModuleFilter;
 use humhub\modules\user\widgets\PermissionGridEditor;
 use yii\helpers\Url;
 
-/* @var $defaultPermissionManager ContentContainerDefaultPermissionManager */
-/* @var $groups array */
-/* @var $groupId string */
+/** @var ContentContainerDefaultPermissionManager $defaultPermissionManager */
+/** @var array $groups */
+/** @var string $groupId */
 
 
 AdminAsset::register($this);

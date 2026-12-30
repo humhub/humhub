@@ -6,8 +6,8 @@ use humhub\modules\space\widgets\InviteModal;
 use yii\helpers\Url;
 
 /**
- * @var $space Space
- * @var $model InviteForm
+ * @var Space $space
+ * @var InviteForm $model
  */
 ?>
 

@@ -246,7 +246,7 @@ class ImageHelper
      */
     private static function checkMaxMegapixels(array|false $imageSize): void
     {
-        /* @var $module Module */
+        /** @var Module $module */
         $module = Yii::$app->getModule('file');
 
         // Don't allow to process an image more X megapixels

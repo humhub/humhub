@@ -6,8 +6,8 @@ use humhub\modules\admin\widgets\SettingsMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\PageHeader;
 
-/* @var $this View */
-/* @var $content string */
+/** @var View $this */
+/** @var string $content */
 
 AdminMenu::markAsActive('settings');
 ?>

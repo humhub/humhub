@@ -5,9 +5,9 @@ use humhub\modules\user\widgets\AccountProfileMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\PageHeader;
 
-/* @var View $this */
-/* @var string $content */
-/* @var string|null $description below the card title, given by the view */
+/** @var View $this */
+/** @var string $content */
+/** @var string|null $description below the card title, given by the view */
 
 $tabs = new AccountProfileMenu();
 ?>

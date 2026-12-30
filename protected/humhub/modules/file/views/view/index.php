@@ -7,11 +7,11 @@ use humhub\modules\file\widgets\FileHandlerButtonDropdown;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $file \humhub\modules\file\models\File */
-/* @var $viewHandler BaseFileHandler[] */
-/* @var $editHandler BaseFileHandler[] */
-/* @var $exportHandler BaseFileHandler[] */
-/* @var $importHandler BaseFileHandler[] */
+/** @var \humhub\modules\file\models\File $file */
+/** @var BaseFileHandler[] $viewHandler */
+/** @var BaseFileHandler[] $editHandler */
+/** @var BaseFileHandler[] $exportHandler */
+/** @var BaseFileHandler[] $importHandler */
 ?>
 
 <?php Modal::beginDialog([

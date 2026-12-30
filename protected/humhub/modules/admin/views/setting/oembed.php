@@ -9,8 +9,8 @@ use humhub\widgets\form\ActiveForm;
 use yii\helpers\Url;
 use yii\web\View;
 
-/* @var array $providers */
-/* @var OEmbedSettingsForm $settings */
+/** @var array $providers */
+/** @var OEmbedSettingsForm $settings */
 
 $this->registerJs(<<<JS
     $('[data-bs-toggle="tooltip"]').tooltip();

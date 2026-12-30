@@ -4,7 +4,7 @@ use humhub\helpers\Html;
 use humhub\modules\installer\forms\SampleDataForm;
 use humhub\widgets\form\ActiveForm;
 
-/* @var SampleDataForm $model */
+/** @var SampleDataForm $model */
 ?>
 <div id="name-form" class="card content-card">
 

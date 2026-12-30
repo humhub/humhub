@@ -18,6 +18,7 @@ use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Image as SpaceImage;
 use humhub\modules\user\models\Follow;
 use humhub\modules\user\models\User;
+use humhub\modules\user\Module;
 use humhub\modules\user\permissions\CanMention;
 use humhub\modules\user\widgets\Image as UserImage;
 use Yii;

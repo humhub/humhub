@@ -10,8 +10,8 @@ use humhub\components\View;
 use humhub\modules\admin\widgets\IncompleteSetupWarning;
 use humhub\widgets\SidebarCard;
 
-/* @var $this View */
-/* @var $problems array */
+/** @var View $this */
+/** @var array $problems */
 
 ?>
 

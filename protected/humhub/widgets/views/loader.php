@@ -6,10 +6,10 @@
  */
 
 /**
- * @var $id string
- * @var $show bool
- * @var $cssClass string
- * @var $text ?string
+ * @var string $id
+ * @var bool $show
+ * @var string $cssClass
+ * @var ?string $text
  */
 ?>
 

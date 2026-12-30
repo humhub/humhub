@@ -5,8 +5,8 @@ use humhub\helpers\Html;
 use humhub\widgets\FooterMenu;
 use yii\web\View;
 
-/* @var $this View */
-/* @var $content string */
+/** @var View $this */
+/** @var string $content */
 
 AppAsset::register($this);
 

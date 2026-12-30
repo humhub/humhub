@@ -9,15 +9,15 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
-/* @var $id string */
-/* @var $title string */
-/* @var $titleTag string */
-/* @var $actions string */
-/* @var $menu string */
-/* @var $tabs string */
-/* @var $backUrl string|array|null */
-/* @var $backLabel string|null */
+/** @var View $this */
+/** @var string $id */
+/** @var string $title */
+/** @var string $titleTag */
+/** @var string $actions */
+/** @var string $menu */
+/** @var string $tabs */
+/** @var string|array|null $backUrl */
+/** @var string|null $backLabel */
 
 $titleId = $id . '-title';
 ?>

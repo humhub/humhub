@@ -4,9 +4,9 @@ use humhub\helpers\Html;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\services\PersonalAccessTokenService;
 
-/* @var Grant[] $grants */
-/* @var array<int, string[]> $scopeLabels */
-/* @var bool $limitReached */
+/** @var Grant[] $grants */
+/** @var array<int, string[]> $scopeLabels */
+/** @var bool $limitReached */
 ?>
 <?php if ($grants !== []): ?>
     <ul class="list-group mb-3">

@@ -4,7 +4,7 @@ use humhub\helpers\Html;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\user\helpers\UserAgentHelper;
 
-/* @var Grant[] $grants */
+/** @var Grant[] $grants */
 ?>
 <ul class="list-group mb-3">
     <?php foreach ($grants as $grant): ?>

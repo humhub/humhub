@@ -5,9 +5,9 @@ use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
 use humhub\modules\content\widgets\WallEntryAddons;
 
-/* @var $this View */
-/* @var $model ContentActiveRecord */
-/* @var $renderOptions WallStreamEntryOptions */
+/** @var View $this */
+/** @var ContentActiveRecord $model */
+/** @var WallStreamEntryOptions $renderOptions */
 
 ?>
 

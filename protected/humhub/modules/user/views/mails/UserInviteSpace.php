@@ -12,9 +12,9 @@ use humhub\modules\user\models\User;
 use humhub\widgets\mails\MailButton;
 use humhub\widgets\mails\MailButtonList;
 
-/* @var User $originator */
-/* @var Space $space */
-/* @var string $registrationUrl */
+/** @var User $originator */
+/** @var Space $space */
+/** @var string $registrationUrl */
 ?>
 <tr>
     <td align="center" valign="top" class="fix-box">

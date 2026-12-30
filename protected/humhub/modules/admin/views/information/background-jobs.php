@@ -1,5 +1,8 @@
 <?php
 
+use humhub\widgets\bootstrap\Button;
+use humhub\widgets\ContentCard;
+
 /**
  * @var string $driverName
  * @var int|null $lastRunHourly
@@ -10,9 +13,6 @@
  * @var int|null $reservedJobs
  * @var bool $canClearQueue
  */
-
-use humhub\widgets\bootstrap\Button;
-use humhub\widgets\ContentCard;
 
 if (empty($lastRunHourly)) {
     $lastRunHourly = "<span style='color:red'>" . Yii::t('AdminModule.information', 'Never') . "</span>";

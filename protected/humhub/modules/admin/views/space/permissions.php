@@ -6,9 +6,9 @@ use humhub\modules\user\widgets\PermissionGridEditor;
 use humhub\widgets\ContentCard;
 use yii\helpers\Url;
 
-/* @var $defaultPermissionManager ContentContainerDefaultPermissionManager */
-/* @var $groups array */
-/* @var $groupId string */
+/** @var ContentContainerDefaultPermissionManager $defaultPermissionManager */
+/** @var array $groups */
+/** @var string $groupId */
 
 ?>
 <?php ContentCard::begin([

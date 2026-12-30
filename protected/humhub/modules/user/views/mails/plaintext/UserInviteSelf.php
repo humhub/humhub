@@ -1,7 +1,7 @@
 <?php
 
 
-/* @var $registrationUrl string */
+/** @var string $registrationUrl */
 
 ?>
 <?= mb_strtoupper(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name])) ?>

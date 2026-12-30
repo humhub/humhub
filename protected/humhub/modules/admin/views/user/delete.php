@@ -9,7 +9,7 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\Icon;
 
-/* @var $model UserDeleteForm */
+/** @var UserDeleteForm $model */
 ?>
 <?php ContentCard::begin(['title' => Yii::t('AdminModule.user', 'Confirm user deletion')]) ?>
 <p><strong><?= Yii::t('AdminModule.user', 'Are you sure that you want to delete following user?') ?></strong></p>

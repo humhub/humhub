@@ -33,8 +33,8 @@ use yii\helpers\Url;
  * category with their number instead of the sentences.
  */
 
-/* @var View $this */
-/* @var DeliveryBatch $batch */
+/** @var View $this */
+/** @var DeliveryBatch $batch */
 
 // Space names are no content of the notification, but may tell too much: shown with full details only
 $spaceOf = static fn(BaseNotification $notification): ?Space => $batch->privacy === NotificationPrivacy::Full ? $notification->getSpace() : null;

@@ -5,7 +5,7 @@ use humhub\helpers\Html;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var $hForm HForm
+ * @var HForm $hForm
  * @see \humhub\modules\installer\controllers\ConfigController::actionAdmin()
  */
 ?>

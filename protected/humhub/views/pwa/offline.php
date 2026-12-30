@@ -9,7 +9,7 @@ use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\helpers\ScssHelper;
 
-/* @var View $this */
+/** @var View $this */
 ?>
 <!DOCTYPE html>
 <html lang="en">

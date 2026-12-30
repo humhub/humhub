@@ -8,9 +8,9 @@ use humhub\widgets\LanguageChooser;
 use humhub\widgets\SiteLogo;
 
 /**
- * @var $hForm Registration
- * @var $hasAuthClient bool
- * @var $showRegistrationForm bool
+ * @var Registration $hForm
+ * @var bool $hasAuthClient
+ * @var bool $showRegistrationForm
  */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');

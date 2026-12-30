@@ -6,7 +6,7 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $model MoveContentForm */
+/** @var MoveContentForm $model */
 
 $movableResult = $model->isMovable();
 $canMove = $model->isMovable() === true;

@@ -686,7 +686,7 @@ class Icon extends Widget implements \Stringable
 
     /**
      * @var string aria-label
-     * @var since 1.7
+     * @since 1.7
      */
     public $ariaLabel;
 

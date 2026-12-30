@@ -13,10 +13,10 @@ use humhub\widgets\menu\DropdownMenu;
 use humhub\modules\user\widgets\Image;
 use humhub\widgets\FooterMenu;
 
-/* @var $this View */
-/* @var $menu DropdownMenu */
-/* @var $entries MenuEntry[] */
-/* @var $options [] */
+/** @var View $this */
+/** @var DropdownMenu $menu */
+/** @var MenuEntry[] $entries */
+/** @var array $options */
 
 /** @var \humhub\modules\user\models\User $userModel */
 

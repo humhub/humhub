@@ -13,10 +13,10 @@ use humhub\modules\oauth\models\Grant;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var View $this */
-/* @var DeviceConnection $connection */
-/* @var string $token */
-/* @var Grant $grant */
+/** @var View $this */
+/** @var DeviceConnection $connection */
+/** @var string $token */
+/** @var Grant $grant */
 
 $fields = [];
 foreach ($connection->fields as $label => $value) {

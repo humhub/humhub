@@ -4,7 +4,7 @@ use humhub\components\View;
 use humhub\modules\admin\widgets\SpaceTable;
 use humhub\widgets\ContentCard;
 
-/* @var $this View */
+/** @var View $this */
 
 // The table island is a content card of its own
 ContentCard::markRendered($this);

@@ -8,7 +8,7 @@
 
 use humhub\helpers\Html;
 
-/* @var int $count */
+/** @var int $count */
 
 // Pushes the current unread count into the already-mounted notification island (the top menu is
 // not re-rendered by a pjax navigation, so its count would otherwise go stale). A pushed count

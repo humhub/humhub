@@ -5,7 +5,7 @@ use humhub\modules\notification\widgets\SettingsPage;
 use humhub\modules\notification\widgets\UserInfoWidget;
 use humhub\widgets\ContentCard;
 
-/* @var $this View */
+/** @var View $this */
 
 // The settings island brings its own cards
 ContentCard::markRendered($this);

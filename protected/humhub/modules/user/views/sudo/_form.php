@@ -14,10 +14,10 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\modal\ModalButton;
 use yii\helpers\Url;
 
-/* @var View $this */
-/* @var SudoConfirmForm $model */
-/* @var string $returnUrl */
-/* @var bool $inModal */
+/** @var View $this */
+/** @var SudoConfirmForm $model */
+/** @var string $returnUrl */
+/** @var bool $inModal */
 
 // On the page, Cancel leads home: the return URL is the protected page that sent the user here
 ?>

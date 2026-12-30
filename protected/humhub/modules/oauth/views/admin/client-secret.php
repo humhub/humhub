@@ -5,9 +5,9 @@ use humhub\helpers\Html;
 use humhub\modules\oauth\models\Client;
 use humhub\modules\oauth\Module;
 
-/* @var View $this */
-/* @var Client $client */
-/* @var string $secret */
+/** @var View $this */
+/** @var Client $client */
+/** @var string $secret */
 ?>
 <?php $this->beginContent('@admin/views/authentication/_authenticationLayout.php') ?>
 <?= $this->render('_tabs') ?>

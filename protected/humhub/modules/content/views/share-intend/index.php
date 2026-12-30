@@ -12,9 +12,9 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
 /**
- * @var $this View
- * @var $model ShareIntendTargetForm
- * @var $fileList string[]
+ * @var View $this
+ * @var ShareIntendTargetForm $model
+ * @var string[] $fileList
  */
 ?>
 

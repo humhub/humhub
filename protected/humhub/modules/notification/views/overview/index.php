@@ -9,8 +9,8 @@ use humhub\modules\notification\assets\NotificationVueAsset;
 use humhub\widgets\VueComponent;
 use yii\helpers\Url;
 
-/* @var array $initial the first page of notifications, see NotificationListService */
-/* @var array $filters [{id, title}] the notification categories that can be filtered by */
+/** @var array $initial the first page of notifications, see NotificationListService */
+/** @var array $filters [{id, title}] the notification categories that can be filtered by */
 
 // The page content is one island (NotificationOverview): the page header, the filter in the
 // sidebar and the list in the main panel - see the component's own docblock.

@@ -7,10 +7,10 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 use yii\data\Pagination;
 
-/* @var $users \humhub\modules\user\models\User[] */
-/* @var $hideOnlineStatus bool */
-/* @var $title string */
-/* @var $pagination Pagination */
+/** @var \humhub\modules\user\models\User[] $users */
+/** @var bool $hideOnlineStatus */
+/** @var string $title */
+/** @var Pagination $pagination */
 ?>
 
 <?php Modal::beginDialog([

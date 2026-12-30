@@ -12,12 +12,12 @@ use humhub\modules\space\models\Space;
 use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
 
-/* @var $this View */
-/* @var $model ContentActiveRecord */
-/* @var $headImage string */
-/* @var $permaLink string */
-/* @var $title string */
-/* @var $renderOptions WallStreamEntryOptions */
+/** @var View $this */
+/** @var ContentActiveRecord $model */
+/** @var string $headImage */
+/** @var string $permaLink */
+/** @var string $title */
+/** @var WallStreamEntryOptions $renderOptions */
 
 $container = $model->content->container;
 ?>

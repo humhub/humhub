@@ -11,8 +11,8 @@ use humhub\widgets\SiteLogo;
 use humhub\widgets\TopMenu;
 use humhub\widgets\TopMenuRightStack;
 
-/* @var $this View */
-/* @var $content string */
+/** @var View $this */
+/** @var string $content */
 
 AppAsset::register($this);
 ?>

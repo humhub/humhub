@@ -9,9 +9,9 @@ use humhub\helpers\Html;
 use humhub\modules\content\widgets\WallCreateContentMenu;
 use humhub\widgets\menu\MenuEntry;
 
-/* @var $menu WallCreateContentMenu */
-/* @var $entries MenuEntry[] */
-/* @var $options array */
+/** @var WallCreateContentMenu $menu */
+/** @var MenuEntry[] $entries */
+/** @var array $options */
 ?>
 <?= Html::beginTag('div', $options) ?>
 <ul class="nav nav-tabs">

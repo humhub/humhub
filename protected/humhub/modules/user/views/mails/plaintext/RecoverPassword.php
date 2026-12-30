@@ -2,8 +2,8 @@
 
 use humhub\modules\user\models\User;
 
-/* @var $user User */
-/* @var $linkPasswordReset string */
+/** @var User $user */
+/** @var string $linkPasswordReset */
 
 ?>
 <?= strip_tags(Yii::t('UserModule.auth', '<strong>Password</strong> recovery')) ?>

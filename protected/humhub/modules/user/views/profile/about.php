@@ -6,8 +6,8 @@ use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\user\models\fieldtype\MarkdownEditor;
 
 /**
- * @var $this View
- * @var $user \humhub\modules\user\models\User
+ * @var View $this
+ * @var \humhub\modules\user\models\User $user
  */
 $categories = $user->profile->getProfileFieldCategories();
 ?>

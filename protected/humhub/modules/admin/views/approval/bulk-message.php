@@ -13,8 +13,8 @@ use humhub\modules\content\widgets\richtext\RichTextField;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $this View */
-/* @var $model ApproveUserBulkMessageForm */
+/** @var View $this */
+/** @var ApproveUserBulkMessageForm $model */
 ?>
 
 <?php $form = Modal::beginFormDialog([

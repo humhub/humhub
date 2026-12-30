@@ -8,13 +8,13 @@
 
 use humhub\helpers\Html;
 
-/* @var string $accordionId */
-/* @var string $id */
-/* @var bool $open */
-/* @var string $title */
-/* @var string $description */
-/* @var string $actions */
-/* @var string $content */
+/** @var string $accordionId */
+/** @var string $id */
+/** @var bool $open */
+/** @var string $title */
+/** @var string $description */
+/** @var string $actions */
+/** @var string $content */
 ?>
 <div class="accordion-item">
     <h3 class="accordion-header">

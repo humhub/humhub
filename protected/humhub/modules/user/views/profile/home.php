@@ -9,8 +9,8 @@ use humhub\modules\user\widgets\UserFollower;
 use humhub\modules\user\widgets\UserSpaces;
 use humhub\modules\user\widgets\UserTags;
 
-/* @var $user User */
-/* @var $isSingleContentRequest bool */
+/** @var User $user */
+/** @var bool $isSingleContentRequest */
 ?>
 
 <div

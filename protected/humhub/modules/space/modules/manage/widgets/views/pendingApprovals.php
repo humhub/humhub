@@ -7,8 +7,8 @@ use humhub\modules\user\widgets\Image;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\SidebarCard;
 
-/* @var $applicants Membership[] */
-/* @var $space Space */
+/** @var Membership[] $applicants */
+/** @var Space $space */
 
 $buttonStyle = '--bs-btn-padding-y: .125rem; --bs-btn-padding-x: .4rem; --bs-btn-font-size: .75rem';
 ?>

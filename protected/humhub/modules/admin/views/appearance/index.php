@@ -8,8 +8,8 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var $this View
- * @var $model AppearanceGeneralForm
+ * @var View $this
+ * @var AppearanceGeneralForm $model
  */
 
 $allowedLanguages = Yii::$app->i18n->getAllowedLanguages();

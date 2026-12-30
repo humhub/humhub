@@ -13,8 +13,8 @@ use humhub\widgets\form\TimePicker;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var ScheduleOptionsForm $scheduleOptions */
-/* @var bool $disableInputs */
+/** @var ScheduleOptionsForm $scheduleOptions */
+/** @var bool $disableInputs */
 ?>
 
 <?php $form = Modal::beginFormDialog([

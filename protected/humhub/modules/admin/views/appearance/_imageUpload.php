@@ -8,17 +8,17 @@ use yii\base\Model;
 /**
  * One image upload field with preview, upload and delete buttons
  *
- * @var $form ActiveForm
- * @var $model Model
- * @var $attribute string the form attribute, also the name of the file input
- * @var $key string the id part of the elements, as used by humhub.admin.js
- * @var $url string the current image, empty if none
- * @var $exists bool
- * @var $changeAction string
- * @var $deleteAction string
- * @var $deleteImage string the image parameter of `/admin/appearance/delete-image`
- * @var $uploadLabel string the name of the upload button, e.g. "Upload logo"
- * @var $deleteLabel string the name of the remove button, e.g. "Remove logo"
+ * @var ActiveForm $form
+ * @var Model $model
+ * @var string $attribute the form attribute, also the name of the file input
+ * @var string $key the id part of the elements, as used by humhub.admin.js
+ * @var string $url the current image, empty if none
+ * @var bool $exists
+ * @var string $changeAction
+ * @var string $deleteAction
+ * @var string $deleteImage the image parameter of `/admin/appearance/delete-image`
+ * @var string $uploadLabel the name of the upload button, e.g. "Upload logo"
+ * @var string $deleteLabel the name of the remove button, e.g. "Remove logo"
  */
 ?>
 <div class="bg-light p-3 mt-2">

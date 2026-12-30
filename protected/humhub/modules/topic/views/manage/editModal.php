@@ -12,8 +12,8 @@ use humhub\widgets\form\SortOrderField;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $this View */
-/* @var $model Topic */
+/** @var View $this */
+/** @var Topic $model */
 ?>
 
 <?php $form = Modal::beginFormDialog([

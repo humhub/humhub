@@ -7,12 +7,12 @@ use humhub\modules\user\widgets\Image;
 use humhub\widgets\menu\MenuLink;
 use humhub\widgets\SidebarCard;
 
-/* @var User[] $users */
-/* @var bool $showListButton */
-/* @var string $urlMembersList */
-/* @var array $privilegedUserIds */
-/* @var int $totalMemberCount */
-/* @var array $showListOptions */
+/** @var User[] $users */
+/** @var bool $showListButton */
+/** @var string $urlMembersList */
+/** @var array $privilegedUserIds */
+/** @var int $totalMemberCount */
+/** @var array $showListOptions */
 
 ?>
 <?php SidebarCard::begin([

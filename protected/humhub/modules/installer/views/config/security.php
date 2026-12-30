@@ -4,7 +4,7 @@ use humhub\helpers\Html;
 use humhub\modules\installer\forms\SecurityForm;
 use humhub\widgets\form\ActiveForm;
 
-/* @var SecurityForm $model */
+/** @var SecurityForm $model */
 ?>
 <div id="name-form" class="card content-card">
 

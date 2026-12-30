@@ -7,9 +7,9 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\modal\ModalButton;
 
 /**
- * @var $hForm HForm
- * @var $canInviteByEmail bool
- * @var $canInviteByLink bool
+ * @var HForm $hForm
+ * @var bool $canInviteByEmail
+ * @var bool $canInviteByLink
  */
 ?>
 

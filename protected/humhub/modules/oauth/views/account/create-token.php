@@ -6,8 +6,8 @@ use humhub\modules\oauth\models\forms\PersonalAccessTokenForm;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var View $this */
-/* @var PersonalAccessTokenForm $model */
+/** @var View $this */
+/** @var PersonalAccessTokenForm $model */
 ?>
 <?php $this->beginContent('@user/views/security/_layout.php') ?>
 <section class="settings-section mb-4">

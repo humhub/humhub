@@ -5,9 +5,9 @@ use humhub\modules\admin\widgets\UserEditMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $hForm HForm */
-/* @var $user \humhub\modules\user\models\User */
-/* @var $tabs UserEditMenu */
+/** @var HForm $hForm */
+/** @var \humhub\modules\user\models\User $user */
+/** @var UserEditMenu $tabs */
 ?>
 
 <?php ContentCard::begin([

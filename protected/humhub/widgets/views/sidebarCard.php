@@ -9,16 +9,16 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
-/* @var $id string */
-/* @var $title string the title as HTML */
-/* @var $titleTag string */
-/* @var $titleAction array|null */
-/* @var $menu string */
-/* @var $collapseId string|null */
-/* @var $content string */
-/* @var $options array */
-/* @var $bodyOptions array */
+/** @var View $this */
+/** @var string $id */
+/** @var string $title the title as HTML */
+/** @var string $titleTag */
+/** @var array|null $titleAction */
+/** @var string $menu */
+/** @var string|null $collapseId */
+/** @var string $content */
+/** @var array $options */
+/** @var array $bodyOptions */
 
 $titleId = $id . '-title';
 Html::addCssClass($options, ['card', 'content-card', 'sidebar-card']);

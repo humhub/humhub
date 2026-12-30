@@ -6,19 +6,19 @@
  * @license https://www.humhub.com/licences
  */
 
-/**
- * @var $this View
- * @var $enabled bool
- * @var $errorMessage string
- * @var $model LdapSettings
- * @var $userCount string
- * @var $authClientOptions array
- */
-
 use humhub\helpers\Html;
 use humhub\modules\ldap\models\LdapSettings;
 use humhub\widgets\form\ActiveForm;
 use yii\web\View;
+
+/**
+ * @var View $this
+ * @var bool $enabled
+ * @var string $errorMessage
+ * @var LdapSettings $model
+ * @var string $userCount
+ * @var array $authClientOptions
+ */
 
 ?>
 

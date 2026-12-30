@@ -9,8 +9,8 @@ use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\widgets\CounterSetItem;
 
-/* @var $this View */
-/* @var $counters CounterSetItem[] */
+/** @var View $this */
+/** @var CounterSetItem[] $counters */
 
 ?>
 

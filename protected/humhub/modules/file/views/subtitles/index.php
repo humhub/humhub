@@ -8,9 +8,9 @@ use humhub\widgets\modal\ModalButton;
 use humhub\widgets\VueComponent;
 use yii\helpers\Url;
 
-/* @var $file File */
-/* @var $languages array<int, array{code: string, name: string}> */
-/* @var $uiLanguage string */
+/** @var File $file */
+/** @var array<int, array{code: string, name: string}> $languages */
+/** @var string $uiLanguage */
 ?>
 
 <?php Modal::beginDialog([

@@ -6,13 +6,12 @@
  * @license https://www.humhub.com/licences
  */
 
-/* @var $model humhub\modules\activity\models\MailSummaryForm */
-
-/* @var $form \humhub\widgets\form\ActiveForm */
-
 use humhub\helpers\Html;
 use humhub\modules\space\widgets\SpacePickerField;
 use humhub\widgets\form\ActiveForm;
+
+/** @var humhub\modules\activity\models\MailSummaryForm $model */
+/** @var \humhub\widgets\form\ActiveForm $form */
 
 ?>
 

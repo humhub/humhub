@@ -11,6 +11,6 @@ declare(strict_types=1);
 use humhub\components\View;
 use humhub\modules\space\widgets\SpacesBrowser;
 
-/* @var $this View */
+/** @var View $this */
 ?>
 <?= SpacesBrowser::widget() ?>

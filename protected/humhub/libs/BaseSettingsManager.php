@@ -270,7 +270,7 @@ abstract class BaseSettingsManager extends Component
      */
     protected function getCacheKey(): string
     {
-        /** @var SettingActiveRecord $modelClass */
+        /** @var class-string<SettingActiveRecord> $modelClass */
         $modelClass = $this->modelClass;
         return $modelClass::getCacheKey($this->moduleId);
     }

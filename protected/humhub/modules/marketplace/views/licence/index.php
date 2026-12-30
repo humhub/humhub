@@ -9,8 +9,8 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\PageHeader;
 
-/* @var $this View */
-/* @var $model Licence */
+/** @var View $this */
+/** @var Licence $model */
 ?>
 <div class="d-flex flex-column gap-3">
     <?= PageHeader::title(Yii::t('MarketplaceModule.base', 'Professional Edition')) ?>

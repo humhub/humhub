@@ -6,15 +6,15 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
 
-/* @var Grant $grant */
-/* @var string $icon */
-/* @var string $title */
-/* @var string|null $titleHint */
-/* @var string[] $details already encoded detail lines */
-/* @var string $actionLabel */
-/* @var string|null $actionIcon the icon of the action's button, `trash` without */
-/* @var string $confirmTitle */
-/* @var string $confirm */
+/** @var Grant $grant */
+/** @var string $icon */
+/** @var string $title */
+/** @var string|null $titleHint */
+/** @var string[] $details already encoded detail lines */
+/** @var string $actionLabel */
+/** @var string|null $actionIcon the icon of the action's button, `trash` without */
+/** @var string $confirmTitle */
+/** @var string $confirm */
 ?>
 <li class="list-group-item d-flex align-items-center gap-3" data-grant-id="<?= $grant->id ?>">
     <?= Icon::get($icon)->size(Icon::SIZE_LG) ?>

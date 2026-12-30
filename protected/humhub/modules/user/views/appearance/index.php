@@ -5,7 +5,7 @@ use humhub\modules\user\models\forms\AppearanceSettings;
 use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\form\ActiveForm;
 
-/* @var AppearanceSettings $model */
+/** @var AppearanceSettings $model */
 
 $languages = $model->getLanguages();
 ?>

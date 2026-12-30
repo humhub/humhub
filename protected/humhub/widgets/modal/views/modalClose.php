@@ -2,13 +2,13 @@
 
 use humhub\helpers\Html;
 
-/* @var $success string */
-/* @var $saved boolean */
-/* @var $error string */
-/* @var $warn string */
-/* @var $info string */
-/* @var $script string */
-/* @var $reload boolean*/
+/** @var string $success */
+/** @var boolean $saved */
+/** @var string $error */
+/** @var string $warn */
+/** @var string $info */
+/** @var string $script */
+/** @var boolean $reload*/
 ?>
 
 <div class="modal-dialog" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">

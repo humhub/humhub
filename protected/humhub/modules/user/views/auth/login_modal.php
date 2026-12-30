@@ -7,9 +7,9 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $model LoginIdentity */
-/* @var $signUpAllowed bool */
-/* @var $showLoginForm bool */
+/** @var LoginIdentity $model */
+/** @var bool $signUpAllowed */
+/** @var bool $showLoginForm */
 
 ?>
 

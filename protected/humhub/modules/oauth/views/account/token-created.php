@@ -3,9 +3,9 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var View $this */
-/* @var string $token */
-/* @var string $name */
+/** @var View $this */
+/** @var string $token */
+/** @var string $name */
 ?>
 <?php $this->beginContent('@user/views/security/_layout.php') ?>
 <section class="settings-section mb-4">

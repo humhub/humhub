@@ -3,7 +3,7 @@
 use humhub\helpers\Html;
 use humhub\modules\marketplace\widgets\AboutVersion;
 
-/* @var $dockerImage array */
+/** @var array $dockerImage */
 ?>
 
 <div class="alert alert-secondary pb-0">

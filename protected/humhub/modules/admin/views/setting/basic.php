@@ -8,7 +8,7 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\Icon;
 
-/* @var BasicSettingsForm $model */
+/** @var BasicSettingsForm $model */
 ?>
 <?php ContentCard::begin([
     'title' => Yii::t('AdminModule.base', 'General'),

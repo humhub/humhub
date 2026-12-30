@@ -19,17 +19,17 @@ use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
 
-/* @var $submitUrl string */
-/* @var $submitButtonText string */
-/* @var $fileHandlers BaseFileHandler[] */
-/* @var $canSwitchVisibility bool */
-/* @var $isPublicByDefault bool */
-/* @var $contentContainer ContentContainerActiveRecord */
-/* @var $fileList array */
-/* @var $isModal bool */
-/* @var $pickerUrl string */
-/* @var $scheduleUrl string */
-/* @var $isTopicInputHidden bool */
+/** @var string $submitUrl */
+/** @var string $submitButtonText */
+/** @var BaseFileHandler[] $fileHandlers */
+/** @var bool $canSwitchVisibility */
+/** @var bool $isPublicByDefault */
+/** @var ContentContainerActiveRecord $contentContainer */
+/** @var array $fileList */
+/** @var bool $isModal */
+/** @var string $pickerUrl */
+/** @var string $scheduleUrl */
+/** @var bool $isTopicInputHidden */
 ?>
 
 <div class="notifyUserContainer my-3 d-none">
