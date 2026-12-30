@@ -187,12 +187,6 @@ parameters:
 			path: protected/humhub/modules/file/controllers/SubtitlesController.php
 
 		-
-			message: '#^Variable \$maxResolution in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: protected/humhub/modules/file/libs/ImageHelper.php
-
-		-
 			message: '#^Widget option "items" for humhub\\modules\\file\\widgets\\FilePreview must be array\<humhub\\modules\\file\\models\\File\|string\>, array\<int, string\|null\> given\.$#'
 			identifier: mspirkovYii2.widgetPropertiesValidation
 			count: 1
@@ -327,18 +321,6 @@ parameters:
 		-
 			message: '#^Value for attribute "id" on ActiveRecord humhub\\modules\\user\\models\\User in findOne\(\) condition must be int, string given\.$#'
 			identifier: mspirkovYii2.activeRecordConditionValidation
-			count: 1
-			path: protected/humhub/modules/user/models/Group.php
-
-		-
-			message: '#^Value for attribute "is_admin_group" on ActiveRecord humhub\\modules\\user\\models\\Group in findOne\(\) condition must be int, string given\.$#'
-			identifier: mspirkovYii2.activeRecordConditionValidation
-			count: 1
-			path: protected/humhub/modules/user/models/Group.php
-
-		-
-			message: '#^Value for attribute "is_default_group" on ActiveRecord humhub\\modules\\user\\models\\Group in updateAll\(\) attributes must be int, string given\.$#'
-			identifier: mspirkovYii2.activeRecordUpdateValuesValidation
 			count: 1
 			path: protected/humhub/modules/user/models/Group.php
 
@@ -491,12 +473,6 @@ parameters:
 			identifier: argument.unknown
 			count: 1
 			path: protected/humhub/tests/codeception/unit/components/listing/FilterableListTest.php
-
-		-
-			message: '#^Method humhub\\tests\\codeception\\unit\\components\\listing\\ListFiltersTest\:\:assertValue\(\) invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 10
-			path: protected/humhub/tests/codeception/unit/components/listing/ListFiltersTest.php
 
 		-
 			message: '#^Class humhub\\tests\\codeception\\unit\\helpers\\NonExistingClassName not found\.$#'
