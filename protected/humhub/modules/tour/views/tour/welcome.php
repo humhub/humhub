@@ -10,7 +10,7 @@ use humhub\modules\user\models\User;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $user User */
+/** @var User $user */
 
 ContainerHeaderAsset::register($this);
 

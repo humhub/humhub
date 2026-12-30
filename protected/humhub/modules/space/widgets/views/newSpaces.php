@@ -5,8 +5,8 @@ use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Image;
 use humhub\widgets\SidebarCard;
 
-/* @var $newSpaces Space[] */
-/* @var $showMoreButton bool */
+/** @var Space[] $newSpaces */
+/** @var bool $showMoreButton */
 ?>
 
 <?php SidebarCard::begin([

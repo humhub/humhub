@@ -7,10 +7,10 @@ use humhub\modules\content\assets\StreamAsset;
 use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\bootstrap\Button;
 
-/* @var $this View */
-/* @var $filterNav string */
-/* @var $contentContainer ContentContainerActiveRecord */
-/* @var $options array */
+/** @var View $this */
+/** @var string $filterNav */
+/** @var ContentContainerActiveRecord $contentContainer */
+/** @var array $options */
 
 StreamAsset::register($this);
 

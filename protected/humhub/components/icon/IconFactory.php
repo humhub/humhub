@@ -35,7 +35,7 @@ class IconFactory extends Component
     public static $fallbackProvider;
 
     /**
-     * @var [] array  of IconProvider instances associated with a provider id
+     * @var array<string, IconProvider> IconProvider instances associated with a provider id
      */
     private static array $provider = [];
 

@@ -10,11 +10,11 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 
-/* @var $model SpaceSettingsForm */
-/* @var $joinPolicyOptions array */
-/* @var $visibilityOptions array */
-/* @var $contentVisibilityOptions array */
-/* @var $indexModuleSelection array */
+/** @var SpaceSettingsForm $model */
+/** @var array $joinPolicyOptions */
+/** @var array $visibilityOptions */
+/** @var array $contentVisibilityOptions */
+/** @var array $indexModuleSelection */
 
 AdminSpaceAsset::register($this);
 

@@ -6,8 +6,8 @@ use humhub\modules\user\models\ProfileField;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $field ProfileField */
-/* @var $hForm HForm */
+/** @var ProfileField $field */
+/** @var HForm $hForm */
 ?>
 
 <?php ContentCard::begin([

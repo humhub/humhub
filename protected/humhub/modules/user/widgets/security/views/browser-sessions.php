@@ -6,7 +6,7 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
 
-/* @var UserSession[] $sessions */
+/** @var UserSession[] $sessions */
 ?>
 <ul class="list-group mb-3">
     <?php foreach ($sessions as $session): ?>

@@ -6,8 +6,8 @@ use humhub\modules\user\widgets\AccountSettingsMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\PageHeader;
 
-/* @var View $this */
-/* @var string $content */
+/** @var View $this */
+/** @var string $content */
 
 // Also marks the entry active on module pages that render inside this layout
 AccountMenu::markAsActive('account-settings-settings');

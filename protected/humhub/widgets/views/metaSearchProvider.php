@@ -9,8 +9,8 @@ use humhub\helpers\Html;
 use humhub\interfaces\MetaSearchProviderInterface;
 use humhub\widgets\bootstrap\Button;
 
-/* @var array $options */
-/* @var MetaSearchProviderInterface $provider */
+/** @var array $options */
+/** @var MetaSearchProviderInterface $provider */
 ?>
 <?php $titleId = $this->context->getId() . '-title' ?>
 <?= Html::beginTag('li', $options) ?>

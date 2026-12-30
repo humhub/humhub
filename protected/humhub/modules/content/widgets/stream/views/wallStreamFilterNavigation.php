@@ -12,10 +12,10 @@ use humhub\modules\content\widgets\stream\WallStreamFilterNavigation;
 use humhub\widgets\filter\FilterPanel;
 use humhub\widgets\bootstrap\Link;
 
-/* @var $this View */
-/* @var $panels [] */
-/* @var $options [] */
-/* @var $isCollapsed bool */
+/** @var View $this */
+/** @var array $panels */
+/** @var array $options */
+/** @var bool $isCollapsed */
 
 $panelColumn1Blocks = $panels[WallStreamFilterNavigation::PANEL_COLUMN_1] ?? null;
 $panelColumn2Blocks = $panels[WallStreamFilterNavigation::PANEL_COLUMN_2] ?? null;

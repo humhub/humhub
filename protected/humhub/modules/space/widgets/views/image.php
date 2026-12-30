@@ -4,13 +4,13 @@ use humhub\helpers\Html;
 use humhub\modules\space\models\Space;
 
 /**
- * @var $acronym string
- * @var $space Space
- * @var $linkOptions array
- * @var $acronymHtmlOptions array
- * @var $imageHtmlOptions array
- * @var $link bool
- * @var $isDefaultImage bool
+ * @var string $acronym
+ * @var Space $space
+ * @var array $linkOptions
+ * @var array $acronymHtmlOptions
+ * @var array $imageHtmlOptions
+ * @var bool $link
+ * @var bool $isDefaultImage
  */
 ?>
 

@@ -115,7 +115,7 @@ class MediaHelper
     /**
      * @return MediaInfo|null|false `false` when the reading was handed over to a job
      */
-    private static function readFile(File $file, bool $isVideo, bool $allowCopy): MediaInfo|null|false
+    private static function readFile(File $file, bool $isVideo, bool $allowCopy): MediaInfo|false|null
     {
         $stream = static::openStream($file);
 

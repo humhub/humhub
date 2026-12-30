@@ -16,10 +16,10 @@ use humhub\widgets\menu\MenuEntry;
  * A dropdown menu as the ⋮ menu of a header (`humhub\widgets\PageHeader::menu()`,
  * `humhub\widgets\ContentCard`).
  *
- * @var $this View
- * @var $menu DropdownMenu
- * @var $entries MenuEntry[]
- * @var $options array
+ * @var View $this
+ * @var DropdownMenu $menu
+ * @var MenuEntry[] $entries
+ * @var array $options
  */
 
 $label = $menu->label === null ? Yii::t('base', 'More actions') : strip_tags($menu->label);

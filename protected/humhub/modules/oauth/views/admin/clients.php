@@ -3,7 +3,7 @@
 use humhub\components\View;
 use humhub\modules\oauth\widgets\AdminClientTable;
 
-/* @var View $this */
+/** @var View $this */
 ?>
 <?php $this->beginContent('@admin/views/authentication/_authenticationLayout.php') ?>
 <?= $this->render('_tabs') ?>

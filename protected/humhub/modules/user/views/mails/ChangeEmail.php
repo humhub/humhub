@@ -12,10 +12,10 @@ use humhub\modules\user\models\User;
 use humhub\widgets\mails\MailButton;
 use humhub\widgets\mails\MailButtonList;
 
-/* @var View $this */
-/* @var string $approveUrl */
-/* @var User $user */
-/* @var string $newEmail */
+/** @var View $this */
+/** @var string $approveUrl */
+/** @var User $user */
+/** @var string $newEmail */
 ?>
 <tr>
     <td align="center" valign="top" class="fix-box">

@@ -11,6 +11,6 @@ declare(strict_types=1);
 use humhub\components\View;
 use humhub\modules\marketplace\widgets\MarketplaceBrowser;
 
-/* @var $this View */
+/** @var View $this */
 ?>
 <?= MarketplaceBrowser::widget() ?>

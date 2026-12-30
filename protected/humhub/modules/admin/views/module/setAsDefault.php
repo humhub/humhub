@@ -11,9 +11,9 @@ use yii\helpers\Url;
 use yii\web\View;
 
 /**
- * @var $this View
- * @var $module Module
- * @var $model ModuleSetAsDefaultForm
+ * @var View $this
+ * @var Module $module
+ * @var ModuleSetAsDefaultForm $model
  */
 
 AdminAsset::register($this);

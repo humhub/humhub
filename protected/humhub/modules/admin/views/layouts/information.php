@@ -6,8 +6,8 @@ use humhub\modules\admin\widgets\InformationMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\PageHeader;
 
-/* @var $this View */
-/* @var $content string */
+/** @var View $this */
+/** @var string $content */
 
 // Also on the pages modules add to this section
 AdminMenu::markAsActive('information');

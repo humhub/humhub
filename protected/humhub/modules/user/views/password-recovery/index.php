@@ -11,7 +11,7 @@ use humhub\widgets\SiteLogo;
 $this->pageTitle = Yii::t('UserModule.auth', 'Password recovery');
 
 /**
- * @var $model AccountRecoverPassword
+ * @var AccountRecoverPassword $model
  */
 
 ?>

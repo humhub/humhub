@@ -10,7 +10,7 @@ use yii\data\ArrayDataProvider;
 use yii\grid\ActionColumn;
 use yii\helpers\Url;
 
-/* @var $category ProfileFieldCategory */
+/** @var ProfileFieldCategory $category */
 
 ?>
 

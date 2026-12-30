@@ -13,12 +13,12 @@ use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
 use yii\helpers\Url;
 
-/* @var $object Content */
-/* @var $container ContentContainerActiveRecord */
-/* @var $renderControls bool */
-/* @var $wallEntryWidget string */
-/* @var $user \humhub\modules\user\models\User */
-/* @var $showContentContainer \humhub\modules\user\models\User */
+/** @var Content $object */
+/** @var ContentContainerActiveRecord $container */
+/** @var bool $renderControls */
+/** @var string $wallEntryWidget */
+/** @var \humhub\modules\user\models\User $user */
+/** @var \humhub\modules\user\models\User $showContentContainer */
 ?>
 
 

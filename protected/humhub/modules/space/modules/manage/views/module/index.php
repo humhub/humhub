@@ -6,9 +6,9 @@ use humhub\modules\space\models\Space;
 use humhub\widgets\ContentCard;
 use yii\web\View;
 
-/* @var View $this */
-/* @var Space $space */
-/* @var ContentContainerModule[] $availableModules */
+/** @var View $this */
+/** @var Space $space */
+/** @var ContentContainerModule[] $availableModules */
 ?>
 <?php $this->beginContent('@space/modules/manage/views/layouts/section.php', [
     'title' => Yii::t('SpaceModule.manage', 'Modules'),

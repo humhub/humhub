@@ -11,10 +11,10 @@ use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\helpers\MailStyleHelper;
 use humhub\widgets\mails\MailContentContainerImage;
 
-/* @var $this View */
-/* @var $container ContentContainerActiveRecord */
-/* @var $url string */
-/* @var $description string */
+/** @var View $this */
+/** @var ContentContainerActiveRecord $container */
+/** @var string $url */
+/** @var string $description */
 ?>
 <table width="100%" border="0" cellspacing="0" cellpadding="0" align="left">
     <tr>

@@ -1,14 +1,15 @@
 <?php
-/**
- * @var $this \humhub\components\View
- * @var FileSettingsForm $model
- */
 
 use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\admin\models\forms\FileSettingsForm;
 use humhub\modules\file\Module;
 use humhub\widgets\form\ActiveForm;
+
+/**
+ * @var \humhub\components\View $this
+ * @var FileSettingsForm $model
+ */
 
 /** @var Module $fileModule */
 $fileModule = Yii::$app->getModule('file');

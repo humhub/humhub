@@ -1,5 +1,5 @@
 <?php
-/* @var string $passwordRecoveryUrl */
+/** @var string $passwordRecoveryUrl */
 ?>
 <?= mb_strtoupper(Yii::t('UserModule.base', 'Welcome to %appName%', ['%appName%' => Yii::$app->name])) ?>
 

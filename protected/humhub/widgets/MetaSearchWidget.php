@@ -31,7 +31,7 @@ class MetaSearchWidget extends JsWidget
     public $init = true;
 
     /**
-     * @var string[]|MetaSearchProviderInterface[] $searchProviders
+     * @var string[]|MetaSearchProviderInterface[] $providers
      */
     protected array $providers = [
         ContentSearchProvider::class,

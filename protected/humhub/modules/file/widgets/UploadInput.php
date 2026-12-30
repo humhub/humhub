@@ -37,6 +37,7 @@ class UploadInput extends JsWidget
 
     /**
      * @inheritdoc
+     * @var bool
      */
     public $init = true;
 
@@ -92,7 +93,7 @@ class UploadInput extends JsWidget
     /**
      * Can be set to overwrite the default file upload route.
      *
-     * @var string|null
+     * @var array|string|null
      */
     public $url;
 

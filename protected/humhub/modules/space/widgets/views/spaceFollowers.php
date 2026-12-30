@@ -9,9 +9,9 @@ use humhub\modules\user\models\User;
 use humhub\widgets\menu\MenuLink;
 use humhub\widgets\SidebarCard;
 
-/* @var User[] $followers */
-/* @var int $totalFollowerCount */
-/* @var array $showListOptions */
+/** @var User[] $followers */
+/** @var int $totalFollowerCount */
+/** @var array $showListOptions */
 ?>
 <?php SidebarCard::begin([
     'title' => Yii::t('SpaceModule.base', '<strong>Space</strong> followers') . ' (' . $totalFollowerCount . ')',

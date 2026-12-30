@@ -9,12 +9,12 @@ use humhub\modules\comment\widgets\CommentLink;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\Icon;
 
-/* @var $this View */
-/* @var $content \humhub\modules\content\models\Content */
-/* @var $id string unique object id */
-/* @var $commentCount int */
-/* @var $mode string */
-/* @var $module Module */
+/** @var View $this */
+/** @var \humhub\modules\content\models\Content $content */
+/** @var string $id unique object id */
+/** @var int $commentCount */
+/** @var string $mode */
+/** @var Module $module */
 
 // The counter is part of the translated label. Both texts are on the element, `comment.js` only picks one
 // when the number changes.

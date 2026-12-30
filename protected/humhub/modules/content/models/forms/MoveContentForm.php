@@ -17,7 +17,7 @@ class MoveContentForm extends Model
     public $content;
 
     /**
-     * @var []
+     * @var string[]|null guids of the selected target space
      */
     public $target;
 

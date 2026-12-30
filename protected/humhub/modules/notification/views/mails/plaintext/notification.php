@@ -21,8 +21,8 @@ use yii\helpers\Url;
  * The sentences and blocks follow the {@see NotificationPrivacy}, see the HTML twin.
  */
 
-/* @var View $this */
-/* @var DeliveryBatch $batch */
+/** @var View $this */
+/** @var DeliveryBatch $batch */
 
 $lines = [];
 if ($batch->isSingle()) {

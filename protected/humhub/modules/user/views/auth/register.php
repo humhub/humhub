@@ -13,8 +13,8 @@ use yii\helpers\Url;
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Sign Up');
 
-/* @var $this View */
-/* @var $invite Invite */
+/** @var View $this */
+/** @var Invite $invite */
 
 ?>
 

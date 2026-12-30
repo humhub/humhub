@@ -6,10 +6,10 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\menu\DropdownMenu;
 use humhub\widgets\menu\MenuEntry;
 
-/* @var $this View */
-/* @var $menu DropdownMenu */
-/* @var $entries MenuEntry[] */
-/* @var $options [] */
+/** @var View $this */
+/** @var DropdownMenu $menu */
+/** @var MenuEntry[] $entries */
+/** @var array $options */
 ?>
 
 <?= Html::beginTag('div', $options) ?>

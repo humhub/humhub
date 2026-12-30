@@ -4,10 +4,10 @@ use humhub\helpers\Html;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\FooterMenu;
 
-/* @var \humhub\components\View $this */
-/* @var string $message */
-/* @var string $buttonHref */
-/* @var string $buttonLabel */
+/** @var \humhub\components\View $this */
+/** @var string $message */
+/** @var string $buttonHref */
+/** @var string $buttonLabel */
 
 $this->pageTitle = Yii::t('base', 'Error');
 

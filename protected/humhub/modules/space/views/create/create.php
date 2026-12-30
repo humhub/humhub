@@ -7,9 +7,9 @@ use humhub\widgets\Icon;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $model Space */
-/* @var $visibilityOptions array */
-/* @var $joinPolicyOptions array */
+/** @var Space $model */
+/** @var array $visibilityOptions */
+/** @var array $joinPolicyOptions */
 
 ?>
 

@@ -12,10 +12,10 @@ use yii\data\Pagination;
 use yii\helpers\Url;
 use yii\log\Logger;
 
-/* @var $logEntries Log[] */
-/* @var $pagination Pagination */
-/* @var $filter LogFilterForm */
-/* @var $this View */
+/** @var Log[] $logEntries */
+/** @var Pagination $pagination */
+/** @var LogFilterForm $filter */
+/** @var View $this */
 
 LogAsset::register($this);
 

@@ -4,7 +4,7 @@ use humhub\modules\user\models\Invite;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $model Invite */
+/** @var Invite $model */
 ?>
 
 <?php Modal::beginDialog([

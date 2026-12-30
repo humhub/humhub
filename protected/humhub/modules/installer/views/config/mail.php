@@ -12,8 +12,8 @@ use humhub\modules\installer\forms\MailingSettingsForm;
 use humhub\widgets\form\ActiveForm;
 use yii\helpers\Url;
 
-/* @var MailingSettingsForm $model */
-/* @var SettingsManager $settings */
+/** @var MailingSettingsForm $model */
+/** @var SettingsManager $settings */
 
 $transportTypeIsFixed = $settings->isFixed('mailerTransportType');
 $testUrl = Url::to(['/installer/config/mail-test']);

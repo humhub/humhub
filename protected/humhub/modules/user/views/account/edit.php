@@ -3,7 +3,7 @@
 use humhub\compat\HForm;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $hForm HForm */
+/** @var HForm $hForm */
 ?>
 
 <?php $this->beginContent('@user/views/account/_userProfileLayout.php', [

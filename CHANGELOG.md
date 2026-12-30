@@ -3,6 +3,9 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9038: Dev: PHPStan also analyzes the views
+- Enh #9039: Dev: PHPStan also analyzes the tests
+- Enh #9037: Code: fixed the syntax and types of `@var` annotations, placed below the imports in views
 - Enh #9032: Code: exceptions thrown in a `catch` keep the previous one, strict `in_array()` and `array_search()` on values of the same type
 - Enh #9031: Code: double quotes instead of escaped single quotes
 - Enh #9030: Code: curly braces on dynamic property and method names
@@ -17,6 +20,7 @@ HumHub Changelog
 - Fix: WebDAV locks need the right to change the file, and the size of the clients' temporary files is limited
 - Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
 - Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
+- Enh #9016: Dev: Rector runs in CI, run locally with `composer rector -- --dry-run`
 - Enh #9021: Dev: registered Rector rules that need no change on the current code in `rector.php`, to keep it that way
 - Enh #9017: Tests: `void` return type on public methods of new tests
 - Enh #9035: Tests: `declare(strict_types=1)` in the remaining tests, more precise asserts

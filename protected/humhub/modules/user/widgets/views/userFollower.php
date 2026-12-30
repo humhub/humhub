@@ -4,8 +4,8 @@ use humhub\modules\user\models\User;
 use humhub\modules\user\widgets\Image;
 use humhub\widgets\SidebarCard;
 
-/* @var User[] $followers */
-/* @var User[] $following */
+/** @var User[] $followers */
+/** @var User[] $following */
 ?>
 <?php if (count($followers) > 0) : ?>
     <?php SidebarCard::begin([

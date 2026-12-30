@@ -13,12 +13,12 @@ use humhub\modules\user\models\User;
 use humhub\widgets\mails\MailContentContainerImage;
 use humhub\widgets\TimeAgo;
 
-/* @var $this View */
-/* @var $space Space */
-/* @var $originator User */
-/* @var $content string */
-/* @var $isComment boolean */
-/* @var $date string */
+/** @var View $this */
+/** @var Space $space */
+/** @var User $originator */
+/** @var string $content */
+/** @var boolean $isComment */
+/** @var string $date */
 ?>
 <table width="100%" style="table-layout:fixed;" border="0" cellspacing="0" cellpadding="0" align="left">
     <tr>

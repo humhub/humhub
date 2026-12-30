@@ -8,8 +8,8 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\MultiSelect;
 
-/* @var View $this */
-/* @var ClientForm $model */
+/** @var View $this */
+/** @var ClientForm $model */
 
 $client = $model->client;
 $action = $client->isNewRecord ? ['/oauth/admin/client'] : ['/oauth/admin/client', 'id' => $client->id];

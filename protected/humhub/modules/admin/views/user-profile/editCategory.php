@@ -7,7 +7,7 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 
-/* @var $category ProfileFieldCategory */
+/** @var ProfileFieldCategory $category */
 ?>
 <?php ContentCard::begin([
     'title' => $category->isNewRecord

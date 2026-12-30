@@ -3,7 +3,7 @@
 use humhub\modules\admin\widgets\AdminMenu;
 use humhub\widgets\FooterMenu;
 
-/** @var $content string */
+/** @var string $content */
 ?>
 <div class="container">
     <div class="row">

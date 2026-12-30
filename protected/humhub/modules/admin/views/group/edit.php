@@ -12,11 +12,11 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 use yii\helpers\Url;
 
-/* @var $showDeleteButton bool */
-/* @var $group EditGroupForm */
-/* @var $canManage bool */
-/* @var $defaultSpaces Space[] */
-/* @var $lockedDefaultSpaceGuids string[] */
+/** @var bool $showDeleteButton */
+/** @var EditGroupForm $group */
+/** @var bool $canManage */
+/** @var Space[] $defaultSpaces */
+/** @var string[] $lockedDefaultSpaceGuids */
 ?>
 
 <?php $this->beginContent('@admin/views/group/_manageLayout.php', ['group' => $group]) ?>

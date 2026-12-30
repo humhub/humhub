@@ -7,10 +7,10 @@ use humhub\modules\post\models\Post;
 use humhub\modules\post\Module;
 use humhub\widgets\form\ActiveForm;
 
-/* @var WallCreateContentForm $wallCreateContentForm */
-/* @var string $mentioningUrl */
-/* @var ActiveForm $form */
-/* @var Post $post */
+/** @var WallCreateContentForm $wallCreateContentForm */
+/** @var string $mentioningUrl */
+/** @var ActiveForm $form */
+/** @var Post $post */
 
 $titleMode = Yii::$app->getModule('post')->getTitleMode();
 ?>

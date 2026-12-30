@@ -6,8 +6,8 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\SiteLogo;
 use yii\helpers\Url;
 
-/* @var $this View */
-/* @var $model Invite */
+/** @var View $this */
+/** @var Invite $model */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Almost there!');
 ?>

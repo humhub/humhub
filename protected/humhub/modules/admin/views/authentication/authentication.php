@@ -8,11 +8,11 @@ use humhub\modules\user\models\User;
 use humhub\modules\user\Module;
 use humhub\widgets\form\ActiveForm;
 
-/* @var AuthenticationSettingsForm $model */
+/** @var AuthenticationSettingsForm $model */
 
 AdminUserAsset::register($this);
 
-/* @var Module $userModule */
+/** @var Module $userModule */
 $userModule = Yii::$app->getModule('user');
 
 ?>

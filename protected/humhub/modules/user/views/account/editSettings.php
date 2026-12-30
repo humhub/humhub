@@ -4,7 +4,7 @@ use humhub\modules\user\models\forms\AccountSettings;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var AccountSettings $model */
+/** @var AccountSettings $model */
 
 $editable = $model->canChangeUsername() || $model->canChangeEmail() || $model->isTourAvailable();
 ?>

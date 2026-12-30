@@ -12,10 +12,10 @@ use humhub\widgets\Icon;
 use humhub\widgets\menu\MenuLink;
 use humhub\widgets\menu\HeaderActions;
 
-/* @var $this View */
-/* @var $menu HeaderActions */
-/* @var $tools MenuLink[] */
-/* @var $primary MenuLink|null */
+/** @var View $this */
+/** @var HeaderActions $menu */
+/** @var MenuLink[] $tools */
+/** @var MenuLink|null $primary */
 
 $button = static function (MenuLink $entry, string $variant): string {
     $options = $entry->getHtmlOptions();

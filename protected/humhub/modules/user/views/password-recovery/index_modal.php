@@ -5,7 +5,7 @@ use humhub\widgets\form\CaptchaField;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $model AccountRecoverPassword */
+/** @var AccountRecoverPassword $model */
 ?>
 
 <?php $form = Modal::beginFormDialog([

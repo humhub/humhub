@@ -7,7 +7,7 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\SiteLogo;
 use yii\helpers\Url;
 
-/* @var $model Password */
+/** @var Password $model */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Change password');
 ?>

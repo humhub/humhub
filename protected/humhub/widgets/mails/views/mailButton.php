@@ -10,10 +10,10 @@ use humhub\components\View;
 use humhub\helpers\ScssHelper;
 use humhub\helpers\MailStyleHelper;
 
-/* @var $this View */
-/* @var $color string */
-/* @var $text string */
-/* @var $url string */
+/** @var View $this */
+/** @var string $color */
+/** @var string $text */
+/** @var string $url */
 
 $contrastColor = ScssHelper::getColorContrast($color);
 $fontWeight = ($contrastColor === '#000000') ? '600' : '500';

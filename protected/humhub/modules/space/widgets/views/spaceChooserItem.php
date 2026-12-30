@@ -1,12 +1,12 @@
 <?php
 
-/* @var $space Space */
-
 use humhub\helpers\Html;
 use humhub\libs\Helpers;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Image;
 use humhub\widgets\bootstrap\Badge;
+
+/** @var Space $space */
 
 ?>
 

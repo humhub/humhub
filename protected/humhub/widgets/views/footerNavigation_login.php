@@ -9,10 +9,10 @@ use humhub\helpers\Html;
 use humhub\widgets\menu\MenuLink;
 use humhub\widgets\PoweredBy;
 
-/* @var $this \humhub\components\View */
-/* @var $entries MenuLink[] */
-/* @var $options array */
-/* @var $menu \humhub\widgets\FooterMenu */
+/** @var \humhub\components\View $this */
+/** @var MenuLink[] $entries */
+/** @var array $options */
+/** @var \humhub\widgets\FooterMenu $menu */
 
 ?>
 

@@ -28,17 +28,17 @@ class JsWidget extends Widget
      */
     public $jsWidget;
 
-    /*
+    /**
      * Used to overwrite select input field attributes. This array can be used for overwriting
      * texts, or other picker settings.
      *
-     * @var []
+     * @var array
      */
     public $options = [];
 
     /**
      * Event action handler.
-     * @var []
+     * @var array
      */
     public $events = [];
 

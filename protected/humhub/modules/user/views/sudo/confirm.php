@@ -10,9 +10,9 @@ use humhub\components\View;
 use humhub\modules\user\models\forms\SudoConfirmForm;
 use humhub\widgets\ContentCard;
 
-/* @var View $this */
-/* @var SudoConfirmForm $model */
-/* @var string $returnUrl */
+/** @var View $this */
+/** @var SudoConfirmForm $model */
+/** @var string $returnUrl */
 
 $title = $model->hasPasswordFactor()
     ? Yii::t('UserModule.auth', 'Confirm your password')

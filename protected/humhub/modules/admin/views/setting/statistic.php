@@ -5,7 +5,7 @@ use humhub\modules\admin\models\forms\StatisticSettingsForm;
 use humhub\widgets\form\CodeMirrorInputWidget;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $model StatisticSettingsForm */
+/** @var StatisticSettingsForm $model */
 
 ?>
 <?php $this->beginContent('@admin/views/setting/_advancedLayout.php') ?>

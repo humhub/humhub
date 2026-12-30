@@ -7,9 +7,9 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $model LoginPassword */
-/* @var $passwordRecoveryRoute string|array|null */
-/* @var $signUpAllowed bool */
+/** @var LoginPassword $model */
+/** @var string|array|null $passwordRecoveryRoute */
+/** @var bool $signUpAllowed */
 
 ?>
 

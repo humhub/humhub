@@ -6,10 +6,10 @@ use humhub\modules\space\models\Space;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var $this View
- * @var $model Space
- * @var $form ActiveForm
- * @var $focus bool
+ * @var View $this
+ * @var Space $model
+ * @var ActiveForm $form
+ * @var bool $focus
  */
 
 $model->color ??= '#d1d1d1';

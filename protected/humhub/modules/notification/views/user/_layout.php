@@ -5,8 +5,8 @@ use humhub\modules\notification\widgets\NotificationSettingsMenu;
 use humhub\modules\user\widgets\AccountMenu;
 use humhub\widgets\PageHeader;
 
-/* @var View $this */
-/* @var string $content the cards of the tab */
+/** @var View $this */
+/** @var string $content the cards of the tab */
 
 // Also marks the entry active on module pages that render inside this layout
 AccountMenu::markAsActive('account-settings-notifications');

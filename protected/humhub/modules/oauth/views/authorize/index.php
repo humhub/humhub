@@ -6,11 +6,11 @@ use humhub\modules\oauth\models\Client;
 use humhub\modules\oauth\models\Scope;
 use humhub\widgets\SiteLogo;
 
-/* @var $this View */
-/* @var $client Client */
-/* @var $scopes Scope[] */
-/* @var $redirectHost string */
-/* @var $requestId string */
+/** @var View $this */
+/** @var Client $client */
+/** @var Scope[] $scopes */
+/** @var string $redirectHost */
+/** @var string $requestId */
 
 $this->pageTitle = Yii::t('OauthModule.base', 'Authorize app');
 $isApp = $client->type === Client::TYPE_SYSTEM;

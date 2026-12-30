@@ -1,15 +1,4 @@
 <?php
-/* @var $this \humhub\components\View */
-/* @var $canInviteByEmail bool */
-/* @var $canInviteByLink bool */
-/* @var $canSelectAllRegisteredUsers bool */
-/* @var $canAddWithoutInvite bool */
-/* @var $canAddAsDefaultSpace bool */
-/* @var $submitText string */
-/* @var $submitAction string */
-/* @var $model InviteForm */
-/* @var $attribute string */
-/* @var $searchUrl string */
 
 use humhub\helpers\Html;
 use humhub\modules\space\models\forms\InviteForm;
@@ -17,6 +6,18 @@ use humhub\modules\user\widgets\UserPickerField;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\modal\Modal;
+
+/** @var \humhub\components\View $this */
+/** @var bool $canInviteByEmail */
+/** @var bool $canInviteByLink */
+/** @var bool $canSelectAllRegisteredUsers */
+/** @var bool $canAddWithoutInvite */
+/** @var bool $canAddAsDefaultSpace */
+/** @var string $submitText */
+/** @var string $submitAction */
+/** @var InviteForm $model */
+/** @var string $attribute */
+/** @var string $searchUrl */
 
 if ($canInviteByEmail && $model->hasErrors('inviteEmails')) {
     $isInviteByEmailTabActiveClass = ' active';
@@ -32,7 +33,7 @@ if ($canInviteByLink) {
     $footer .= Button::primary(Yii::t('SpaceModule.base', 'Send the link via email'))
         ->link('mailto:' .
             '?subject=' . rawurlencode(Yii::t('UserModule.base', "You've been invited to join {space} on {appName}", ['space' => $model->space->name, 'appName' => Yii::$app->name])) .
-            '&body=' . rawurlencode((string) $this->renderFile($this->findViewFile('@humhub/modules/user/views/mails/plaintext/UserInviteSpace'), [
+            '&body=' . rawurlencode((string) $this->render('@humhub/modules/user/views/mails/plaintext/UserInviteSpace', [
                 'originator' => Yii::$app->user->identity,
                 'space' => $model->space,
                 'registrationUrl' => $model->getInviteLink(),

@@ -7,11 +7,11 @@ use humhub\helpers\MailStyleHelper;
 use yii\helpers\Url;
 
 /**
- * @var $this View
- * @var $imgUrl string|null
- * @var $appName string
- * @var $verticalMargin int
- * @var $backgroundColor ?string
+ * @var View $this
+ * @var string|null $imgUrl
+ * @var string $appName
+ * @var int $verticalMargin
+ * @var ?string $backgroundColor
  */
 
 $contrastColor = $backgroundColor

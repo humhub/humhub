@@ -2,13 +2,14 @@
 
 namespace humhub\modules\content\widgets;
 
+use humhub\modules\content\components\ContentActiveRecord;
 use yii\base\Widget;
 
 class WallEntryBadges extends Widget
 {
     /**
      * Content Object with SIContentBehaviour
-     * @var type
+     * @var ContentActiveRecord
      */
     public $object;
 

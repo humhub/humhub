@@ -45,7 +45,7 @@ class ContentType extends Model
     public $instance;
 
     /**
-     * @var [] caches the result for contentContainer and global requests [$contentContainer->id|'' => ContentType[]]
+     * @var array caches the result for contentContainer and global requests [$contentContainer->id|'' => ContentType[]]
      */
     private static array $cache = [];
 

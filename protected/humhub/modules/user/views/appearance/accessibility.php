@@ -3,7 +3,7 @@
 use humhub\modules\user\models\forms\AccessibilitySettings;
 use humhub\widgets\form\ActiveForm;
 
-/* @var AccessibilitySettings $model */
+/** @var AccessibilitySettings $model */
 ?>
 <?php $this->beginContent('@user/views/appearance/_layout.php') ?>
 

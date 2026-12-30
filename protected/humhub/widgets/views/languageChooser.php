@@ -5,9 +5,9 @@ use humhub\models\forms\ChooseLanguage;
 use humhub\widgets\Icon;
 
 /**
- * @var $languages array
- * @var $model ChooseLanguage
- * @var $vertical bool
+ * @var array $languages
+ * @var ChooseLanguage $model
+ * @var bool $vertical
  */
 
 if (count($languages) <= 1) {

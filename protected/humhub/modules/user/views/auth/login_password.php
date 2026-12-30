@@ -11,10 +11,10 @@ use humhub\widgets\SiteLogo;
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
 
-/* @var $this View */
-/* @var $model LoginPassword */
-/* @var $passwordRecoveryRoute string|array|null */
-/* @var $signUpAllowed bool */
+/** @var View $this */
+/** @var LoginPassword $model */
+/** @var string|array|null $passwordRecoveryRoute */
+/** @var bool $signUpAllowed */
 
 ?>
 

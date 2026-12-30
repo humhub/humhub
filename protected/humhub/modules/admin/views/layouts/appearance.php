@@ -5,8 +5,8 @@ use humhub\modules\admin\widgets\AdminMenu;
 use humhub\modules\admin\widgets\AppearanceMenu;
 use humhub\widgets\PageHeader;
 
-/* @var $this View */
-/* @var $content string */
+/** @var View $this */
+/** @var string $content */
 
 AdminMenu::markAsActive('appearance');
 ?>

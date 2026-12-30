@@ -107,10 +107,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var Yii2 $yiiModule */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertStringNotContainsString('<b>Bold</b>', $mail->getHtmlBody());
         $this->assertStringContainsString('&lt;b&gt;Bold&lt;/b&gt; Space</a>', $mail->getHtmlBody());
@@ -307,10 +307,10 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertMailSent(1);
 
-        /* @var $yiiModule Yii2 */
+        /** @var Yii2 $yiiModule */
         $yiiModule = $this->getModule('Yii2');
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $yiiModule->grabLastSentEmail();
         $this->assertArrayHasKey('user1@example.com', $mail->getTo());
         $this->assertStringContainsString('Summary Test', $mail->getTextBody());
@@ -630,7 +630,7 @@ class MailSummaryTest extends HumHubDbTestCase
 
         $this->assertTrue($this->createSummary($user, MailSummary::INTERVAL_DAILY)->send());
 
-        /* @var $mail Message */
+        /** @var Message $mail */
         $mail = $this->getModule('Yii2')->grabLastSentEmail();
         $html = $mail->getSymfonyEmail()->getHtmlBody();
         $text = (string) $mail->getSymfonyEmail()->getTextBody();

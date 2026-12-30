@@ -11,7 +11,7 @@ use humhub\modules\admin\widgets\ModulesHeaderActions;
 use humhub\modules\admin\widgets\ModuleTable;
 use humhub\widgets\PageHeader;
 
-/* @var $this View */
+/** @var View $this */
 ?>
 <div class="d-flex flex-column gap-3">
     <?= PageHeader::title(Yii::t('AdminModule.base', 'Modules'))->actions(ModulesHeaderActions::class) ?>

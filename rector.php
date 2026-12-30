@@ -14,6 +14,7 @@ return RectorConfig::configure()
         \Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector::class,
         \Rector\DeadCode\Rector\StaticCall\RemoveParentCallWithoutParentRector::class,
         \Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector::class,
+        \Rector\Php73\Rector\String_\SensitiveHereNowDocRector::class,
         // migrations record historical database values, a later class rename must not change them
         \Rector\Php55\Rector\String_\StringClassNameToClassConstantRector::class => [
             __DIR__ . '/protected/humhub/migrations/*',
@@ -24,11 +25,19 @@ return RectorConfig::configure()
             __DIR__ . '/protected/humhub/tests/codeception/_support/*',
             __DIR__ . '/protected/humhub/modules/*/tests/codeception/_support/*',
         ],
+        // addUser() takes a user id too, despite its docblock
+        \Rector\DeadCode\Rector\If_\RemoveDeadInstanceOfRector::class => [
+            __DIR__ . '/protected/humhub/modules/user/models/Group.php',
+        ],
         \Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector::class => [
             __DIR__ . '/protected/humhub/modules/space/tests/codeception/functional/MailInviteCest.php',
         ],
         // views keep the "$this" tag for the IDE
         \Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector::class => [
+            '*/views/*',
+        ],
+        // views keep their @var tags for the IDE
+        \Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector::class => [
             '*/views/*',
         ],
         __DIR__ . '/protected/humhub/config/*',
@@ -83,8 +92,6 @@ return RectorConfig::configure()
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertNotOperatorRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector::class,
-        \Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector::class,
-        \Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector::class,
         \Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector::class,
         \Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector::class,
         \Rector\TypeDeclaration\Rector\Class_\AddTestsVoidReturnTypeWhereNoReturnRector::class,

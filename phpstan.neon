@@ -13,15 +13,8 @@ parameters:
         analyse:
             - protected/humhub/*/_generated/*
             - protected/humhub/*/_support/*Tester.php
-            # TODO: First, correct the `@var` annotations in the views: add the missing ones
-            # and fix the existing ones, such as changing `/** @var $model Model */`
-            # to `/** @var Model $model */` and `/* @var Model $model */`
-            # to `/** @var Model $model */`, then remove these two paths.
-            - protected/humhub/views/*
-            - protected/humhub/*/views/*
             # TODO: Fix the non-ignorable errors of these files, then remove them
             - protected/humhub/compat/ArrayObject.php
-            - protected/humhub/libs/StdClass.php
             - protected/humhub/tests/codeception/unit/libs/UUIDTest.php
     bootstrapFiles:
         - phpstan-bootstrap.php

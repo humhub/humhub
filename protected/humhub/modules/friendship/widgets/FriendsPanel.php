@@ -10,6 +10,7 @@ namespace humhub\modules\friendship\widgets;
 
 use Yii;
 use humhub\modules\friendship\models\Friendship;
+use humhub\modules\user\models\User;
 use yii\base\Widget;
 
 /**

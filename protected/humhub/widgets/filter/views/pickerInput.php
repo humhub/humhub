@@ -6,13 +6,12 @@
  *
  */
 
-/* @var $this \humhub\components\View */
-/* @var $pickerClass string */
-/* @var $pickerOptions string */
-
-/* @var $options array */
-
 use humhub\components\View;
+
+/** @var \humhub\components\View $this */
+/** @var string $pickerClass */
+/** @var array $pickerOptions */
+/** @var array $options */
 
 ?>
 <?= call_user_func($pickerClass . '::widget', $pickerOptions) ?>

@@ -5,8 +5,8 @@ use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\InviteModal;
 
 /**
- * @var $space Space
- * @var $model InviteForm
+ * @var Space $space
+ * @var InviteForm $model
  */
 ?>
 

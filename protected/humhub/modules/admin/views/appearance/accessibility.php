@@ -7,8 +7,8 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var $this View
- * @var $model AccessibilitySettingsForm
+ * @var View $this
+ * @var AccessibilitySettingsForm $model
  */
 ?>
 <?php ContentCard::begin(['title' => Yii::t('AdminModule.base', 'Accessibility')]) ?>

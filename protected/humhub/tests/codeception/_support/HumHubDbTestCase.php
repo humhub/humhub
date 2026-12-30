@@ -38,6 +38,7 @@ use humhub\modules\user\tests\codeception\fixtures\UserFullFixture;
 use humhub\services\DocumentRootService;
 use humhub\tests\codeception\fixtures\SettingFixture;
 use humhub\tests\codeception\fixtures\UrlOembedFixture;
+use TypeError;
 use Yii;
 use yii\base\InvalidConfigException;
 
@@ -97,6 +98,14 @@ class HumHubDbTestCase extends Unit
         Yii::$app->installationState->setInstalled();
 
         parent::setUp();
+    }
+
+    protected function tearDown(): void
+    {
+        static::logReset();
+        AfterCommit::$immediate = false;
+
+        parent::tearDown();
     }
 
     /**
@@ -242,5 +251,28 @@ class HumHubDbTestCase extends Unit
             return false;
         }
         return $group->addUser(User::findOne(['username' => $userName]));
+    }
+
+    public function expectExceptionTypeError(string $calledClass, string $method, int $argumentNumber, string $argumentName, string $expectedType, string $givenTye, string $exceptionClass = TypeError::class): void
+    {
+        $this->expectException($exceptionClass);
+
+        $calledClass = str_replace('\\', '\\\\', $calledClass);
+        $argumentName = ltrim($argumentName, '$');
+
+        $this->expectExceptionMessageRegExp(
+            sprintf(
+                // Php < 8 uses: "Argument n passed to class::method() ..."
+                // PHP > 7 uses: "class::method(): Argument #n ($argument) ..."
+                '@^((Argument %d passed to )?%s::%s\\(\\)(?(2)|: Argument #%d \\(\\$%s\\))) must be of( the)? type %s, %s given, called in /.*@',
+                $argumentNumber,
+                $calledClass,
+                $method,
+                $argumentNumber,
+                $argumentName,
+                $expectedType,
+                $givenTye,
+            ),
+        );
     }
 }

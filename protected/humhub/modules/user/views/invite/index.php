@@ -12,10 +12,10 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
 /**
- * @var $this View
- * @var $model Invite
- * @var $canInviteByEmail bool
- * @var $canInviteByLink bool
+ * @var View $this
+ * @var Invite $model
+ * @var bool $canInviteByEmail
+ * @var bool $canInviteByLink
  */
 ?>
 
@@ -84,7 +84,7 @@ use humhub\widgets\modal\ModalButton;
                             'mailto:?subject=' .
                             rawurlencode(Yii::t('UserModule.invite', "You've been invited to join %appName%", ['%appName%' => Yii::$app->name])) .
                             '&body=' .
-                            rawurlencode((string) $this->renderFile($this->findViewFile('@humhub/modules/user/views/mails/plaintext/UserInvite'), [
+                            rawurlencode((string) $this->render('@humhub/modules/user/views/mails/plaintext/UserInvite', [
                                 'originator' => Yii::$app->user->identity,
                                 'registrationUrl' => $model->getInviteLink()
                             ]))

@@ -9,10 +9,10 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
-/* @var $title string */
-/* @var $filters array */
-/* @var $options array */
+/** @var View $this */
+/** @var string $title */
+/** @var array $filters */
+/** @var array $options */
 
 ?>
 

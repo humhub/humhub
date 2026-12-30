@@ -15,10 +15,10 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 use yii\helpers\Url;
 
-/* @var View $this */
-/* @var DeviceConnection $connection */
-/* @var DeviceTokenForm $model */
-/* @var bool $limitReached */
+/** @var View $this */
+/** @var DeviceConnection $connection */
+/** @var DeviceTokenForm $model */
+/** @var bool $limitReached */
 
 $createUrl = Url::to(['/oauth/connect/create', 'id' => $connection->id]);
 $footer = ModalButton::cancel();

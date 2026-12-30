@@ -9,8 +9,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\mails\MailHeaderImage;
 
 /**
- * @var $this View
- * @var $model AppearanceImagesForm
+ * @var View $this
+ * @var AppearanceImagesForm $model
  */
 
 AdminAsset::register($this);

@@ -6,8 +6,8 @@ use humhub\modules\user\widgets\AppearanceSettingsMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\PageHeader;
 
-/* @var View $this */
-/* @var string $content */
+/** @var View $this */
+/** @var string $content */
 
 AccountMenu::markAsActive('account-settings-appearance');
 $tabs = new AppearanceSettingsMenu();

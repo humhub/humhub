@@ -3,7 +3,7 @@
 use humhub\helpers\Html;
 use yii\helpers\Json;
 
-/* @var $url string */
+/** @var string $url */
 
 // Remove test.php#xy (#xy) part, then encode for a JavaScript string-literal context
 // (Json::htmlEncode already includes the quotes and is safe to embed in <script>).

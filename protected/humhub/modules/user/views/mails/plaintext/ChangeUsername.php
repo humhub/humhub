@@ -2,8 +2,8 @@
 
 use humhub\modules\user\models\User;
 
-/* @var $user User */
-/* @var $newUsername string */
+/** @var User $user */
+/** @var string $newUsername */
 
 $text = Yii::t(
     'UserModule.account',

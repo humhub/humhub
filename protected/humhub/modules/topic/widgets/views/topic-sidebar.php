@@ -10,7 +10,7 @@ use humhub\modules\topic\widgets\TopicBadge;
 use humhub\widgets\Icon;
 use humhub\widgets\SidebarCard;
 
-/* @var Topic[] $topics */
+/** @var Topic[] $topics */
 ?>
 <?php SidebarCard::begin([
     'title' => Icon::get('star') . ' ' . Yii::t('TopicModule.base', '<strong>Popular</strong> topics'),

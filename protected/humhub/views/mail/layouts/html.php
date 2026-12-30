@@ -13,8 +13,8 @@ use humhub\widgets\mails\MailHeaderImage;
 use humhub\widgets\PoweredBy;
 use yii\helpers\Url;
 
-/* @var View $this */
-/* @var string $content */
+/** @var View $this */
+/** @var string $content */
 
 $hasMailHeaderImage = Yii::$app->img->mailHeader->exists();
 

@@ -8,6 +8,7 @@
 
 namespace humhub\modules\content\components;
 
+use humhub\components\SettingActiveRecord;
 use humhub\libs\BaseSettingsManager;
 use humhub\modules\content\models\ContentContainerSetting;
 use Yii;
@@ -85,7 +86,7 @@ class ContentContainerSettingsManager extends BaseSettingsManager
      */
     protected function getCacheKey(): string
     {
-        /** @var SettingActiveRecord $modelClass */
+        /** @var class-string<SettingActiveRecord> $modelClass */
         $modelClass = $this->modelClass;
         return $modelClass::getCacheKey($this->moduleId, $this->contentContainer->contentcontainer_id);
     }

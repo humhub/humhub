@@ -5,11 +5,11 @@ use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
 use humhub\modules\post\models\Post;
 
-/* @var $post Post */
-/* @var $renderOptions WallStreamEntryOptions */
-/* @var $enableDynamicFontSize bool */
-/* @var $collapsedPostHeight int */
-/* @var $guestExpandPosts bool */
+/** @var Post $post */
+/** @var WallStreamEntryOptions $renderOptions */
+/** @var bool $enableDynamicFontSize */
+/** @var int $collapsedPostHeight */
+/** @var bool $guestExpandPosts */
 
 $isDetailView = $renderOptions->isViewContext(WallStreamEntryOptions::VIEW_CONTEXT_DETAIL) || $guestExpandPosts;
 

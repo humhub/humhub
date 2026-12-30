@@ -3,10 +3,10 @@
 use humhub\modules\notification\components\NotificationPrivacy;
 use yii\helpers\Url;
 
-/* @var $activitiesPlaintext string the rendered activities; empty under NotificationPrivacy::Minimal */
-/* @var $unseenNotificationCount int */
-/* @var $activityCount int */
-/* @var $privacy NotificationPrivacy */
+/** @var string $activitiesPlaintext the rendered activities; empty under NotificationPrivacy::Minimal */
+/** @var int $unseenNotificationCount */
+/** @var int $activityCount */
+/** @var NotificationPrivacy $privacy */
 
 $unseenNotificationCount ??= 0;
 $activityCount ??= 0;

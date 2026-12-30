@@ -9,13 +9,13 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
-/* @var $options array */
-/* @var $title string */
-/* @var $value bool */
-/* @var $checked bool */
-/* @var $iconInActive bool */
-/* @var $iconActive bool */
+/** @var View $this */
+/** @var array $options */
+/** @var string $title */
+/** @var bool $value */
+/** @var bool $checked */
+/** @var string $iconInActive */
+/** @var string $iconActive */
 ?>
 
 <?= Html::beginTag('a', $options) ?>

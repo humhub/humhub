@@ -8,9 +8,9 @@ use humhub\modules\space\models\Space;
 use yii\helpers\Url;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $wallCreateContentForm WallCreateContentForm */
-/* @var $defaultVisibility int */
-/* @var $contentContainer ContentContainerActiveRecord */
+/** @var WallCreateContentForm $wallCreateContentForm */
+/** @var int $defaultVisibility */
+/** @var ContentContainerActiveRecord $contentContainer */
 
 ContentFormAsset::register($this);
 

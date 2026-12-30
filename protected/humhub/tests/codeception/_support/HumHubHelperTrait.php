@@ -14,7 +14,6 @@ namespace tests\codeception\_support;
 
 use Codeception\Exception\ModuleException;
 use Codeception\Module\Yii2;
-use humhub\components\db\AfterCommit;
 use humhub\libs\UUID;
 use humhub\models\RecordMap;
 use humhub\models\UrlOembed;
@@ -28,9 +27,9 @@ use humhub\modules\content\widgets\richtext\converter\RichTextToPlainTextConvert
 use humhub\modules\content\widgets\richtext\converter\RichTextToShortHtmlConverter;
 use humhub\modules\content\widgets\richtext\converter\RichTextToShortTextConverter;
 use humhub\modules\notification\models\Notification;
+use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Constraint\LogicalNot;
 use PHPUnit\Framework\Exception;
-use TypeError;
 use Yii;
 use yii\base\ErrorException;
 use yii\base\Event;
@@ -53,14 +52,6 @@ trait HumHubHelperTrait
     public array $firedEvents = [];
     protected static ?ArrayTarget $logTarget = null;
     private static $logOldDispatcher;
-
-    protected function tearDown(): void
-    {
-        static::logReset();
-        AfterCommit::$immediate = false;
-
-        parent::tearDown();
-    }
 
     protected static function flushCache(?string $caller = null)
     {
@@ -128,7 +119,7 @@ trait HumHubHelperTrait
     {
         $constraint = new TraversableContainsRegex($regex);
 
-        static::assertThat($haystack, $constraint, $message);
+        Assert::assertThat($haystack, $constraint, $message);
     }
 
     /**
@@ -143,7 +134,7 @@ trait HumHubHelperTrait
             new TraversableContainsRegex($regex),
         );
 
-        static::assertThat($haystack, $constraint, $message);
+        Assert::assertThat($haystack, $constraint, $message);
     }
 
     /**
@@ -157,7 +148,7 @@ trait HumHubHelperTrait
             'content_addon_record_id' => RecordMap::getId($source),
         ]);
 
-        static::assertNotNull($activity, $msg);
+        Assert::assertNotNull($activity, $msg);
     }
 
     /**
@@ -207,7 +198,7 @@ trait HumHubHelperTrait
      */
     public function assertEvents(array $events = [], string $message = ''): void
     {
-        static::assertEquals($events, $this->firedEvents, $message);
+        Assert::assertEquals($events, $this->firedEvents, $message);
 
         $this->firedEvents = [];
     }
@@ -231,9 +222,9 @@ trait HumHubHelperTrait
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
         if ($logMessage === null) {
-            static::assertNotEmpty($messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
+            Assert::assertNotEmpty($messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
         } else {
-            static::assertContains(
+            Assert::assertContains(
                 $logMessage,
                 $messages,
                 $errorMessage ?? print_r(static::logFilterMessageTexts(), true),
@@ -258,7 +249,7 @@ trait HumHubHelperTrait
             $messages = array_filter($messages, static fn($text): bool => $text === $logMessage);
         }
 
-        static::assertCount($expectedCount, $messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
+        Assert::assertCount($expectedCount, $messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
     }
 
     /**
@@ -275,9 +266,9 @@ trait HumHubHelperTrait
         $messages = static::logFilterMessageTexts($levels, $categories, $exceptCategories);
 
         if ($logMessage === null) {
-            static::assertEmpty($messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
+            Assert::assertEmpty($messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
         } else {
-            static::assertNotContains(
+            Assert::assertNotContains(
                 $logMessage,
                 $messages,
                 $errorMessage ?? print_r(static::logFilterMessageTexts(), true),
@@ -322,7 +313,7 @@ trait HumHubHelperTrait
             $messages = array_filter($messages, static fn($text): int|false => preg_match($regex, (string) $text));
         }
 
-        static::assertCount($expectedCount, $messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
+        Assert::assertCount($expectedCount, $messages, $errorMessage ?? print_r(static::logFilterMessageTexts(), true));
     }
 
     /**
@@ -406,17 +397,17 @@ trait HumHubHelperTrait
             $target_id = null;
         }
 
-        static::assertNotEmpty(static::findNotifications($class, $source, $originator_id, $target_id)->all(), $msg);
+        Assert::assertNotEmpty(static::findNotifications($class, $source, $originator_id, $target_id)->all(), $msg);
     }
 
     public static function assertHasNoNotification($class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = '')
     {
-        static::assertEmpty(static::findNotifications($class, $source, $originator_id, $target_id)->all(), $msg);
+        Assert::assertEmpty(static::findNotifications($class, $source, $originator_id, $target_id)->all(), $msg);
     }
 
     public static function assertEqualsNotificationCount($count, $class, ActiveRecord $source, $originator_id = null, $target_id = null, $msg = '')
     {
-        static::assertEquals($count, static::findNotifications($class, $source, $originator_id, $target_id)->count(), $msg);
+        Assert::assertEquals($count, static::findNotifications($class, $source, $originator_id, $target_id)->count(), $msg);
     }
 
     /**
@@ -475,9 +466,9 @@ trait HumHubHelperTrait
             ->count();
 
         if ($expected === null) {
-            static::assertGreaterThan(0, $count, $message);
+            Assert::assertGreaterThan(0, $count, $message);
         } else {
-            static::assertEquals($expected, $count, $message);
+            Assert::assertEquals($expected, $count, $message);
         }
     }
 
@@ -528,7 +519,7 @@ trait HumHubHelperTrait
             ->from($tables)
             ->where($condition, $params ?? [])
             ->scalar();
-        static::assertEquals($expected, $value, $message);
+        Assert::assertEquals($expected, $value, $message);
     }
 
     public static function assertUUID($value, bool $allowNull = false, bool $strict = false, $message = '')
@@ -540,10 +531,10 @@ trait HumHubHelperTrait
         // validate UUID without changing the input (other than trimming)
         $uuid = UUID::validate($value, null, null, null);
 
-        static::assertNotNull($uuid, $message);
+        Assert::assertNotNull($uuid, $message);
 
         if ($strict) {
-            static::assertEquals($uuid, $value, $message);
+            Assert::assertEquals($uuid, $value, $message);
         }
     }
 
@@ -552,30 +543,7 @@ trait HumHubHelperTrait
         // validate UUID without changing the input (other than trimming)
         $uuid = UUID::validate($value, null, null, null);
 
-        static::assertNull($uuid, $message);
-    }
-
-    public function expectExceptionTypeError(string $calledClass, string $method, int $argumentNumber, string $argumentName, string $expectedType, string $givenTye, string $exceptionClass = TypeError::class): void
-    {
-        $this->expectException($exceptionClass);
-
-        $calledClass = str_replace('\\', '\\\\', $calledClass);
-        $argumentName = ltrim($argumentName, '$');
-
-        $this->expectExceptionMessageRegExp(
-            sprintf(
-                // Php < 8 uses: "Argument n passed to class::method() ..."
-                // PHP > 7 uses: "class::method(): Argument #n ($argument) ..."
-                '@^((Argument %d passed to )?%s::%s\\(\\)(?(2)|: Argument #%d \\(\\$%s\\))) must be of( the)? type %s, %s given, called in /.*@',
-                $argumentNumber,
-                $calledClass,
-                $method,
-                $argumentNumber,
-                $argumentName,
-                $expectedType,
-                $givenTye,
-            ),
-        );
+        Assert::assertNull($uuid, $message);
     }
 
     /**

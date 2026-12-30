@@ -3,10 +3,10 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
-/* @var $rootElement string */
-/* @var $options array */
-/* @var $bodyLayout $string */
+/** @var View $this */
+/** @var string $rootElement */
+/** @var array $options */
+/** @var string $bodyLayout */
 ?>
 
 <?= Html::beginTag($rootElement, $options) ?>

@@ -11,8 +11,8 @@ use humhub\helpers\MailStyleHelper;
 use humhub\widgets\mails\MailButton;
 use humhub\widgets\mails\MailButtonList;
 
-/* @var View $this */
-/* @var $registrationUrl string */
+/** @var View $this */
+/** @var string $registrationUrl */
 ?>
 <tr>
     <td align="center" valign="top" class="fix-box">

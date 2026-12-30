@@ -5,8 +5,8 @@ use humhub\helpers\Html;
 use humhub\modules\oauth\models\Client;
 use humhub\widgets\SiteLogo;
 
-/* @var $this View */
-/* @var $client Client|null */
+/** @var View $this */
+/** @var Client|null $client */
 
 $this->pageTitle = Yii::t('OauthModule.base', 'Sign out');
 ?>

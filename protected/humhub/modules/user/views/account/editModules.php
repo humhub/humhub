@@ -4,8 +4,8 @@ use humhub\modules\content\components\ContentContainerModule;
 use humhub\modules\content\widgets\ContainerModule;
 use humhub\modules\user\models\User;
 
-/* @var User $user */
-/* @var ContentContainerModule[] $modules */
+/** @var User $user */
+/** @var ContentContainerModule[] $modules */
 ?>
 <?php $this->beginContent('@user/views/account/_userSettingsLayout.php') ?>
 <p>

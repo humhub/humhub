@@ -19,6 +19,7 @@ use humhub\modules\installer\libs\DynamicConfig;
 use humhub\modules\installer\Module;
 use humhub\services\MigrationService;
 use Yii;
+use yii\db\Connection;
 
 /**
  * SetupController checks prerequisites and is responsible for database connection and schema setup.
@@ -76,7 +77,7 @@ class SetupController extends Controller
         if (($this->module->enableAutoSetup || $postLoaded) && $model->validate()) {
             try {
                 if ($model->create) {
-                    /** @var yii\db\Connection $temporaryConnection */
+                    /** @var Connection $temporaryConnection */
                     $temporaryConnection = Yii::createObject($model->getDbConfigAsArray(false));
                     // Create Database Connection without specifying a database
                     $temporaryConnection->open();
@@ -90,7 +91,7 @@ class SetupController extends Controller
                 }
 
                 $dbConfig = $model->getDbConfigAsArray();
-                /** @var yii\db\Connection $temporaryConnection */
+                /** @var Connection $temporaryConnection */
                 $temporaryConnection = Yii::createObject($dbConfig);
                 // Try access to the given database
                 $temporaryConnection->open();

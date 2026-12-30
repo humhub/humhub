@@ -1,15 +1,14 @@
 <?php
 
-/* @var $user \humhub\modules\user\models\User */
-/* @var $url string */
-/* @var $content \humhub\modules\content\models\Content */
-/* @var $contentAddon \humhub\modules\content\interfaces\ContentProvider */
-/* @var $contentContainer \humhub\modules\content\models\ContentContainer */
-/* @var $createdAt string */
-
-/* @var $message string */
-
 use humhub\modules\space\models\Space;
+
+/** @var \humhub\modules\user\models\User $user */
+/** @var string $url */
+/** @var \humhub\modules\content\models\Content $content */
+/** @var \humhub\modules\content\interfaces\ContentProvider $contentAddon */
+/** @var \humhub\modules\content\models\ContentContainer $contentContainer */
+/** @var string $createdAt */
+/** @var string $message */
 
 ?>
 

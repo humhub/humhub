@@ -8,10 +8,10 @@
 use humhub\components\View;
 use humhub\helpers\MailStyleHelper;
 
-/* @var View $this */
-/* @var int $level */
-/* @var string $style */
-/* @var string $text */
+/** @var View $this */
+/** @var int $level */
+/** @var string $style */
+/** @var string $text */
 
 switch ($level) {
     case 3:

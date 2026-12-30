@@ -206,7 +206,7 @@ class AbstractRichTextEditor extends JsInputWidget
     }
 
     /**
-     * @var [] renderer class definition
+     * @var array renderer class definition
      */
     public static $renderer;
 

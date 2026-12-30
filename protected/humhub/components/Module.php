@@ -8,7 +8,6 @@
 
 namespace humhub\components;
 
-use humhub\components\assets\AssetManager;
 use humhub\helpers\ThemeHelper;
 use humhub\models\Setting;
 use humhub\modules\activity\components\BaseActivity;
@@ -184,10 +183,9 @@ class Module extends \yii\base\Module
      */
     public function publishAssets(bool $all = false): ?array
     {
-        /** @var AssetBundle $assetBundle */
-        /** @var AssetManager $manager */
         if ($all) {
             foreach ($this->getAssetClasses() as $assetClass) {
+                /** @var AssetBundle $assetBundle */
                 $assetBundle = new $assetClass();
                 $assetBundle->publishOptions['forceCopy'] = true;
                 $assetBundle->publish(Yii::$app->assetManager);

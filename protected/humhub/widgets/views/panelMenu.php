@@ -4,9 +4,9 @@ use humhub\components\View;
 use humhub\helpers\Html;
 
 /**
- * @var $this View
- * @var $enableCollapseOption bool
- * @var $collapseId string
+ * @var View $this
+ * @var bool $enableCollapseOption
+ * @var string $collapseId
  */
 
 ?>

@@ -8,10 +8,10 @@ use humhub\widgets\menu\MenuEntry;
 use humhub\widgets\menu\WidgetMenuEntry;
 use humhub\widgets\menu\DropdownMenu;
 
-/* @var $this View */
-/* @var $menu DropdownMenu */
-/* @var $entries MenuEntry[] */
-/* @var $options [] */
+/** @var View $this */
+/** @var DropdownMenu $menu */
+/** @var MenuEntry[] $entries */
+/** @var array $options */
 ?>
 
 <?= Html::beginTag('ul', $options) ?>
