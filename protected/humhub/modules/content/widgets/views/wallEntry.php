@@ -1,8 +1,9 @@
 <?php
 
 use humhub\helpers\Html;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentContainerActiveRecord;
-use humhub\modules\content\models\Content;
+use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
 use humhub\modules\content\widgets\WallEntryAddons;
 use humhub\modules\content\widgets\WallEntryBadges;
 use humhub\modules\content\widgets\WallEntryControls;
@@ -13,10 +14,10 @@ use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
 use yii\helpers\Url;
 
-/** @var Content $object */
+/** @var ContentActiveRecord $object */
 /** @var ContentContainerActiveRecord $container */
 /** @var bool $renderControls */
-/** @var string $wallEntryWidget */
+/** @var WallStreamEntryWidget $wallEntryWidget */
 /** @var \humhub\modules\user\models\User $user */
 /** @var \humhub\modules\user\models\User $showContentContainer */
 ?>
@@ -47,7 +48,7 @@ use yii\helpers\Url;
                             'space' => $container,
                             'width' => 20,
                             'htmlOptions' => ['class' => 'img-space'],
-                            'link' => 'true',
+                            'link' => true,
                             'linkOptions' => ['data-contentcontainer-id' => $container->contentcontainer_id],
                         ]) ?>
                 <?php endif; ?>

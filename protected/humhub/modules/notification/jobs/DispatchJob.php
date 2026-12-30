@@ -68,7 +68,7 @@ use Yii;
 final class DispatchJob extends LongRunningActiveJob
 {
     /**
-     * @var array<array{class: class-string<BaseNotification>, recipients: ActiveQueryUser|int[], source: array|null, originatorId: int|null, payload: array, notifyOriginator: bool, dedupe: bool}>
+     * @var array<array{class: class-string<BaseNotification>, recipients: ActiveQueryUser|int[], source: array|null, originatorId?: int|null, payload?: array, notifyOriginator?: bool, dedupe?: bool}>
      * the entries in rank order, see {@see NotificationManager::dispatchSet()}:
      * - `recipients`: the recipients' query or ids. A query must be self-contained - it is
      *   serialized into the queue, so it cannot be a relation query bound to a `primaryModel`.

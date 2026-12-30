@@ -2,11 +2,11 @@
 
 use humhub\components\View;
 use humhub\helpers\Html;
-use humhub\modules\admin\models\forms\LogFilterForm;
+use humhub\modules\admin\models\forms\ProxySettingsForm;
 use humhub\widgets\form\ActiveForm;
 
 /** @var View $this */
-/** @var LogFilterForm $model */
+/** @var ProxySettingsForm $model */
 ?>
 
 <?php $this->beginContent('@admin/views/setting/_advancedLayout.php') ?>

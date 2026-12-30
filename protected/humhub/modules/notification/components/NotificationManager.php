@@ -87,7 +87,7 @@ class NotificationManager extends Component
     private const REMOVED_TARGET_PROPERTIES = ['renderer', 'defaultSetting'];
 
     /**
-     * @var array<string, array|string> target configuration by target id, see `config/common.php`:
+     * @var array<int|string, array|string> target configuration by target id, see `config/common.php`:
      * a configuration array (`['class' => ..., ...]`) or a class name
      */
     public array $targets = [];

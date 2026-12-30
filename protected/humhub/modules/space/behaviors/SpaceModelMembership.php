@@ -417,7 +417,7 @@ class SpaceModelMembership extends Behavior
                 'user_id' => $userId,
                 'status' => Membership::STATUS_MEMBER,
                 'group_id' => $groupId,
-                'show_at_dashboard' => $showAtDashboard,
+                'show_at_dashboard' => (int)$showAtDashboard,
                 'can_cancel_membership' => $canLeave,
             ]);
 
@@ -451,7 +451,7 @@ class SpaceModelMembership extends Behavior
 
             // User was invited
             if ($membership->status == Membership::STATUS_INVITED && !$silent) {
-                $inviter = User::findOne(['id' => $membership->originator_user_id]);
+                $inviter = User::findOne(['id' => (int)$membership->originator_user_id]);
                 if ($inviter !== null) {
                     SpaceInviteAcceptedNotification::send($inviter, $this->owner, $user, dedupe: false);
                 }

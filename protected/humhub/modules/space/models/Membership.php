@@ -25,7 +25,7 @@ use yii\db\Query;
  * @property int $id
  * @property int $space_id
  * @property int $user_id
- * @property string|null $originator_user_id
+ * @property int|string|null $originator_user_id
  * @property int|null $status
  * @property string|null $request_message
  * @property string|null $last_visit
@@ -143,7 +143,6 @@ class Membership extends ActiveRecord
             'created_by' => Yii::t('SpaceModule.base', 'Created By'),
             'updated_at' => Yii::t('SpaceModule.base', 'Updated At'),
             'updated_by' => Yii::t('SpaceModule.base', 'Updated By'),
-            'can_leave' => 'Can Leave',
         ];
     }
 

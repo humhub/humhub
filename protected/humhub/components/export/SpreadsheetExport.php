@@ -71,7 +71,7 @@ class SpreadsheetExport extends Component
      */
     public $query;
     /**
-     * @var array|Column[]
+     * @var array<array|string|Column>
      */
     public $columns = [];
     /**

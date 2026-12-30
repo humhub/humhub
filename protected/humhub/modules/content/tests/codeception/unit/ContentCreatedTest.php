@@ -244,7 +244,7 @@ class ContentCreatedTest extends HumHubDbTestCase
         $this->becomeUser('User2');
 
         Yii::$app->db->createCommand()->insert(Post::tableName(), ['message' => 'MyTestContent'])->execute();
-        $post = Post::findOne(['id' => Yii::$app->db->getLastInsertID()]);
+        $post = Post::findOne(['id' => (int)Yii::$app->db->getLastInsertID()]);
         $this->assertTrue($post->content->isNewRecord);
 
         $post->content->setContainer(Space::findOne(['id' => 2]));

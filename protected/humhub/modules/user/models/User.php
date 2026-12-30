@@ -47,7 +47,7 @@ use yii\web\IdentityInterface;
  *
  * @property int $status
  * @property string $username
- * @property string $email
+ * @property string|null $email
  * @property string $user_source
  * @property string $language
  * @property string $time_zone

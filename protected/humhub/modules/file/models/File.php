@@ -58,7 +58,7 @@ use yii\web\UploadedFile;
  * @property string $file_name
  * @property string $title
  * @property string $mime_type
- * @property string $size
+ * @property int|string|null $size
  * @property int $total_size the bytes of the content and all variants in the storage (since 1.20, see {@see self::refreshTotalSize()})
  * @property-read Metadata $metadata since 1.15. Note, $metadata is still experimental. Expect changes in v1.16 (ToDo).
  *      This property is read-only in the sense that no new instance be assigned to the model.

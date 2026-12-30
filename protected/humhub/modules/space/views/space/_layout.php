@@ -17,6 +17,7 @@ use humhub\widgets\FooterMenu;
 
 /** @var ContentContainerController $context */
 $context = $this->context;
+/** @var Space $space */
 $space = $context->contentContainer;
 
 ?>

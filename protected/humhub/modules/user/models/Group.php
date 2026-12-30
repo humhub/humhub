@@ -460,7 +460,7 @@ class Group extends ActiveRecord
 
     /**
      * Removes a user from the group.
-     * @param User|string $user userId or user model
+     * @param User|int $user userId or user model
      * @return bool
      * @throws Throwable
      * @throws StaleObjectException

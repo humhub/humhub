@@ -6,13 +6,14 @@ use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\widgets\ArchivedIcon;
 use humhub\modules\content\widgets\StateBadge;
 use humhub\modules\content\widgets\stream\WallStreamEntryOptions;
+use humhub\modules\content\widgets\stream\WallStreamEntryWidget;
 use humhub\modules\content\widgets\WallEntryControls;
 use humhub\modules\content\widgets\WallEntryIcons;
 use humhub\modules\space\models\Space;
 use humhub\widgets\Icon;
 use humhub\widgets\TimeAgo;
 
-/** @var View $this */
+/** @var View&object{context: WallStreamEntryWidget} $this */
 /** @var ContentActiveRecord $model */
 /** @var string $headImage */
 /** @var string $permaLink */

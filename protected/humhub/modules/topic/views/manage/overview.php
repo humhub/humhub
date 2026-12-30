@@ -8,7 +8,6 @@
 
 use humhub\components\View;
 use humhub\helpers\Html;
-use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\modules\manage\widgets\DefaultMenu;
 use humhub\modules\topic\models\forms\TopicSettingsForm;
@@ -20,7 +19,7 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /** @var View $this */
-/** @var ContentContainerActiveRecord $contentContainer */
+/** @var Space|User $contentContainer */
 /** @var Topic $addModel */
 /** @var TopicSettingsForm $topicSettings */
 /** @var string $title */

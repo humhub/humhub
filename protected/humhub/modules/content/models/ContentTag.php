@@ -142,8 +142,8 @@ class ContentTag extends ActiveRecord
         return [
             [['name', '!module_id'], 'required'],
             [['name'], 'trim'],
-            [['name', '!module_id', '!type'], 'string', 'max' => '100'],
-            ['color', 'string', 'max' => '7'],
+            [['name', '!module_id', '!type'], 'string', 'max' => 100],
+            ['color', 'string', 'max' => 7],
             [['!parent_id', 'sort_order'], 'integer'],
             [['name'], 'validateUnique'],
         ];

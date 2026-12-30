@@ -21,7 +21,7 @@ class UploadButton extends UploadInput
 
     /**
      * Show button tooltip on mousover.
-     * @var bool
+     * @var bool|string a string is used as the tooltip text
      */
     public $tooltip = true;
 

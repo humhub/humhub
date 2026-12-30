@@ -109,6 +109,7 @@ parameters:
             '@live': protected/humhub/modules/live
             '@marketplace': protected/humhub/modules/marketplace
             '@notification': protected/humhub/modules/notification
+            '@oauth': protected/humhub/modules/oauth
             '@post': protected/humhub/modules/post
             '@queue': protected/humhub/modules/queue
             '@space': protected/humhub/modules/space
@@ -137,5 +138,5 @@ parameters:
             message: '#^Object option "(?:pagination|sort)" for yii\\data\\ActiveDataProvider must be #'
             identifier: mspirkovYii2.baseObjectInstantiationValidation
         -
-            message: '#^Object option "sort" for yii\\data\\ArrayDataProvider must be #'
+            message: '#^Object option "(?:pagination|sort)" for yii\\data\\ArrayDataProvider must be #'
             identifier: mspirkovYii2.baseObjectInstantiationValidation

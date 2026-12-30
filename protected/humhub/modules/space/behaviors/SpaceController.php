@@ -27,7 +27,7 @@ use yii\web\HttpException;
  *
  * @see Space::controllerBehavior
  * @see ContentContainerController
- * @property ContentContainerController $owner the controller
+ * @property ContentContainerController&object{contentContainer: Space} $owner the controller
  */
 class SpaceController extends Behavior
 {

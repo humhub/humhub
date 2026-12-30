@@ -20,7 +20,7 @@ use humhub\modules\user\models\User;
 class UserEvent extends Event
 {
     /**
-     * @var User the user
+     * @var User|null the user
      */
     public $user;
 }
