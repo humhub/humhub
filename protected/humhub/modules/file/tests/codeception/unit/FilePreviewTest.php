@@ -58,7 +58,7 @@ class FilePreviewTest extends HumHubDbTestCase
     {
         $file = $this->createFile('notes.txt');
 
-        $props = $this->grabProps(FilePreview::widget(['items' => [$file->guid, null]]));
+        $props = $this->grabProps(FilePreview::widget(['items' => [$file->guid, 'unknown-guid']]));
 
         $this->assertCount(1, $props['items']);
         $this->assertSame($file->guid, $props['items'][0]['key']);

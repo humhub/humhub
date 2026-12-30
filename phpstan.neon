@@ -1,5 +1,4 @@
 includes:
-    - phpstan-baseline.neon
     - protected/vendor/mspirkov/yii2-phpstan/extension.neon
 
 parameters:
@@ -22,6 +21,21 @@ parameters:
     mspirkovYii2:
         enableAllRules: false
         enableValidationRules: true
+        # TODO: Move the labels, hints and scenarios of these fields to the child class `EditGroupForm`, which
+        # declares them, then remove the skipped classes
+        modelAttributeHintsValidation:
+            skippedClasses:
+                -
+                    class: humhub\modules\user\models\Group
+                    attributes:
+                        - managerGuids
+        modelAttributeLabelsValidation:
+            skippedClasses:
+                -
+                    class: humhub\modules\user\models\Group
+                    attributes:
+                        - defaultSpaceGuid
+                        - managerGuids
         # The web controllers run only in the web application and the console commands only in the console one,
         # the rest of the code (models, widgets, jobs, ...) in both. Keep the paths in sync with `yiiAppTypes`.
         applicationConfigs:

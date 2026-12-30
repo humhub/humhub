@@ -20,6 +20,8 @@ use yii\validators\Validator;
 /**
  * Description of ActiveRecord
  *
+ * @property int|null $created_by
+ * @property int|null $updated_by
  * @property FileManager $fileManager
  * @property User $createdBy
  * @property User $updatedBy

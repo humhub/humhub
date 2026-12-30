@@ -175,7 +175,6 @@ class Space extends ContentContainerActiveRecord
             'created_by' => Yii::t('SpaceModule.base', 'Created By'),
             'updated_at' => Yii::t('SpaceModule.base', 'Updated At'),
             'updated_by' => Yii::t('SpaceModule.base', 'Updated by'),
-            'ownerUsernameSearch' => Yii::t('SpaceModule.base', 'Owner'),
             'default_content_visibility' => Yii::t('SpaceModule.base', 'Default content visibility'),
             'blockedUsersField' => Yii::t('SpaceModule.base', 'Blocked users'),
         ];
