@@ -31,6 +31,10 @@ return RectorConfig::configure()
         \Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector::class => [
             '*/views/*',
         ],
+        // views keep their @var tags for the IDE
+        \Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector::class => [
+            '*/views/*',
+        ],
         __DIR__ . '/protected/humhub/config/*',
         __DIR__ . '/protected/humhub/messages/*',
         __DIR__ . '/protected/humhub/modules/*/messages/*',

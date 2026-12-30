@@ -25,7 +25,6 @@ class JSONResponse extends BaseObject
 
     /**
      * The resulting json array
-     * @var array
      */
     private array $result = [];
 
