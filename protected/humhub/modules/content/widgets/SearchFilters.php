@@ -142,7 +142,7 @@ class SearchFilters extends DirectoryFilters
     protected function getTopicsFromRequest(): array
     {
         $topics = Yii::$app->request->get('topic');
-        if (!is_array($topics) || empty($topics)) {
+        if (!is_array($topics) || $topics === []) {
             return [];
         }
 
@@ -152,7 +152,7 @@ class SearchFilters extends DirectoryFilters
     protected function getAuthorsFromRequest(): array
     {
         $authors = Yii::$app->request->get('author');
-        if (!is_array($authors) || empty($authors)) {
+        if (!is_array($authors) || $authors === []) {
             return [];
         }
 
@@ -171,7 +171,7 @@ class SearchFilters extends DirectoryFilters
     protected function getSpacesFromRequest(): array
     {
         $spaces = Yii::$app->request->get('space');
-        if (!is_array($spaces) || empty($spaces)) {
+        if (!is_array($spaces) || $spaces === []) {
             return [];
         }
 

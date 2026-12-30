@@ -25,8 +25,8 @@ use yii\base\InvalidConfigException;
  *   only one of the suggestions — for a filter the server matches by a part of the text
  * - `hidden`: URL-synced and sent, never rendered — context a link carries in (the
  *   marketplace's `id`), dropped as soon as a visible filter changes
- * - `placement`: `primary` (the filter row, the default) or `panel` (behind "Show filters")
- * - `sortOrder`: the position among the list's definitions, not part of {@see self::toArray()}
+ * - `sortOrder`: the position among the list's definitions, the most relevant first (the bar folds
+ *   those that don't fit its first row behind "More filters"), not part of {@see self::toArray()}
  * - `props`: settings specific to a registered filter type's own control, meaningless to the
  *   core types — the space filter's `{scope: 'member'}`, say, read by its control as
  *   `filter.props.scope` — passed to it verbatim. A definition's `props` replaces a filter's own
@@ -43,14 +43,11 @@ use yii\base\InvalidConfigException;
  */
 final readonly class FilterDefinition
 {
-    public const PLACEMENT_PRIMARY = 'primary';
-    public const PLACEMENT_PANEL = 'panel';
-
     /**
      * @param array{value: string, label: string}[]|null $options
      * @param array<string, mixed> $props control-specific settings of a registered filter
      *        type's control, passed to it verbatim as `filter.props`
-     * @throws InvalidConfigException for an empty type or an unknown placement
+     * @throws InvalidConfigException for an empty type
      */
     public function __construct(
         public string $type,
@@ -63,16 +60,12 @@ final readonly class FilterDefinition
         public mixed $default = null,
         public ?bool $hidden = null,
         public ?bool $wide = null,
-        public string $placement = self::PLACEMENT_PRIMARY,
         public int $sortOrder = 1000,
         public ?string $key = null,
         public array $props = [],
     ) {
         if ($type === '') {
             throw new InvalidConfigException('A filter definition needs a type.');
-        }
-        if (!in_array($placement, [self::PLACEMENT_PRIMARY, self::PLACEMENT_PANEL], true)) {
-            throw new InvalidConfigException('Unknown filter placement "' . $placement . '".');
         }
     }
 
@@ -89,7 +82,6 @@ final readonly class FilterDefinition
             $this->default,
             $this->hidden,
             $this->wide,
-            $this->placement,
             $this->sortOrder,
             $key,
             $this->props,
@@ -112,7 +104,6 @@ final readonly class FilterDefinition
             $this->default,
             $this->hidden,
             $this->wide,
-            $this->placement,
             $this->sortOrder,
             $this->key,
             array_merge($this->props, $props),
@@ -121,7 +112,7 @@ final readonly class FilterDefinition
 
     /**
      * The definition as the kit reads it: `{key, type, label?, placeholder?, options?,
-     * optionsUrl?, multiple?, custom?, default?, hidden?, wide?, placement, props?}` in this
+     * optionsUrl?, multiple?, custom?, default?, hidden?, wide?, props?}` in this
      * order, without the keys that are `null` — `props` also omitted when it is empty.
      */
     public function toArray(): array
@@ -138,7 +129,6 @@ final readonly class FilterDefinition
             'default' => $this->default,
             'hidden' => $this->hidden,
             'wide' => $this->wide,
-            'placement' => $this->placement,
             'props' => $this->props !== [] ? $this->props : null,
         ], static fn($value): bool => $value !== null);
     }

@@ -16,15 +16,12 @@ use humhub\modules\space\models\Space;
 use yii\base\Event;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\like\models\Like;
 use Yii;
 
 class LikeTest extends HumHubDbTestCase
 {
-    use Specify;
-
-    public function testLikePost()
+    public function testLikePost(): void
     {
         $this->becomeUser('User2');
 
@@ -39,7 +36,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertHasActivity(LikeActivity::class, Like::findOne(['content_id' => 1, 'created_by' => 3]));
     }
 
-    public function testNotificationHtmlForPostWithoutText()
+    public function testNotificationHtmlForPostWithoutText(): void
     {
         $this->becomeUser('User2');
 
@@ -65,7 +62,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertStringEndsWith('likes your Post.', $html);
     }
 
-    public function testLikesOnOnePostGroup()
+    public function testLikesOnOnePostGroup(): void
     {
         // post 2: public post of Admin on their profile
         $post = Post::findOne(['id' => 2]);
@@ -93,7 +90,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertEqualsNotificationCount(1, NewLikeNotification::class, $post, 2, 1);
     }
 
-    public function testLikeOnACommentIsAboutTheComment()
+    public function testLikeOnACommentIsAboutTheComment(): void
     {
         $post = Post::findOne(['id' => 2]);
 
@@ -114,7 +111,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertSame($comment->getUrl(true), NotificationManager::load($record)->getUrl(true));
     }
 
-    public function testNotificationMailOfCommentLike()
+    public function testNotificationMailOfCommentLike(): void
     {
         $this->becomeUser('User2');
 
@@ -136,7 +133,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertEqualsLastEmailSubject('Sara Tester likes your Comment "Test comment".');
     }
 
-    public function testDeleteLikesOnContentHardDelete()
+    public function testDeleteLikesOnContentHardDelete(): void
     {
         $this->becomeUser('User2');
 
@@ -150,7 +147,7 @@ class LikeTest extends HumHubDbTestCase
         $this->assertNull(Like::findOne(['content_id' => $post->content->id]));
     }
 
-    public function testDeleteLikesOfLikesWithoutRecursion()
+    public function testDeleteLikesOfLikesWithoutRecursion(): void
     {
         $this->becomeUser('User1');
 
@@ -167,10 +164,10 @@ class LikeTest extends HumHubDbTestCase
 
         $depth = 0;
         $maxDepth = 0;
-        $onBeforeDelete = function () use (&$depth, &$maxDepth) {
+        $onBeforeDelete = function () use (&$depth, &$maxDepth): void {
             $maxDepth = max($maxDepth, ++$depth);
         };
-        $onAfterDelete = function () use (&$depth) {
+        $onAfterDelete = function () use (&$depth): void {
             $depth--;
         };
         Event::on(Like::class, Like::EVENT_BEFORE_DELETE, $onBeforeDelete);
@@ -184,7 +181,7 @@ class LikeTest extends HumHubDbTestCase
 
         $this->assertFalse(Like::find()->where(['content_id' => $comment->content_id])->exists());
         // The likes are deleted one after the other, not one nested delete per level of the chain
-        $this->assertEquals(1, $maxDepth);
+        $this->assertSame(1, $maxDepth);
     }
 
 }

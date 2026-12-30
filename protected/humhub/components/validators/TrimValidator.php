@@ -20,7 +20,7 @@ class TrimValidator extends \yii\validators\TrimValidator
      */
     public function clientValidateAttribute($model, $attribute, $view)
     {
-        if ($this->skipOnArray && is_array($model->$attribute)) {
+        if ($this->skipOnArray && is_array($model->{$attribute})) {
             return null;
         }
 

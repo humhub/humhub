@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace tests\codeception\unit\modules\content;
 
-use Codeception\Specify;
 use humhub\modules\content\models\Content;
 use humhub\modules\content\permissions\ManageContent;
 use humhub\modules\content\tests\codeception\unit\TestContent;
@@ -22,9 +21,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ContentActiveRecordTest extends HumHubDbTestCase
 {
-    use Specify;
-
-    public function testConstructor()
+    public function testConstructor(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);
@@ -42,7 +39,7 @@ class ContentActiveRecordTest extends HumHubDbTestCase
         $this->assertEquals('Hello!', $post3->message);
     }
 
-    public function testManagePermission()
+    public function testManagePermission(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 3]);

@@ -91,6 +91,15 @@ class Module extends \humhub\components\Module
             Yii::$app->live->driver->onContentContainerLegitimationChanged($user, $legitimation);
         }
 
+        if ($user->isCurrentUser() && !Yii::$app->user->impersonation->canAccessPrivateContent()) {
+            // The private content stays hidden while impersonating, see Impersonation::$allowPrivateContentAccess
+            return [
+                Content::VISIBILITY_PUBLIC => array_values(array_unique(array_merge(...array_values($legitimation)))),
+                Content::VISIBILITY_PRIVATE => [],
+                Content::VISIBILITY_OWNER => [],
+            ];
+        }
+
         return $legitimation;
     }
 

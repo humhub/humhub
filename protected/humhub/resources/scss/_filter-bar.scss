@@ -10,12 +10,11 @@
 $filter-bar-gap: $spacer * .5 !default;
 $filter-bar-padding: $spacer * .5 !default;
 $filter-bar-item-width: 256px !default;
-// Below this width the bar collapses to its kept filters and the toggle
+// Below this width the bar folds to its search field and the toggle
 $filter-bar-collapse-width: 570px !default;
-// One row: the taller of a `.form-control` (2px border, see `_form.scss`) and a `.btn`
+// A `.form-control` (2px border, see `_form.scss`) and a `.btn`
 $filter-bar-field-height: $select-menu-field-height !default;
 $filter-bar-btn-height: calc(#{$btn-line-height * $btn-font-size} + #{$btn-padding-y * 2} + #{$btn-border-width} * 2) !default;
-$filter-bar-row-height: max(#{$filter-bar-field-height}, #{$filter-bar-btn-height}) !default;
 $filter-bar-icon-size: $select-menu-icon-size !default;
 $filter-bar-icon-color: $select-menu-icon-color !default;
 $filter-bar-field-icon-space: $select-menu-icon-space !default;
@@ -64,8 +63,54 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
         flex-basis: 100%;
     }
 
-    .filter-bar-toggle {
+    // The filters that don't fit the row, shown while the bar is open (and while it is collapsing,
+    // so the bar shrinks past them)
+    .filter-bar-body:not(.is-open, .is-collapsing, .is-measuring) > [data-filter-bar-extra] {
         display: none;
+    }
+
+    // They start a line of their own. The break is a line too, so the gap between the lines is
+    // theirs, not the bar's.
+    .filter-bar-break {
+        display: none;
+        flex: 0 0 100%;
+    }
+
+    .filter-bar-body:is(.is-open, .is-collapsing):not(.is-measuring) {
+        row-gap: 0;
+
+        > .filter-bar-break {
+            display: block;
+        }
+
+        > [data-filter-bar-extra],
+        > .filter-bar-clear {
+            margin-top: $filter-bar-gap;
+        }
+    }
+
+    .filter-bar-body.is-animating {
+        overflow: hidden;
+        @include transition(max-height .3s ease);
+    }
+
+    // `FilterBar.vue` measures what fits: one line with everything on it, unstretched
+    .filter-bar-body.is-measuring {
+        flex-wrap: nowrap;
+
+        > .filter-bar-item {
+            flex-grow: 0;
+            flex-shrink: 0;
+        }
+    }
+
+    .filter-bar-toggle {
+        flex-shrink: 0;
+        width: auto;
+
+        > .ti {
+            font-size: $filter-bar-icon-size;
+        }
 
         &.is-active {
             --bs-btn-color: var(--hh-accent-fg);
@@ -75,60 +120,30 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
         }
     }
 
-    // With a panel: a labelled "Filters" toggle, shown at every width
-    .filter-bar-body.has-panel {
-        @include transition(max-height .3s ease);
-
-        &.is-animating {
-            overflow: hidden;
-        }
-    }
-
-    .filter-bar-toggle-labeled {
-        display: inline-flex;
-        width: auto;
-
-        > .ti {
-            font-size: $filter-bar-icon-size;
-        }
-    }
-
     .filter-bar-count {
         --bs-badge-font-size: #{$font-size-sm};
     }
 
-    // The panel: a full row of its own below the row's filters, shown while the bar is open
-    // (and while it is collapsing, so the bar shrinks past it)
-    .filter-bar-panel {
+    .filter-bar-body:not(.is-measuring) > .filter-bar-toggle.is-unused,
+    .filter-bar-body:not(.is-measuring) .filter-bar-count.is-empty {
         display: none;
-        flex: 1 0 100%;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: $filter-bar-gap;
-        padding-top: $filter-bar-gap;
-        border-top: var(--bs-border-width) solid var(--bs-border-color);
-
-        > .filter-bar-item {
-            flex: 1 1 $filter-bar-item-width;
-        }
-
-        > .filter-bar-item-checkbox,
-        > .filter-bar-item-tags {
-            flex: 0 1 auto;
-        }
-
-        > .filter-bar-item-daterange {
-            flex-basis: calc(#{$filter-bar-item-width * 2} + #{$filter-bar-gap});
-        }
-
-        > .filter-bar-item-wide {
-            flex-basis: 100%;
-        }
     }
 
-    .filter-bar-body.is-open > .filter-bar-panel,
-    .filter-bar-body.is-collapsing > .filter-bar-panel {
-        display: flex;
+    // The room of the clear X beside the toggle is kept, so nothing moves when it comes or when the
+    // bar opens: folded, it sits in that room, else after the last filter.
+    @container filter-bar (min-width: #{$filter-bar-collapse-width + .02px}) {
+        .filter-bar-toggle {
+            margin-inline-end: var(--hh-filter-bar-clear-reserve);
+        }
+
+        .filter-bar-body:not(.is-open, .is-collapsing) > .filter-bar-toggle:not(.is-unused) ~ .filter-bar-clear {
+            margin-inline-start: calc(var(--hh-filter-bar-clear-reserve) * -1);
+        }
+
+        // Every filter fits: they make room for the clear X rather than letting it wrap
+        .filter-bar-body:has(> .filter-bar-toggle.is-unused):has(> .filter-bar-clear) {
+            flex-wrap: nowrap;
+        }
     }
 
     .filter-bar-clear {
@@ -152,42 +167,32 @@ $filter-date-range-fields-min-width: $filter-date-range-input-min-width * 2 + $s
     }
 
     @container filter-bar (max-width: #{$filter-bar-collapse-width}) {
-        .filter-bar-toggle {
-            display: inline-flex;
-        }
-
         .filter-bar-body {
-            max-height: calc(#{$filter-bar-row-height} + #{$filter-bar-padding * 2});
-            overflow: hidden;
-            @include transition(max-height .3s ease);
+            --hh-filter-bar-compact: 1; // read by `FilterBar.vue`
         }
 
-        // Open without an inline height too (a panel filter set on load opens the bar at once);
-        // while animating, the inline `max-height` wins.
-        .filter-bar-body.is-open {
-            max-height: none;
-            overflow: visible;
+        // The funnel alone, about square
+        .filter-bar-toggle {
+            --bs-btn-padding-x: #{$spacer * .5};
+
+            min-width: var(--hh-btn-height);
         }
 
-        .filter-bar-body:not(.is-open):not(.is-collapsing) > :not([data-filter-bar-keep]):not([data-filter-bar-toggle]) {
+        // Stays in place when the clear X leaves it for the last filter
+        .filter-bar-body:is(.is-open, .is-collapsing):has(> .filter-bar-clear) > .filter-bar-toggle {
+            margin-inline-end: var(--hh-filter-bar-clear-reserve);
+        }
+
+        .filter-bar-toggle-label {
             display: none;
+        }
+
+        .filter-bar-body > .filter-bar-item {
+            flex-basis: calc(100% - var(--hh-filter-bar-clear-reserve));
         }
 
         .filter-bar-body > .filter-bar-item[data-filter-bar-keep] {
             flex: 1 1 0;
-        }
-
-        .filter-bar-body > :not([data-filter-bar-keep]):not([data-filter-bar-toggle]) {
-            flex-basis: calc(100% - var(--hh-filter-bar-clear-reserve));
-            min-width: 0;
-        }
-
-        .filter-bar-body > .filter-bar-panel {
-            flex-basis: 100%;
-
-            > .filter-bar-item {
-                flex-basis: 100%;
-            }
         }
     }
 

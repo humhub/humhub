@@ -11,8 +11,6 @@ namespace humhub\modules\content\models;
 use yii\db\ActiveRecord;
 
 /**
- * Class ContentTagAddition
- *
  * @property int $id
  * @property int $tag_id
  *

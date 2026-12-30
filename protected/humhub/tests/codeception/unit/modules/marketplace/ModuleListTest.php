@@ -59,6 +59,9 @@ class ModuleListTest extends HumHubDbTestCase
         return array_values(array_map(static fn(Module $module) => $module->id, $list->build($params, new ListContext())->items()));
     }
 
+    /**
+     * @param array<string, string> $params
+     */
     private function errors(array $params): array
     {
         try {
@@ -172,6 +175,6 @@ class ModuleListTest extends HumHubDbTestCase
         $this->assertStringContainsString('api/v2/marketplace/use-case', $definitions[3]['optionsUrl']);
         $this->assertArrayNotHasKey('options', $definitions[3]);
         $this->assertStringContainsString('api/v2/marketplace/category', $definitions[4]['optionsUrl']);
-        $this->assertSame(['key' => 'id', 'type' => 'text', 'hidden' => true, 'placement' => 'primary'], $definitions[5]);
+        $this->assertSame(['key' => 'id', 'type' => 'text', 'hidden' => true], $definitions[5]);
     }
 }

@@ -4,6 +4,7 @@ namespace admin\functional;
 
 use admin\FunctionalTester;
 use humhub\modules\activity\components\MailSummary;
+use humhub\modules\admin\models\Log;
 use humhub\modules\admin\permissions\ManageGroups;
 use humhub\modules\admin\permissions\ManageModules;
 use humhub\modules\admin\permissions\ManageSettings;
@@ -15,11 +16,15 @@ use humhub\models\Setting;
 use humhub\modules\content\models\ContentContainerPermission;
 use humhub\modules\content\models\ContentContainerSetting;
 use humhub\modules\user\models\Group;
+use humhub\modules\user\models\GroupPermission;
 use humhub\modules\user\models\User;
 use humhub\modules\user\permissions\ViewAboutPage;
+use PHPUnit\Framework\Assert;
+use ReflectionProperty;
 use tests\codeception\_pages\AdminPage;
 use Yii;
 use yii\helpers\Url;
+use yii\log\Logger;
 
 class PermissionCest
 {
@@ -53,6 +58,43 @@ class PermissionCest
         $I->amOnRoute('/admin/information');
         $I->expect('not to see permission denied message');
         $I->dontSee('You are not permitted to access this section.');
+    }
+
+    public function testSeeAdminInformationIsReadOnly(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure that the see admin information permission changes nothing');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new SeeAdminInformation());
+
+        $I->amOnRoute('/admin/information/database');
+        $I->seeResponseCodeIs(200);
+        $I->dontSeeElement('a[href*="rebuildSearch"]');
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/admin/information/database', 'rebuildSearch' => 1]));
+        $I->seeResponseCodeIs(403);
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/admin/information/database', 'migrate' => 1]));
+        $I->seeResponseCodeIs(403);
+
+        (new Log(['level' => Logger::LEVEL_ERROR, 'category' => 'application', 'log_time' => time(), 'message' => 'Sample log entry']))->save(false);
+
+        $I->amOnRoute('/admin/logging');
+        $I->seeResponseCodeIs(200);
+        $I->see('Sample log entry');
+        $I->dontSeeElement('a[href*="flush"]');
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/admin/logging/flush']));
+        $I->seeResponseCodeIs(403);
+        $I->seeRecord(Log::class, ['message' => 'Sample log entry']);
+
+        $I->setGroupPermission(3, new ManageSettings());
+
+        $I->amOnRoute('/admin/information/database');
+        $I->seeElement('a[href*="rebuildSearch"]');
+
+        $I->amOnRoute('/admin/logging');
+        $I->seeElement('a[href*="flush"]');
     }
 
     public function testCanManageUsers(FunctionalTester $I): void
@@ -123,6 +165,56 @@ class PermissionCest
         $I->sendAjaxPostRequest(Url::toRoute(['/admin/user/enable', 'id' => $admin->id]));
         $I->seeResponseCodeIs(403);
         $I->seeRecord(User::class, ['id' => $admin->id, 'status' => User::STATUS_DEACTIVATED]);
+    }
+
+    public function testManageUsersCannotAdministrateUsersWithMoreAdminPermissions(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure that user managers cannot administrate users with more admin permissions');
+
+        $group = new Group(['name' => 'Settings managers']);
+        $group->save(false);
+        $group->addUser(User::findOne(['username' => 'User3']));
+        $I->setGroupPermission($group->id, new ManageSettings());
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageUsers());
+        $settingsManager = User::findOne(['username' => 'User3']);
+
+        $I->amOnRoute('/admin/user/edit', ['id' => $settingsManager->id]);
+        $I->seeResponseCodeIs(403);
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/admin/user/impersonate', 'id' => $settingsManager->id]));
+        $I->seeResponseCodeIs(403);
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/admin/user/disable', 'id' => $settingsManager->id]));
+        $I->seeResponseCodeIs(403);
+        $I->seeRecord(User::class, ['id' => $settingsManager->id, 'status' => User::STATUS_ENABLED]);
+
+        $I->amOnRoute('/admin/user/edit', ['id' => User::findOne(['username' => 'User1'])->id]);
+        $I->seeResponseCodeIs(200);
+    }
+
+    public function testImpersonationEndsWhenTheImpersonatorLosesThePermission(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure that an impersonation ends with the next request once the impersonator may no longer start it');
+
+        $I->loginUserWithoutGroupManagerPermission();
+        $I->setGroupPermission(3, new ManageUsers());
+
+        $I->sendAjaxPostRequest(Url::toRoute(['/admin/user/impersonate', 'id' => User::findOne(['username' => 'User1'])->id]));
+        $I->amOnRoute('/dashboard/dashboard');
+        Assert::assertSame('User1', Yii::$app->user->getIdentity()->username);
+        Assert::assertTrue(Yii::$app->user->impersonation->isActive());
+
+        GroupPermission::deleteAll(['group_id' => 3, 'permission_id' => (new ManageUsers())->id]);
+        // The test application keeps the identity and the runtime cache between requests, a new request starts without them
+        (new ReflectionProperty(\yii\web\User::class, '_identity'))->setValue(Yii::$app->user, false);
+        Yii::$app->runtimeCache->flush();
+
+        $I->amOnRoute('/dashboard/dashboard');
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame('User2', Yii::$app->user->getIdentity()->username, 'Back to the own account');
+        Assert::assertFalse(Yii::$app->user->impersonation->isActive());
     }
 
     public function testManageUsersCanEnableDisabledNonAdminUser(FunctionalTester $I): void
@@ -363,7 +455,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testResetAllUsersSettingsWithoutPermissions(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithoutPermissions(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a user without admin permissions cannot reset the settings of all users');
 
@@ -371,7 +463,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, false);
     }
 
-    public function testResetAllUsersSettingsWithManageSettingsOnly(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithManageSettingsOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission alone cannot reset the settings of all users');
 
@@ -380,7 +472,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, false);
     }
 
-    public function testResetAllUsersSettingsWithManageUsersOnly(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithManageUsersOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage users permission alone cannot reset the settings of all users');
 
@@ -389,7 +481,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, false);
     }
 
-    public function testResetAllUsersSettingsWithManageSettingsAndManageUsers(FunctionalTester $I)
+    public function testResetAllUsersSettingsWithManageSettingsAndManageUsers(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings and manage users permissions together can reset the settings of all users');
 
@@ -399,7 +491,7 @@ class PermissionCest
         $this->seeResetAllUsersSettings($I, true);
     }
 
-    public function testResetAllUsersSettingsAsAdmin(FunctionalTester $I)
+    public function testResetAllUsersSettingsAsAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a system administrator can reset the settings of all users');
 
@@ -437,7 +529,7 @@ class PermissionCest
         }
     }
 
-    public function testSwitchIndividualProfilePermissionsWithManageUsersOnly(FunctionalTester $I)
+    public function testSwitchIndividualProfilePermissionsWithManageUsersOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage users permission alone cannot switch off individual profile permissions');
 
@@ -450,7 +542,7 @@ class PermissionCest
         $this->seeSwitchOffIndividualProfilePermissions($I, false);
     }
 
-    public function testSwitchIndividualProfilePermissionsWithManageSettings(FunctionalTester $I)
+    public function testSwitchIndividualProfilePermissionsWithManageSettings(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission can switch off individual profile permissions');
 
@@ -463,7 +555,7 @@ class PermissionCest
         $this->seeSwitchOffIndividualProfilePermissions($I, true);
     }
 
-    public function testSwitchIndividualProfilePermissionsAsAdmin(FunctionalTester $I)
+    public function testSwitchIndividualProfilePermissionsAsAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a system administrator can switch off individual profile permissions');
 
@@ -500,7 +592,7 @@ class PermissionCest
         }
     }
 
-    public function testSpaceSettingsWithManageSpacesOnly(FunctionalTester $I)
+    public function testSpaceSettingsWithManageSpacesOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage spaces permission alone cannot open the global space settings');
 
@@ -516,7 +608,7 @@ class PermissionCest
         $I->see('You are not permitted to access this section.');
     }
 
-    public function testSpaceSettingsWithManageSettings(FunctionalTester $I)
+    public function testSpaceSettingsWithManageSettings(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission can open the global space settings');
 
@@ -532,7 +624,7 @@ class PermissionCest
         $I->see('These options allow you to set the default permissions for all Spaces');
     }
 
-    public function testOpenSpaceWithManageSettingsOnly(FunctionalTester $I)
+    public function testOpenSpaceWithManageSettingsOnly(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage settings permission alone cannot open a space from the space administration');
 
@@ -546,7 +638,7 @@ class PermissionCest
         }
     }
 
-    public function testOpenSpaceWithManageSpaces(FunctionalTester $I)
+    public function testOpenSpaceWithManageSpaces(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the manage spaces permission can open a space from the space administration');
 
@@ -559,7 +651,7 @@ class PermissionCest
         $I->see('Basic');
     }
 
-    public function testOpenSpaceAsAdmin(FunctionalTester $I)
+    public function testOpenSpaceAsAdmin(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a system administrator can open a space from the space administration');
 

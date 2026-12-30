@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace humhub\widgets\menu;
 
 /**
- * Class DropdownMenu
- *
  * @since 1.4
  * @package humhub\widgets\menu
  */

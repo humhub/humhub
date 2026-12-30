@@ -27,6 +27,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its previous run; branch pushes always run to the end.
+concurrency:
+    group: php-test-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: true
+
 jobs:
     tests:
         uses: ./.github/workflows/php-test-base.yml

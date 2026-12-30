@@ -14,8 +14,6 @@ use Yii;
 use yii\base\Exception;
 
 /**
- * Class AuthHelper
- *
  * @since 1.4
  * @package humhub\modules\user\helpers
  */
@@ -58,7 +56,7 @@ class AuthHelper
             $username[] = $attributes['family_name'];
         }
 
-        if (empty($username)) {
+        if ($username === []) {
             $username = Yii::$app->security->generateRandomString(8);
         } else {
             $username = implode('_', $username);

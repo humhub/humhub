@@ -274,8 +274,6 @@ class File extends ActiveRecord implements ViewableInterface
     }
 
     /**
-     * Get hash
-     *
      * @param int $length Return number of first chars of the file hash, 0 - unlimited
      *
      * @return string
@@ -350,7 +348,7 @@ class File extends ActiveRecord implements ViewableInterface
             return false;
         }
 
-        if ($user !== null && ($owner->is($user)
+        if ($user instanceof User && ($owner->is($user)
             || (new PermissionManager(['subject' => $user]))->can([ManageUsers::class, ManageGroups::class]))) {
             return true;
         }
@@ -359,7 +357,7 @@ class File extends ActiveRecord implements ViewableInterface
             return false;
         }
 
-        if ($user === null) {
+        if (!$user instanceof User) {
             return AuthHelper::isGuestAccessEnabled()
                 && $owner->visibility == User::VISIBILITY_ALL
                 && $owner->getPermissionManager()->getGroupState(User::USERGROUP_GUEST, new ViewAboutPage())
@@ -539,8 +537,6 @@ class File extends ActiveRecord implements ViewableInterface
     }
 
     /**
-     * Get File History by ID
-     *
      * @param int $fileHistoryId
      */
     public function getFileHistoryById($fileHistoryId): ?FileHistory

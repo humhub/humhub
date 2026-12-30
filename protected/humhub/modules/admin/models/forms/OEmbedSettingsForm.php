@@ -50,7 +50,7 @@ class OEmbedSettingsForm extends Model
     public function attributeLabels()
     {
         return [
-            'requestConfirmation' => Yii::t('AdminModule.settings', 'Embedded content requires the user\'s consent to be loaded'),
+            'requestConfirmation' => Yii::t('AdminModule.settings', "Embedded content requires the user's consent to be loaded"),
         ];
     }
 

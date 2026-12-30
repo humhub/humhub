@@ -139,7 +139,7 @@ class LoginIdentity extends Model
         // No usable form-based auth — pick an external provider.
         // Preference 1: the first explicitly allowed client (the source's
         // declared IdP, e.g. SAML/OIDC for an SSO-only source).
-        if (!empty($allowedIds)) {
+        if ($allowedIds !== []) {
             $firstClientId = reset($allowedIds);
             if ($collection->hasClient($firstClientId)) {
                 return $this->externalRedirect($user, $firstClientId);
@@ -171,6 +171,8 @@ class LoginIdentity extends Model
      * e-mail address as a one-shot login hint in the session, so the auth
      * client can forward it to the IdP and the IdP can pre-fill its login
      * mask ({@see LoginHintService}).
+     *
+     * @return array<int|string, string>
      */
     private function externalRedirect(User $user, string $clientId): array
     {
@@ -194,6 +196,8 @@ class LoginIdentity extends Model
      *   means the user can authenticate via form.
      * - Source without an allow-list (e.g. LocalUserSource default): the password
      *   screen is only useful if the user actually has a local password set.
+     *
+     * @param string[] $allowedIds
      */
     private function hasUsableFormAuth(User $user, array $allowedIds): bool
     {

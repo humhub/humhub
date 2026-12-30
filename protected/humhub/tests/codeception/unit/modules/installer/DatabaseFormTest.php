@@ -6,6 +6,8 @@
  * @license   https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\modules\installer;
 
 use Codeception\Test\Unit;
@@ -38,12 +40,15 @@ class DatabaseFormTest extends Unit
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, string> $dbConfig
+     */
     private function setDbConfig(array $dbConfig): void
     {
         ConfigHelper::instance()->setEnv(['components' => ['db' => $dbConfig]]);
     }
 
-    public function testFixedAttributesAreNotChangedByTheRequest()
+    public function testFixedAttributesAreNotChangedByTheRequest(): void
     {
         $this->setDbConfig([
             'dsn' => 'mysql:host=db.example.org;dbname=humhub_fixed',
@@ -77,7 +82,7 @@ class DatabaseFormTest extends Unit
         $this->assertSame('mysql:host=db.example.org;dbname=humhub_fixed', $form->getDbConfigAsArray()['dsn']);
     }
 
-    public function testFixedPortIsKept()
+    public function testFixedPortIsKept(): void
     {
         $this->setDbConfig(['dsn' => 'mysql:host=db.example.org;port=3310;dbname=humhub_fixed']);
 
@@ -89,7 +94,7 @@ class DatabaseFormTest extends Unit
         $this->assertTrue($form->validate());
     }
 
-    public function testFixedPasswordIsNotUsedWithAHostFromTheRequest()
+    public function testFixedPasswordIsNotUsedWithAHostFromTheRequest(): void
     {
         $this->setDbConfig(['username' => 'fixed_user', 'password' => 'fixed_secret']);
 
@@ -102,7 +107,7 @@ class DatabaseFormTest extends Unit
         $this->assertTrue($form->hasErrors('hostname'));
     }
 
-    public function testDatabaseNameIsValidated()
+    public function testDatabaseNameIsValidated(): void
     {
         $this->setDbConfig(['dsn' => 'mysql:host=db.example.org', 'username' => 'fixed_user', 'password' => 'fixed_secret']);
 
@@ -124,7 +129,7 @@ class DatabaseFormTest extends Unit
         }
     }
 
-    public function testFixedDatabaseNameIsNotValidated()
+    public function testFixedDatabaseNameIsNotValidated(): void
     {
         $this->setDbConfig(['dsn' => 'mysql:host=db.example.org;dbname=humhub db', 'username' => 'u', 'password' => 'p']);
 
@@ -134,7 +139,7 @@ class DatabaseFormTest extends Unit
         $this->assertTrue($form->validate());
     }
 
-    public function testAllAttributesAreSafeWithoutFixedConfiguration()
+    public function testAllAttributesAreSafeWithoutFixedConfiguration(): void
     {
         $form = new DatabaseForm();
         $form->autoLoad();
@@ -156,7 +161,7 @@ class DatabaseFormTest extends Unit
         $this->assertTrue($form->validate());
     }
 
-    public function testFixedPasswordIsNotRendered()
+    public function testFixedPasswordIsNotRendered(): void
     {
         $this->setDbConfig([
             'dsn' => 'mysql:host=db.example.org;dbname=humhub_fixed',

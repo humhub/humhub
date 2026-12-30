@@ -66,7 +66,7 @@ return [
                 'element' => '.layout-nav-container .panel',
                 'popover' => [
                     'title' => Yii::t('TourModule.spaces', '<strong>Space</strong> navigation menu'),
-                    'description' => Yii::t('TourModule.spaces', 'This is where you can navigate the Space – where you find which modules are active or available for the particular Space you are currently in. These could be polls, tasks or notes for example.<br><br>Only the Space admin can manage the Space\'s modules.'),
+                    'description' => Yii::t('TourModule.spaces', "This is where you can navigate the Space – where you find which modules are active or available for the particular Space you are currently in. These could be polls, tasks or notes for example.<br><br>Only the Space admin can manage the Space's modules."),
                 ],
             ],
             [
@@ -87,14 +87,14 @@ return [
                 'element' => '.wall-entry:first-of-type',
                 'popover' => [
                     'title' => Yii::t('TourModule.spaces', '<strong>Posts</strong>'),
-                    'description' => Yii::t('TourModule.spaces', 'Yours, and other users\' posts will appear here.<br><br>These can then be liked or commented on.'),
+                    'description' => Yii::t('TourModule.spaces', "Yours, and other users' posts will appear here.<br><br>These can then be liked or commented on."),
                 ],
             ],
             [
                 'element' => '.panel-activities',
                 'popover' => [
                     'title' => Yii::t('TourModule.spaces', '<strong>Most recent</strong> activities'),
-                    'description' => Yii::t('TourModule.spaces', 'To keep you up to date, other users\' most recent activities in this Space will be displayed here.'),
+                    'description' => Yii::t('TourModule.spaces', "To keep you up to date, other users' most recent activities in this Space will be displayed here."),
                 ],
             ],
             [
@@ -106,7 +106,7 @@ return [
             ],
             [
                 'popover' => [
-                    'title' => Yii::t('TourModule.spaces', '<strong>Yay! You\'re done.</strong>'),
+                    'title' => Yii::t('TourModule.spaces', "<strong>Yay! You're done.</strong>"),
                     'description'
                         => Yii::t('TourModule.spaces', "That's it for the Space guide.<br><br>To carry on with the user profile guide, click here: ")
                         . Link::to(Yii::t('TourModule.spaces', '<strong>Profile Guide</strong>'))

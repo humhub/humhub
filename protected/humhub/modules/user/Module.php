@@ -58,6 +58,7 @@ class Module extends \humhub\components\Module
 
     /**
      * @var int the default pagination size of the user list lightbox
+     * @deprecated since 1.19.7. Set the pageSize property of UserListBox instead.
      * @see widgets\UserListBox
      */
     public $userListPaginationSize = 8;
@@ -340,7 +341,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * Get default group
      * @return Group
      */
     public function getDefaultGroup()
@@ -349,7 +349,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * Get default group id
      * @return int|null
      */
     public function getDefaultGroupId()
@@ -359,7 +358,6 @@ class Module extends \humhub\components\Module
     }
 
     /**
-     * Set default group
      * @param int
      */
     public function setDefaultGroup($id)

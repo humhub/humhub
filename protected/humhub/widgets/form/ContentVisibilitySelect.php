@@ -107,11 +107,11 @@ class ContentVisibilitySelect extends InputWidget
         $model = $this->model;
         $attribute = $this->attribute;
 
-        if ($model->$attribute === null) {
+        if ($model->{$attribute} === null) {
             $contentContainer = $this->getContentContainer();
             if ($contentContainer instanceof Space) {
                 /** @var Space $contentContainer */
-                $model->$attribute = $contentContainer->default_content_visibility;
+                $model->{$attribute} = $contentContainer->default_content_visibility;
             }
         }
     }

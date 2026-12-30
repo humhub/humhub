@@ -103,6 +103,11 @@ class ModuleManager extends Component
     protected array $modules = [];
 
     /**
+     * @var string[] Routes registered by enabled modules for background GET requests.
+     */
+    private array $backgroundRequestRoutes = [];
+
+    /**
      * Root namespace of every registered module, with a trailing backslash, mapped to the
      * module id - what {@see getModuleIdByClass()} answers from. Filled by {@see register()}.
      *
@@ -146,6 +151,15 @@ class ModuleManager extends Component
         if (Yii::$app->installationState->hasState(InstallationState::STATE_DATABASE_CREATED)) {
             $this->enabledModules = ModuleEnabled::getEnabledIds();
         }
+    }
+
+    /**
+     * @return string[] Routes declared by enabled modules for background GET requests.
+     * @since 1.20
+     */
+    public function getBackgroundRequestRoutes(): array
+    {
+        return $this->backgroundRequestRoutes;
     }
 
     /**
@@ -245,6 +259,13 @@ class ModuleManager extends Component
         // Append URL Rules
         if (isset($config['urlManagerRules'])) {
             Yii::$app->urlManager->addRules($config['urlManagerRules'], false);
+        }
+
+        if (!empty($config['backgroundRequestRoutes'])) {
+            $this->backgroundRequestRoutes = array_merge(
+                $this->backgroundRequestRoutes,
+                $config['backgroundRequestRoutes'],
+            );
         }
 
         $moduleConfig = [
@@ -517,8 +538,6 @@ class ModuleManager extends Component
     }
 
     /**
-     * Filter modules by keyword
-     *
      * @param Module[]|null $modules list of modules, defaulting to installed non-core modules
      * @param null|string $keyword
      *

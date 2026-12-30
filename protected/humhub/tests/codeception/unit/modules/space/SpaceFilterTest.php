@@ -187,7 +187,6 @@ class SpaceFilterTest extends HumHubDbTestCase
             'type' => 'space',
             'label' => 'Space',
             'multiple' => true,
-            'placement' => 'primary',
             'props' => ['scope' => 'member'],
         ], $list->definitions($this->context())[0]);
 

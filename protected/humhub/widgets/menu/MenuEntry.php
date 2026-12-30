@@ -12,8 +12,6 @@ use humhub\helpers\Html;
 use yii\base\BaseObject;
 
 /**
- * Class MenuEntry
- *
  * An abstract menu entry class. Subclasses need to extend the [[render()]] function.
  *
  * @since 1.4

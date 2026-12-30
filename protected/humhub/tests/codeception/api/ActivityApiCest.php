@@ -97,7 +97,7 @@ class ActivityApiCest
         $I->seeResponseCodeIs(200);
         $ids = array_map('intval', $I->grabDataFromResponseByJsonPath('$.results[*].id'));
         Assert::assertContains($inSpace1, $ids);
-        Assert::assertNotContains($onProfile, $ids, 'another container\'s activity is not in a scoped list');
+        Assert::assertNotContains($onProfile, $ids, "another container's activity is not in a scoped list");
     }
 
     public function testAnswersNotFoundForAnUnknownContainer(ApiTester $I): void
@@ -208,9 +208,9 @@ class ActivityApiCest
 
         $I->seeResponseCodeIs(200);
         $ids = array_map('intval', $I->grabDataFromResponseByJsonPath('$.results[*].id'));
-        Assert::assertContains($own, $ids, 'my own activity belongs to the content\'s history');
+        Assert::assertContains($own, $ids, "my own activity belongs to the content's history");
         Assert::assertContains($other, $ids);
-        Assert::assertNotContains($elsewhere, $ids, 'another content\'s activity is not in its history');
+        Assert::assertNotContains($elsewhere, $ids, "another content's activity is not in its history");
     }
 
     public function testRefusesAContentTheCallerCannotSee(ApiTester $I): void

@@ -20,8 +20,6 @@ use Yii;
 use yii\authclient\ClientInterface;
 
 /**
- * AuthClientService
- *
  * @since 1.14
  */
 class AuthClientService
@@ -56,7 +54,7 @@ class AuthClientService
 
         if (isset($attributes['id'])) {
             $auth = Auth::findBySourceId($clientId, (string)$attributes['id']);
-            if ($auth !== null) {
+            if ($auth instanceof Auth) {
                 return $auth->user;
             }
         }

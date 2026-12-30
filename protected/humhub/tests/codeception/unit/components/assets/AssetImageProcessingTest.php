@@ -6,6 +6,8 @@
  * @license   https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\components\assets;
 
 use humhub\components\assets\AssetImage;
@@ -38,7 +40,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
 
     protected function _after()
     {
-        if ($this->restoreDriver !== null) {
+        if ($this->restoreDriver instanceof \Closure) {
             ($this->restoreDriver)();
             $this->restoreDriver = null;
         }
@@ -48,7 +50,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         parent::_after();
     }
 
-    public function testUploadIsStoredWithinMasterOptionsOnItsFirstWrite()
+    public function testUploadIsStoredWithinMasterOptionsOnItsFirstWrite(): void
     {
         $image = $this->createAssetImage(['masterOptions' => ['maxWidth' => 100, 'maxHeight' => 50]]);
         $fs = $this->useRecordingFilesystem($image);
@@ -60,7 +62,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([100, 50], $this->getStoredSize($image));
     }
 
-    public function testUploadWithoutMasterOptionsIsStoredUnchanged()
+    public function testUploadWithoutMasterOptionsIsStoredUnchanged(): void
     {
         $image = $this->createAssetImage();
         $fs = $this->useRecordingFilesystem($image);
@@ -70,7 +72,24 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([[400, 200]], $fs->getWrittenSizes(self::FILE));
     }
 
-    public function testCropIsLimitedToTheImage()
+    public function testJpegWithPaddedIccProfileIsStoredAsPng(): void
+    {
+        // The GD driver drops the ICC profile of an image
+        if (!Image::getImagine() instanceof \Imagine\Imagick\Imagine) {
+            $this->markTestSkipped('Requires the Imagick driver.');
+        }
+
+        // E.g. a photo of a Samsung Galaxy phone uploaded as login background
+        $image = $this->createAssetImage(['file' => '/tests/asset-image-processing/test-image.png']);
+        $this->useRecordingFilesystem($image);
+
+        $image->setByFile(Yii::getAlias('@file/tests/codeception/_data/icc-profile-padded.jpg'));
+
+        $size = getimagesizefromstring($image->fs->read('/tests/asset-image-processing/test-image.png'));
+        $this->assertSame([40, 20, IMAGETYPE_PNG], [$size[0], $size[1], $size[2]]);
+    }
+
+    public function testCropIsLimitedToTheImage(): void
     {
         // The GD driver creates a crop of the requested size, also beyond the image (Imagick clips it)
         $this->useGdDriver();
@@ -90,7 +109,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([50, 100], $this->getStoredSize($image));
     }
 
-    public function testCropIsStoredWithinMasterOptions()
+    public function testCropIsStoredWithinMasterOptions(): void
     {
         $image = $this->createAssetImage(['masterOptions' => ['maxWidth' => 100, 'maxHeight' => 50]]);
         $this->useRecordingFilesystem($image);
@@ -108,7 +127,7 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         Image::$driver = [Image::DRIVER_GD2];
         Image::setImagine(null);
 
-        $this->restoreDriver = static function () use ($driver) {
+        $this->restoreDriver = static function () use ($driver): void {
             Image::$driver = $driver;
             Image::setImagine(null);
         };

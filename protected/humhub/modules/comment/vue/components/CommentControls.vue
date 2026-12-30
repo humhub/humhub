@@ -2,6 +2,7 @@
     <div class="comment-entry-loader float-end"></div>
     <DropdownMenu
         :toggle-aria-label="toggleMenuLabel"
+        ghost-toggle
         menu-id="comment.controls"
         :entries="entries"
         :context="{ comment }"
@@ -43,10 +44,8 @@
  * unchanged - now composed from the shared, core `DropdownMenu` component
  * (protected/humhub/vue/DropdownMenu.vue, resolved through the global Vue
  * component registry, same as `RichTextOutput`) rather
- * than repeating the nav/dropdown markup locally. `DropdownMenu`'s
- * `alignEnd`/`toggleClass` defaults already match what this component used
- * to hardcode (`dropdown-menu-end`, `nav-link dropdown-toggle`), so neither
- * prop needs to be passed explicitly here.
+ * than repeating the nav/dropdown markup locally. The toggle is the
+ * ghost icon button of the other ⋮ menus (docs/ui/context-menu.md).
  *
  * Edit/delete/admin-delete are purely emitted upward - CommentEntry owns the
  * actual mutation handling (edit mode, the delete modal, the delete request, ...).

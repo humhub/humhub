@@ -250,7 +250,7 @@ class NotificationSettingsApiCest
 
     public function testResetsEveryUserAsAdmin(ApiTester $I): void
     {
-        $I->wantTo('reset every user\'s notification settings as an administrator');
+        $I->wantTo("reset every user's notification settings as an administrator");
         Assert::assertSame([], (new NotificationSettingsService(User::findOne(['id' => 3])))->fromArray(['categories' => ['social' => ['email' => false]]]));
 
         $I->amLoggedInAs(1);

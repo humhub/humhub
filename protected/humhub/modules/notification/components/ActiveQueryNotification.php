@@ -99,8 +99,8 @@ class ActiveQueryNotification extends ActiveQuery
         } else {
             try {
                 $dt = new \DateTimeImmutable($dateTime);
-            } catch (\Exception) {
-                throw new \InvalidArgumentException("Invalid date time given: '{$dateTime}'");
+            } catch (\Exception $e) {
+                throw new \InvalidArgumentException("Invalid date time given: '{$dateTime}'", previous: $e);
             }
         }
 

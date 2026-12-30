@@ -49,9 +49,6 @@ class WallCreateContentFormContainer extends Widget
         ]);
     }
 
-    /**
-     * Get top sorted Form class
-     */
     public function getTopSortedFormClass(): ?string
     {
         $forms = [];
@@ -72,7 +69,7 @@ class WallCreateContentFormContainer extends Widget
             ];
         }
 
-        if (empty($forms)) {
+        if ($forms === []) {
             return null;
         }
 

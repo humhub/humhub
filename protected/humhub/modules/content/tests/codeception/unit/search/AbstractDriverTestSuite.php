@@ -45,7 +45,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         parent::_before();
     }
 
-    public function testKeywords()
+    public function testKeywords(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -72,7 +72,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(1, $this->getSearchResultByKeyword('Marabr*')->results);
     }
 
-    public function testShortKeywords()
+    public function testShortKeywords(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -87,7 +87,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
 
     }
 
-    public function testUrlKeywords()
+    public function testUrlKeywords(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -122,7 +122,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         return $this->searchDriver->search($request);
     }
 
-    public function testFilterDate()
+    public function testFilterDate(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -155,7 +155,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(2, $this->searchDriver->search($request)->results);
     }
 
-    public function testFilterTopics()
+    public function testFilterTopics(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -192,7 +192,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(1, $this->searchDriver->search($request)->results);
     }
 
-    public function testFilterContentType()
+    public function testFilterContentType(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -208,7 +208,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(2, $this->searchDriver->search($request)->results);
     }
 
-    public function testFilterAuthor()
+    public function testFilterAuthor(): void
     {
         $space = Space::findOne(['id' => 1]);
 
@@ -236,7 +236,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(4, $this->searchDriver->search($request)->results);
     }
 
-    public function testFilterBySpace()
+    public function testFilterBySpace(): void
     {
         $this->becomeUser('Admin');
 
@@ -279,7 +279,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(6, $this->searchDriver->search($request)->results);
     }
 
-    public function testOrderBy()
+    public function testOrderBy(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('User2');
@@ -320,7 +320,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         */
     }
 
-    public function testPagination()
+    public function testPagination(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -341,7 +341,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(1, $this->searchDriver->search($request)->results);
     }
 
-    public function testContentState()
+    public function testContentState(): void
     {
         $this->becomeUser('Admin');
 
@@ -365,7 +365,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(3, $this->getSearchResultByKeyword('TestState')->results);
     }
 
-    public function testContentVisibility()
+    public function testContentVisibility(): void
     {
         $this->becomeUser('Admin');
 
@@ -441,7 +441,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         ], $this->getObjectIds($results));
     }
 
-    public function testSubtitlesOfVideos()
+    public function testSubtitlesOfVideos(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -460,7 +460,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertCount(0, $this->getSearchResultByKeyword('Zebrafinkenlied')->results);
     }
 
-    public function testSubtitlesOfVideosInComments()
+    public function testSubtitlesOfVideosInComments(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -475,7 +475,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('nightingale')->results));
     }
 
-    public function testRecognizedTextOfImages()
+    public function testRecognizedTextOfImages(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');
@@ -488,7 +488,7 @@ abstract class AbstractDriverTestSuite extends HumHubDbTestCase
         $this->assertSame([$post->id], $this->getObjectIds($this->getSearchResultByKeyword('Kranichprojekt')->results));
     }
 
-    public function testTranscriptOfRecordings()
+    public function testTranscriptOfRecordings(): void
     {
         $space = Space::findOne(['id' => 1]);
         $this->becomeUser('Admin');

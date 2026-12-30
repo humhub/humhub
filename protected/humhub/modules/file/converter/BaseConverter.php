@@ -14,8 +14,6 @@ use humhub\modules\file\models\File;
 use yii\base\BaseObject;
 
 /**
- * BaseConverter
- *
  * @since 1.2
  * @author Luke
  */

@@ -52,7 +52,7 @@ return [
     'LDAP Attribute' => 'LDAP Атрибут',
     'Last login date of the user' => 'Дата останнього входу користувача',
     'Last name' => 'Прізвище',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Префікс посилання (наприклад, https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Префікс посилання (наприклад, {schemes})',
     'LinkedIn URL' => 'LinkedIn посилання',
     'Male' => 'Чоловік',
     'Markdown' => 'Markdown',

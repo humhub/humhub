@@ -195,7 +195,6 @@ class FilterableListTest extends HumHubDbTestCase
             'type' => 'select',
             'label' => 'Sort',
             'options' => [['value' => 'reverse', 'label' => 'Reverse']],
-            'placement' => 'primary',
         ], $definitions[1]);
         $this->assertSame([
             'key' => 'colour',
@@ -203,7 +202,6 @@ class FilterableListTest extends HumHubDbTestCase
             'label' => 'Colour',
             'options' => [['value' => 'red', 'label' => 'Red'], ['value' => 'yellow', 'label' => 'Yellow'], ['value' => 'green', 'label' => 'Green']],
             'multiple' => true,
-            'placement' => 'panel',
         ], $definitions[2]);
 
         $this->assertContains('secret', array_column((new FruitList())->definitions(new ListContext(purpose: 'market')), 'key'));
@@ -222,15 +220,14 @@ class FilterableListTest extends HumHubDbTestCase
             default: 'a',
             hidden: false,
             wide: true,
-            placement: FilterDefinition::PLACEMENT_PANEL,
             sortOrder: 5,
         );
 
         $this->assertSame(
-            ['key', 'type', 'label', 'placeholder', 'options', 'optionsUrl', 'multiple', 'custom', 'default', 'hidden', 'wide', 'placement'],
+            ['key', 'type', 'label', 'placeholder', 'options', 'optionsUrl', 'multiple', 'custom', 'default', 'hidden', 'wide'],
             array_keys($definition->withKey('status')->toArray()),
         );
-        $this->assertSame(['key' => 'q', 'type' => 'text', 'placement' => 'primary'], (new FilterDefinition('text'))->withKey('q')->toArray());
+        $this->assertSame(['key' => 'q', 'type' => 'text'], (new FilterDefinition('text'))->withKey('q')->toArray());
     }
 
     public function testDefinitionProps(): void
@@ -259,7 +256,7 @@ class FilterableListTest extends HumHubDbTestCase
     public function testRefusesAnInvalidDefinition(): void
     {
         $this->expectException(InvalidConfigException::class);
-        new FilterDefinition('select', placement: 'sidebar');
+        new FilterDefinition('');
     }
 
     public function testRefusesAReservedParameter(): void
@@ -321,7 +318,7 @@ class FruitList extends FilterableList
                 values: ['red' => 'Red', 'yellow' => 'Yellow', 'green' => 'Green'],
                 apply: static fn(ArrayListBuilder $list, array $colours): ArrayListBuilder => $list->filter(static fn(array $fruit): bool => in_array($fruit['colour'], $colours, true)),
                 multiple: true,
-                definition: ['type' => 'tags', 'label' => 'Colour', 'multiple' => true, 'placement' => 'panel', 'sortOrder' => 300],
+                definition: ['type' => 'tags', 'label' => 'Colour', 'multiple' => true, 'sortOrder' => 300],
             ),
             new BoolFilter('sweet', apply: static fn(ArrayListBuilder $list, bool $sweet): ArrayListBuilder => $list->filter(
                 static fn(array $fruit): bool => $fruit['sweet'] === $sweet,

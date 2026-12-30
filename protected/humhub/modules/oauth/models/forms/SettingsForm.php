@@ -166,7 +166,7 @@ class SettingsForm extends Model
 
     public function validatePatScopes(string $attribute): void
     {
-        if (!$this->canSetFullAccess() && in_array(ScopeRegistry::FULL, $this->$attribute, true)) {
+        if (!$this->canSetFullAccess() && in_array(ScopeRegistry::FULL, $this->{$attribute}, true)) {
             $this->addError($attribute, Yii::t('OauthModule.base', 'Only system administrators can change this.'));
         }
     }
@@ -174,7 +174,7 @@ class SettingsForm extends Model
     public function validateMaxPersonalAccessTokensPerUser(string $attribute): void
     {
         if (Module::instance()->isMaxPersonalAccessTokensPerUserConfigured()
-            && (int)$this->$attribute !== Module::instance()->getMaxPersonalAccessTokensPerUser()) {
+            && (int)$this->{$attribute} !== Module::instance()->getMaxPersonalAccessTokensPerUser()) {
             $this->addError($attribute, Yii::t('OauthModule.base', 'This is set in the configuration file.'));
         }
     }
@@ -248,10 +248,10 @@ class SettingsForm extends Model
             }
         }
         foreach (['allowApp', 'allowClients', 'allowPersonalAccessTokens', 'revokeOnPasswordChange'] as $name) {
-            $settings->set($name, (bool)$this->$name);
+            $settings->set($name, (bool)$this->{$name});
         }
         foreach (['patMaxLifetimeDays', 'refreshTokenLifetimeDays', 'grantMaxLifetimeDays'] as $name) {
-            $settings->set($name, (int)$this->$name);
+            $settings->set($name, (int)$this->{$name});
         }
         if (!Module::instance()->isMaxPersonalAccessTokensPerUserConfigured()) {
             $settings->set('maxPersonalAccessTokensPerUser', (int)$this->maxPersonalAccessTokensPerUser);
@@ -281,7 +281,7 @@ class SettingsForm extends Model
      */
     private function onlyRegistered(array $scopeIds): array
     {
-        return array_values(array_filter($scopeIds, static fn(string $id): bool => ScopeRegistry::has($id)));
+        return array_values(array_filter($scopeIds, ScopeRegistry::has(...)));
     }
 
     /**

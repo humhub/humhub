@@ -9,6 +9,7 @@
 namespace humhub\modules\user\components;
 
 use Exception;
+use humhub\components\Request as HumHubRequest;
 use Yii;
 use yii\db\Expression;
 use yii\web\DbSession;
@@ -30,6 +31,21 @@ class Session extends DbSession
      * @inheritdoc
      */
     public $sessionTable = self::TABLE;
+
+    /**
+     * @var string|null ID of the session this request read last
+     */
+    private ?string $readId = null;
+
+    /**
+     * @var string|null data of the session this request read last
+     */
+    private ?string $readData = null;
+
+    /**
+     * @var string|null data of the session a background request read, see writeSession()
+     */
+    private ?string $backgroundSessionData = null;
 
     /**
      * Returns all current logged in users.
@@ -69,12 +85,51 @@ class Session extends DbSession
     /**
      * @inheritdoc
      */
+    public function readSession($id)
+    {
+        $data = parent::readSession($id);
+
+        $this->readId = $id;
+        $this->readData = $data;
+        $this->backgroundSessionData = $this->isBackgroundRequest() && is_string($data) ? $data : null;
+
+        return $data;
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function set($key, $value)
+    {
+        if ($this->isBackgroundRequest() && $key === Yii::$app->user->authTimeoutParam) {
+            return;
+        }
+
+        parent::set($key, $value);
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function writeSession($id, $data)
     {
         // exception must be caught in session write handler
         // http://us.php.net/manual/en/function.session-set-save-handler.php
         try {
             $userId = Yii::$app->user->getIsGuest() ? null : (int)Yii::$app->user->id;
+
+            if ($this->isBackgroundRequest()) {
+                // Save polling state without extending expiry or overwriting newer session data.
+                if ($userId !== null && $this->backgroundSessionData !== null && $data !== $this->backgroundSessionData) {
+                    $this->db->createCommand()->update(
+                        $this->sessionTable,
+                        ['data' => $data],
+                        ['and', ['id' => $id, 'user_id' => $userId, 'data' => $this->backgroundSessionData], ['>', 'expire', time()]],
+                    )->execute();
+                }
+
+                return true;
+            }
 
             $hasLoginColumns = $this->hasLoginColumns();
             $row = (new Query())->select($hasLoginColumns ? ['id', 'user_id', 'user_agent'] : ['id', 'user_id'])
@@ -99,6 +154,17 @@ class Session extends DbSession
                 $fields['user_agent'] = $this->getUserAgent();
             }
 
+            // Sessions are not locked, so what this request read may be outdated by now. If it changed nothing, writing
+            // the data back would remove what a parallel request stored in the meantime: only renew the expiry.
+            if ($data !== '' && $id === $this->readId && $data === $this->readData) {
+                unset($fields['data']);
+                $this->db->createCommand()
+                    ->update($this->sessionTable, $fields, ['id' => $id])
+                    ->execute();
+
+                return true;
+            }
+
             // Atomic INSERT ... ON DUPLICATE KEY UPDATE: concurrent requests with the same (new or expired)
             // session ID must not fail with a duplicate key error, as an INSERT after the SELECT above would.
             $this->db->createCommand()
@@ -114,6 +180,14 @@ class Session extends DbSession
         }
 
         return true;
+    }
+
+    private function isBackgroundRequest(): bool
+    {
+        $request = Yii::$app->getRequest();
+
+        return $request instanceof HumHubRequest && $request->getIsBackgroundRequest()
+            && !Yii::$app->user->getHasRememberedLogin();
     }
 
     /**

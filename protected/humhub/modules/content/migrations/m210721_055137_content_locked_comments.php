@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m210721_055137_content_locked_comments
- */
 class m210721_055137_content_locked_comments extends Migration
 {
     /**

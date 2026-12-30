@@ -178,7 +178,7 @@ class UserFilterTest extends HumHubDbTestCase
 
         try {
             $list->build(['authorId' => '2'], $this->context(null));
-            $this->fail('a guest\'s person filter is refused');
+            $this->fail("a guest's person filter is refused");
         } catch (ListValidationException $e) {
             $this->assertSame(['authorId' => ['This filter is not available.']], $e->errors);
         }
@@ -212,8 +212,8 @@ class UserFilterTest extends HumHubDbTestCase
         $list = new UserFilterTestList();
 
         $this->assertSame([
-            ['key' => 'authorId', 'type' => 'user', 'label' => 'Author', 'placement' => 'primary'],
-            ['key' => 'userId', 'type' => 'user', 'label' => 'Person', 'placeholder' => 'Anyone', 'placement' => 'panel'],
+            ['key' => 'authorId', 'type' => 'user', 'label' => 'Author'],
+            ['key' => 'userId', 'type' => 'user', 'label' => 'Person', 'placeholder' => 'Anyone'],
         ], $list->definitions($this->context()));
 
         $this->assertNull((new UserFilter())->definition($this->context()), 'no definition without one');
@@ -287,7 +287,7 @@ class UserFilterTestList extends FilterableList
         return [
             // The type is the filter's, whatever the definition says.
             new UserFilter('authorId', column: 'content.created_by', definition: ['type' => 'select', 'label' => 'Author', 'sortOrder' => 100]),
-            new UserFilter(definition: ['placeholder' => 'Anyone', 'placement' => 'panel', 'sortOrder' => 200]),
+            new UserFilter(definition: ['placeholder' => 'Anyone', 'sortOrder' => 200]),
         ];
     }
 

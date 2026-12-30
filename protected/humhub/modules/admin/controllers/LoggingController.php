@@ -11,8 +11,10 @@ namespace humhub\modules\admin\controllers;
 use Yii;
 use humhub\modules\admin\models\forms\LogFilterForm;
 use humhub\modules\admin\components\Controller;
+use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\admin\permissions\SeeAdminInformation;
 use humhub\modules\admin\models\Log;
+use yii\web\ForbiddenHttpException;
 
 /**
  * LoggingController provides access to the database logging.
@@ -73,6 +75,12 @@ class LoggingController extends Controller
     public function actionFlush()
     {
         $this->forcePostRequest();
+
+        // Reading the log needs no more than the information permission, deleting it changes the system
+        if (!Yii::$app->user->can(ManageSettings::class)) {
+            throw new ForbiddenHttpException();
+        }
+
         Log::deleteAll();
 
         return $this->redirect(['index']);

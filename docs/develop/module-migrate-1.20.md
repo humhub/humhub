@@ -360,8 +360,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - `humhub\libs\StdClassConfig` keeps its configs in a `WeakMap`: a `StdClassConfigurable` (e.g. the file `Metadata`)
     is freed again when it is no longer used.
 - **The richtext draft backup is restored only onto the text it was typed on** (see
-  [Draft backup](concept-richtext.md#draft-backup)): in the same form (field `id`), on the same page and for the same
-  user; once the text has been saved, the draft is outdated. `humhub:content:afterSubmit` no longer resets drafts,
+  [Draft backup](concept-richtext.md#draft-backup)): in the same form (field `id` and input `name`), on the same
+  page and for the same user; once the text has been saved, the draft is outdated. `humhub:content:afterSubmit` no longer resets drafts,
   submitting the editor's form (`submit`, or a click on a `[type="submit"]`) does. A deliberate discard drops a draft: an emptied editor (`clear`) and the new `discardBackup` event on the editor's
   element, which inline edit forms (cancel and save) and a confirmed "Unsaved changes" question trigger. A module form
   with its own cancel action triggers it too: `$form.find('.humhub-ui-richtext').trigger('discardBackup')`.
@@ -480,11 +480,33 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   driver keeps each term one word or phrase of its `MATCH … AGAINST` expression: quotes inside a term become spaces,
   and a term with a `*` before its end is searched as a phrase.
 
-- **Delegated group and user management:**
-  - `humhub\modules\user\components\ActiveQueryUser::administrableBy($user)` no longer returns members of the
-    Administrators group unless `$user` is a system administrator, the rule the user administration already applies.
-    The approval page and its API use it; a module listing users with it for an admin action no longer offers system
-    administrators to delegated admins.
+- **Delegated group and user management** (see [Administration permissions](../admin/administration-permissions.md)):
+  - A delegated admin administrates only users whose administration permissions they hold: new
+    `humhub\modules\user\models\User::holdsAdminPermissionsOf(User $user)`, built on the new
+    `Group::grantsAdminPermissionsBeyond(User $user)` (the rule `Group::canManage()` already applied to groups;
+    *Create Public/Private Spaces* do not count). Editing, enabling, disabling, deleting and impersonating a user in
+    the admin user administration check it, as do the profile images (`ImageController::canEditProfileImage()`)
+    and the *Edit* entry of the profile's `HeaderControlsMenu`. A module with its own admin actions on users checks
+    it too:
+    `Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($user)`.
+  - `humhub\modules\user\components\ActiveQueryUser::administrableBy($user)` leaves out the users whose
+    administration permissions `$user` does not hold, members of the Administrators group included, unless `$user`
+    is a system administrator. The approval page and its API use it; a module listing users with it for an admin
+    action no longer offers these users to delegated admins.
+  - An impersonation lasts only as long as the impersonator may start it: new
+    `humhub\modules\user\components\Impersonation::check()`, called by `User::renewAuthStatus()` whenever the
+    identity is restored from the session, switches back to the impersonator or, when the impersonator's login was
+    revoked (disabled, new password, new auth key), logs out. The session marker holds a hash of the
+    impersonator's auth key, `getImpersonator()` returns `null` once it no longer matches; an impersonation
+    started before the update ends with a logout. While private content is hidden (`allowPrivateContentAccess = false`),
+    `live\Module::getLegitimateContentContainerIds()` returns all containers of the impersonated current user in the
+    public list, so activities and live events of private content are left out, the owner-only events of the
+    user's own container (new notifications) included.
+  - The actions of *Administration → Information* that change the system (run migrations, rebuild the search index,
+    clear the queue, flush the log) require *Manage Settings*; *Access Admin Information* alone is read only.
+  - A Space administrator can no longer block users who can manage all Spaces (*Manage Spaces*, system
+    administrators) from a Space (`ContentContainerBlockedUsers::validateUser()`), and
+    `ContentContainerActiveRecord::isBlockedForUser()` ignores a block stored before for them.
   - `humhub\modules\user\models\forms\EditGroupForm::canManageDefaultSpace()` now applies to every editor below
     system administrator: users with the *Manage Groups* permission, like group managers, may add or remove only
     default spaces they administer (`Space::isAdmin()`, which includes *Manage Spaces*).
@@ -513,6 +535,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `sabre/xml`, `sabre/uri`, `sabre/http` and `sabre/event`; a module requiring core 1.20 drops
   these from its own `composer.json`. A module's `vendor/autoload.php` registers in front of
   core's, so its copies would replace core's in every request, `/dav/` included.
+  A file node implements `humhub\modules\dav\components\LockableFile`: `canLock()` tells whether
+  the user may change the file. Without it the file cannot be locked, and Finder and Microsoft
+  Office do not write it.
   New: `file\models\File::setStoredFileByPath()` stores a new version from a path on the local
   disk, streamed (`setStoredFile()` with an `UploadedFile` stores only real HTTP uploads).
 
@@ -653,7 +678,8 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     screen readers ("Yes", "No"), instead of a disabled checkbox without a name. With `disabled = false` it
     still renders a checkbox, named by the column's label.
   - The icon-only links of `humhub\widgets\bootstrap\LinkPager` (first, previous, next, last page) carry
-    their name as visually hidden text.
+    their name as visually hidden text. Their icons are `chevron-left-pipe`, `chevron-left`, `chevron-right`
+    and `chevron-right-pipe`.
   - A CodeMirror field (`CodeMirrorInputWidget`) takes the label and the description of its textarea.
   - The profile fields on the "About" page are a description list (`<dl>`, the value a `<dd>` instead of
     a `div.field-value`).
@@ -1660,6 +1686,9 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
     markup. Needed because its root is hard-coded `.nav nav-pills preferences`, which
     `_nav.scss` fills with the primary colour and positions absolutely — correct for a
     content-controls menu, wrong for a labelled dropdown button.
+  - `DropdownMenu` grew `ghostToggle` and `ghostToggleClass` props: the ghost ⋮ icon button as the
+    toggle. Use `ghost-toggle` instead of `toggle-class="btn btn-ghost btn-icon-only"` with a
+    `dots-vertical` icon in the `toggle` slot; extra classes go into `ghost-toggle-class`.
   - **Fixed**: `_list.scss` no longer colours `a.dropdown-item` inside an `.hh-list` row. Its
     rule tied with `_nav.scss`'s menu-item colour (both 0,2,2) and won on import order, so a
     dropdown rendered inside a list was painted with the list's text colour on the menu's own
@@ -2697,6 +2726,24 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   theme that styled menus through the removed selectors restyles them through the
   `$dropdown-*` variables.
 
+- **The ⋮ of posts and comments is a ghost icon button** (see `docs/ui/context-menu.md`). The toggle
+  in `WallEntryControls`, the comment menu and `ContentControls.vue` is now
+  `a.btn.btn-ghost.btn-icon-only` with an `<i class="ti ti-dots-vertical">` in it, no longer an empty
+  `a.nav-link.dropdown-toggle` with the dots as `::after`. The wrapper
+  `ul.nav.nav-pills.preferences > li.nav-item.dropdown`, its position and the size (28px) are
+  unchanged; its colour is the ghost button's (`--bs-body-color`, was `--bs-secondary-color`).
+  - Scripts and tests that select the toggle by `.dropdown-toggle` (`.preferences .dropdown-toggle`,
+    `.wall-entry .dropdown-toggle`) use `.preferences .btn`, or
+    `.preferences [data-bs-toggle="dropdown"]`, which matches the markup of 1.19 too.
+  - Themes and modules that style the toggle through `.preferences .dropdown-toggle` or its `::after`
+    style `.preferences .btn-icon-only` (its `--bs-btn-*` variables, `--hh-btn-height`) and the `.ti`
+    in it. A rule for every `.ti` around the menu now reaches the dots as well.
+  - `ContentControls.vue`: the defaults of `toggleClass` and of the `toggle` slot changed accordingly;
+    a host that passes both is unaffected, one that passes only one of them now gets the other's new
+    default. The defaults of `DropdownMenu.vue` are unchanged.
+  - **Deprecated**: `.nav-link.dropdown-toggle` as the ⋮ in `.nav-pills.preferences`. Its CSS stays
+    until 1.21 for `PanelMenu` and modules that render this markup; render the button above instead.
+
 - **The legacy list group look applies inside `.left-navigation` and a module's `.panel` only** (the space and
   profile menus and other menus in a panel: rows as the section menu's, the accent bar, horizontal scrolling on small
   screens). A
@@ -3530,6 +3577,11 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   - `HForm` renders a sub form (`'type' => 'form'`) with `'collapsible' => true` as a group of an accordion
     (`ActiveForm::beginCollapsibleFields()`), closed unless `'open' => true`. A hidden field has no field container
     any more (`.mb-3.field-<id>`).
+  - `HForm` no longer writes the selection of a `checkboxlist` field back to the model when it renders it: the
+    model keeps its stored string (values joined with the field's `delimiter`), and the selection goes to the
+    input only. Code that reads the model after the form was rendered and expects an array now gets that string
+    (e.g. `explode(CheckboxList::MULTI_VALUE_DELIMITER, $profile->$field)`). Submitted values are still an array
+    until the model is saved.
 
 - **`AdminMenu` and `AccountMenu` are section menus** (`humhub\widgets\menu\SectionMenu`: a card with
   the area's title and a vertical `.nav`), no longer `LeftNavigation` panels. Their entries are
@@ -3673,3 +3725,12 @@ Breaking changes, new APIs and deprecations of the 1.20 release cycle.
   `/admin/information/database?migrate=1` and `/tour/tour/hide-panel` answer a GET with 405. A link to one of them
   posts (e.g. `data-method="post"`). After saving the mail server settings, `/admin/setting/mailing-server` redirects
   with 307, so the browser repeats the POST request to `mailing-server-test`.
+
+- **Tests run on PHPUnit 11** (was 9.6), with `codeception/module-webdriver` 4, `codeception/verify` 3 and
+  `symfony/browser-kit` 7.4. For a module with its own tests:
+  - `codeception/specify` is no longer installed, as it does not support PHPUnit 10 and later. Remove
+    `use Codeception\Specify;` and the `use Specify;` trait from the test classes; a `$this->specify()` block becomes a
+    test method of its own.
+  - Data providers are `public static` methods.
+  - A test class can't have methods of its own named like the final ones of `TestCase`, e.g. `name()` and `output()`.
+  - `$this->getName(false)` is now `$this->name()`, and `$this->markTestSkipped()` replaces throwing `SkippedTestError`.

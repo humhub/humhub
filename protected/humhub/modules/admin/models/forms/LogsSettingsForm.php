@@ -6,8 +6,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * LogsSettingsForm
- *
  * @property-read array $options
  *
  * @since 1.2

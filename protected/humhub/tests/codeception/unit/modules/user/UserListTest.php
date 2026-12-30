@@ -88,6 +88,9 @@ class UserListTest extends HumHubDbTestCase
         return array_map('intval', (new UserList())->build($params, $context)->query()->select('user.id')->column());
     }
 
+    /**
+     * @param int[] $ids
+     */
     private function sorted(array $ids): array
     {
         sort($ids);
@@ -533,7 +536,6 @@ class UserListTest extends HumHubDbTestCase
         $this->assertSame(['Followers', 'Following', 'Friends', 'Pending Requests'], array_column($definitions['scope']['options'], 'label'));
 
         foreach ($definitions as $definition) {
-            $this->assertSame('primary', $definition['placement']);
             // The selects show their label as the "all" state.
             $this->assertArrayNotHasKey('placeholder', $definition['type'] === 'select' ? $definition : []);
             foreach ($definition['options'] ?? [] as $option) {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\admin;
 
 use humhub\modules\admin\models\forms\SpaceSettingsForm;
@@ -59,7 +61,7 @@ class SpaceSettingsFormTest extends HumHubDbTestCase
         $this->assertSame(Content::VISIBILITY_PUBLIC, $form->defaultContentVisibility);
     }
 
-    public function testVisibleSpaceCanBeAddedAsDefaultSpace()
+    public function testVisibleSpaceCanBeAddedAsDefaultSpace(): void
     {
         // Space 1 is visible to registered users and not a default space
         $this->becomeUser('User2');
@@ -70,7 +72,7 @@ class SpaceSettingsFormTest extends HumHubDbTestCase
         $this->assertEquals(1, Space::findOne(['id' => 1])->auto_add_new_members);
     }
 
-    public function testInvisibleSpaceCannotBeAddedAsDefaultSpace()
+    public function testInvisibleSpaceCannotBeAddedAsDefaultSpace(): void
     {
         // Space 5 is private and User2 is not a member
         $this->becomeUser('User2');
@@ -83,7 +85,7 @@ class SpaceSettingsFormTest extends HumHubDbTestCase
         $this->assertEquals(0, Space::findOne(['id' => 5])->auto_add_new_members);
     }
 
-    public function testInvisibleSpaceCannotBeAddedInANestedList()
+    public function testInvisibleSpaceCannotBeAddedInANestedList(): void
     {
         $this->becomeUser('User2');
         Space::findOne(['id' => 5])->updateAttributes(['auto_add_new_members' => 0]);
@@ -93,7 +95,7 @@ class SpaceSettingsFormTest extends HumHubDbTestCase
         $this->assertEquals(0, Space::findOne(['id' => 5])->auto_add_new_members);
     }
 
-    public function testInvisibleDefaultSpaceCanBeKeptAndRemoved()
+    public function testInvisibleDefaultSpaceCanBeKeptAndRemoved(): void
     {
         // Space 5 is private, already a default space, and User2 is not a member
         $this->becomeUser('User2');
@@ -107,7 +109,7 @@ class SpaceSettingsFormTest extends HumHubDbTestCase
         $this->assertEquals(0, Space::findOne(['id' => 5])->auto_add_new_members);
     }
 
-    public function testSystemAdminCanAddPrivateSpaceAsDefaultSpace()
+    public function testSystemAdminCanAddPrivateSpaceAsDefaultSpace(): void
     {
         // AdminNotMember is a system administrator and not a member of the private Space 5
         $this->becomeUser('AdminNotMember');

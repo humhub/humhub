@@ -14,7 +14,6 @@ namespace tests\codeception\unit\modules\content;
 use Yii;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\content\models\Content;
@@ -27,7 +26,6 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
      *  - The user is granted the managePermission set by the model record class
      *  - The user meets the additional condition implemented by the model records class own `canEdit()` function.
      */
-    use Specify;
 
     public $privatePost;
     public $publicPost;
@@ -60,7 +58,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->publicPost->save();
     }
 
-    public function testOwnerPermissions()
+    public function testOwnerPermissions(): void
     {
         $this->assertTrue($this->privatePost->content->canView());
         $this->assertTrue($this->privatePost->content->canEdit());
@@ -76,7 +74,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->assertTrue($this->publicPost->content->canEdit());
     }
 
-    public function testModeratorPermission()
+    public function testModeratorPermission(): void
     {
         $user2 = User::findOne(['id' => 3]);
         $this->assertTrue($this->privatePost->content->canView($user2));
@@ -101,7 +99,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->assertTrue($this->privatePost->content->canEdit());
     }
 
-    public function testMemberPermission()
+    public function testMemberPermission(): void
     {
         $user1 = User::findOne(['id' => 2]);
         $this->assertTrue($this->privatePost->content->canView($user1));
@@ -126,7 +124,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->privatePost->content->canEdit());
     }
 
-    public function testUserPermission()
+    public function testUserPermission(): void
     {
         $user3 = User::findOne(['id' => 4]);
         $this->assertFalse($this->privatePost->content->canView($user3));
@@ -152,7 +150,7 @@ class SpaceContentPermissionTest extends HumHubDbTestCase
 
     }
 
-    public function testGuestPermission()
+    public function testGuestPermission(): void
     {
 
         // Disable guest access

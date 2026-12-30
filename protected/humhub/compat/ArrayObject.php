@@ -51,8 +51,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
     protected $protectedProperties;
 
     /**
-     * Constructor
-     *
      * @param array $storage
      * @param int $flags
      * @param string $iteratorClass
@@ -79,7 +77,7 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
             throw new InvalidArgumentException('$key is a protected property, use a different key');
         }
 
-        return isset($this->$key);
+        return isset($this->{$key});
     }
 
     /**
@@ -97,7 +95,7 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
         if (in_array($key, $this->protectedProperties)) {
             throw new InvalidArgumentException('$key is a protected property, use a different key');
         }
-        $this->$key = $value;
+        $this->{$key} = $value;
         return null;
     }
 
@@ -115,7 +113,7 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
         if (in_array($key, $this->protectedProperties)) {
             throw new InvalidArgumentException('$key is a protected property, use a different key');
         }
-        unset($this->$key);
+        unset($this->{$key});
         return null;
     }
 
@@ -137,7 +135,7 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
             throw new InvalidArgumentException('$key is a protected property, use a different key');
         }
 
-        return $this->$key;
+        return $this->{$key};
     }
 
     /**

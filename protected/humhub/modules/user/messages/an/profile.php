@@ -67,7 +67,7 @@ return [
     'Invalid!' => '',
     'LDAP Attribute' => '',
     'Last login date of the user' => '',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => '',
+    'Link Prefix (e.g. {schemes})' => '',
     'Markdown' => '',
     'Mastodon URL' => '',
     'Maximum length' => '',

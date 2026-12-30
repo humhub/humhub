@@ -905,7 +905,7 @@ class SelfTest
     }
 
     /**
-     * @return array
+     * @return array<string, array<string, string>>
      */
     public static function getSupportedDatabaseDrivers()
     {
@@ -1061,7 +1061,7 @@ class SelfTest
                 }
             }
 
-            if (empty($foundLegacyConfigKeys)) {
+            if ($foundLegacyConfigKeys === []) {
                 $checks[] = [
                     'title' => $title,
                     'state' => 'OK',

@@ -215,9 +215,6 @@ class Membership extends ActiveRecord
         parent::afterDelete();
     }
 
-    /**
-     * Update last visit
-     */
     public function updateLastVisit()
     {
         $this->last_visit = date('Y-m-d G:i:s');

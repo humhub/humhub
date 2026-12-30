@@ -2,9 +2,6 @@
 
 use humhub\components\Migration;
 
-/**
- * Class m210310_103412_fix_hash
- */
 class m210310_103412_fix_hash extends Migration
 {
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace activity\unit;
 
-use Codeception\Specify;
 use humhub\modules\activity\components\MailSummary;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\services\ActivityListService;
@@ -19,9 +18,7 @@ use tests\codeception\_support\HumHubDbTestCase;
 
 class ActivityQueryTest extends HumHubDbTestCase
 {
-    use Specify;
-
-    public function testActivitiesOfBlockedUsersAreExcluded()
+    public function testActivitiesOfBlockedUsersAreExcluded(): void
     {
         $space = Space::findOne(['id' => 3]); // Admin, User1 and User2 are members
         $blockedUser = User::findOne(['username' => 'User1']);
@@ -53,7 +50,7 @@ class ActivityQueryTest extends HumHubDbTestCase
         }
     }
 
-    public function testBlockedUserIsNotNamedInGroupedActivity()
+    public function testBlockedUserIsNotNamedInGroupedActivity(): void
     {
         $post = Post::findOne(['id' => 1]);
         $blockedUser = User::findOne(['username' => 'User1']);
@@ -78,7 +75,7 @@ class ActivityQueryTest extends HumHubDbTestCase
                 ->one();
             $entry = ActivityManager::load($record);
 
-            $this->assertEquals(2, $entry->groupCount);
+            $this->assertSame(2, $entry->groupCount);
             $this->assertNotContains($blockedUser->id, array_map(
                 static fn(User $user) => $user->id,
                 $entry->getGroupingService()->getOtherGroupedUsers($reader),

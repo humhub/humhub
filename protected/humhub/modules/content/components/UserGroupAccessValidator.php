@@ -96,11 +96,11 @@ class UserGroupAccessValidator extends ActionAccessValidator
     {
         $userGroupLevelArr = $this->getUserGroupLevels();
 
-        if (!in_array($userGroup, $userGroupLevelArr)) {
+        if (!in_array($userGroup, $userGroupLevelArr, true)) {
             return PHP_INT_MAX;
         }
 
-        return array_search($userGroup, $userGroupLevelArr);
+        return array_search($userGroup, $userGroupLevelArr, true);
     }
 
     /**

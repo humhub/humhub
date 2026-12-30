@@ -472,8 +472,6 @@ class Migration extends \yii\db\Migration
     }
 
     /**
-     * Renames a class
-     *
      * This is often required because some classes are also stored in the database,
      * e.g. for polymorphic relations.
      *
@@ -601,9 +599,7 @@ class Migration extends \yii\db\Migration
      */
     protected function getReferenceCollation(): ?string
     {
-        return Yii::$app->runtimeCache->getOrSet(__METHOD__, function (): ?string {
-            return $this->getTableCollation('user');
-        });
+        return Yii::$app->runtimeCache->getOrSet(__METHOD__, fn(): ?string => $this->getTableCollation('user'));
     }
 
     /**
@@ -778,7 +774,7 @@ class Migration extends \yii\db\Migration
         }
 
         // enclose keys in curly brackets
-        $params = array_combine(array_map(static fn($key): string => "{{$key}}", array_keys($params)), $params);
+        $params = array_combine(array_map(static fn(int|string $key): string => "{{$key}}", array_keys($params)), $params);
 
         // replace "{key}" with "value"
         return strtr($message, $params);

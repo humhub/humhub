@@ -118,7 +118,7 @@ class CspReport
             . json_encode($this->report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
         // The report quotes the policy, and with it the nonce of the reporting session
-        $message = preg_replace('/\'nonce-[^\']*\'/', "'nonce-xxxxxxxxxxxxxxxxxxxxxxxx'", $message);
+        $message = preg_replace("/'nonce-[^']*'/", "'nonce-xxxxxxxxxxxxxxxxxxxxxxxx'", $message);
 
         if ($this->isReportOnly()) {
             Yii::warning($message, self::LOG_CATEGORY);

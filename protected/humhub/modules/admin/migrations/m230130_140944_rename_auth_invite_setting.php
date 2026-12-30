@@ -3,9 +3,6 @@
 use humhub\modules\user\Module;
 use yii\db\Migration;
 
-/**
- * Class m230130_140944_rename_auth_invite_setting
- */
 class m230130_140944_rename_auth_invite_setting extends Migration
 {
     /**

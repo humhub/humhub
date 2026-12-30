@@ -99,7 +99,7 @@ class MailInviteCest
         $I->see('Dashboard');
     }
 
-    public function testInviteByMailDeniedWhenOnlyInviteByLinkIsAllowed(FunctionalTester $I)
+    public function testInviteByMailDeniedWhenOnlyInviteByLinkIsAllowed(FunctionalTester $I): void
     {
         $I->wantTo('ensure that users cannot invite by mail when only the invite by link is allowed');
 

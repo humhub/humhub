@@ -7,8 +7,8 @@
 
 A row of filter fields above a list, board, grid or table: a search field plus select, picker and
 date filters. All fields have the same height and look, and they **apply immediately**: there is
-no submit button. A clear-all button resets everything. On narrow widths the bar folds behind a
-filter button.
+no submit button. A clear-all button resets everything. The bar takes one row: what doesn't
+fit folds behind a filter button.
 
 Use it in a [Page Header](page-header.md) or in the header of a [Data Table](data-table.md).
 Don't use it for forms that are submitted; use normal form fields there.
@@ -47,14 +47,16 @@ filter type.
   The owner reloads the list.
 - **URL sync:** applied values are mirrored into the page URL, so a filtered list can be bookmarked
   and shared and survives a reload.
-- **Equal cells:** filters share the row in equal widths, with 4 → 2 → 1 per row depending on the
+- **Equal cells:** filters share a row in equal widths, with 4 → 2 → 1 per row depending on the
   bar's own width (see Mobile).
 - **Clear all** resets every filter to its default and keeps fixed context such as the current
   space.
 - **Selects** open their option list in an overlay that is never clipped by the card. On a phone
   it opens above the on-screen keyboard.
-- **Optional filter panel** (core extension, not in the prototype): rarely used filters can sit in
-  a panel below the row. A labelled "Filters" toggle with a count of set panel filters opens it.
+- **One row:** filters that don't fit the first row fold behind a "More filters" button at the end
+  of the row ("Filters" beside the search field alone). It shows how many of the filters behind it
+  are set, and expands the bar in place. The filters keep their order, so put the most relevant ones
+  first (`sortOrder`). A bar whose filters fit one row has no button.
 
 ![Filter bar at different widths](images/filter-bar-responsive.svg)
 
@@ -65,12 +67,13 @@ the same way in a narrow content column as it does on a phone.
 
 | Bar width | Filters per row | Folded |
 |---|---|---|
-| > 1000px | 4 | no |
-| 571–1000px | 2 | no |
-| ≤ 570px | 1 | yes: search + filter button |
+| > 1000px | 4 | what doesn't fit the first row, behind "More filters" |
+| 571–1000px | 2 | what doesn't fit the first row, behind "More filters" |
+| ≤ 570px | 1 | everything but the search, behind the filter button (funnel) |
 
 - **Folded:** only the search field and the filter button (funnel) are visible. The button is
-  accent-tinted while it is open or while filters are set. Clear all moves next to it.
+  accent-tinted while it is open and shows how many filters behind it are set. Clear all
+  moves next to it.
 - **Open:** the button expands the bar in place with a height animation (about 300ms), and each
   filter takes a full row.
 
@@ -79,7 +82,10 @@ the same way in a narrow content column as it does on a phone.
 - The bar is a `<form role="search">` that is never submitted.
 - Every field has an accessible name. The placeholder is not the only label: either a visually
   hidden label or `aria-label`.
-- Filter button: `aria-expanded` and `aria-controls`, labelled "Show filters" / "Hide filters".
+- Filter button: `aria-expanded` and `aria-controls`; as a funnel icon labelled "Show filters" /
+  "Hide filters", else by its text. The count of set filters is part of its name. It directly
+  precedes the filters it reveals and stays in place when pressed; focus inside a filter that folds
+  away goes to it.
 - Clear all is only in the tab order while it is visible. It is labelled "Clear filters".
 - Pickers follow the WAI-ARIA combobox pattern.
 - Reduced motion: no height or slide animations.
@@ -110,9 +116,8 @@ look of [Form Fields](form-fields.md). Class names and SCSS follow [Styling with
 | `.filter-bar` | The component and the container for the container queries |
 | `.filter-bar-body` | The row of items |
 | `.filter-bar-item` | One cell, with the type as modifier (`.filter-bar-item-text`, `-select`, `-picker`, `-tags`, `-checkbox`, `-daterange`); `.filter-bar-item-wide` takes a full row |
-| `.filter-bar-toggle` | The filter button (funnel) when folded, `.filter-bar-toggle-labeled` with a panel; `.is-active` while filters are set |
-| `.filter-bar-count` | The number of set panel filters on the toggle |
-| `.filter-bar-panel` | Extra filters behind a labelled toggle |
+| `.filter-bar-toggle` | The filter button that ends the row ("More filters"; a funnel icon on narrow widths); `.is-active` while open. The filters it reveals carry `data-filter-bar-extra` |
+| `.filter-bar-count` | The number of set filters behind the button |
 | `.filter-bar-clear` | Clear all |
 | `.search-field`, `-icon`, `-input` | The search field with the magnifier inside |
 | `.select-menu`, `.picker` | Selects and pickers, see [Select & Pickers](select-pickers.md) |
@@ -128,8 +133,7 @@ look of [Form Fields](form-fields.md). Class names and SCSS follow [Styling with
   field, the select menu, the picker and the record filters.
 - **Sass variables:** `$filter-bar-gap`, `$filter-bar-padding` (both `$spacer * .5`),
   `$filter-bar-item-width` (256px, the cell's flex basis), `$filter-bar-collapse-width` (570px),
-  `$filter-bar-icon-size` (`$font-size-lg`). The row height (`$filter-bar-row-height`) is derived
-  from `$input-*` and `$btn-*`, so the folded bar always fits one field or button.
+  `$filter-bar-icon-size` (`$font-size-lg`).
 
 ## Implementation in core
 

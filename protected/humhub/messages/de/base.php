@@ -225,6 +225,7 @@ return [
     '{nFormatted}B' => '{nFormatted} Mrd.',
     '{nFormatted}K' => '{nFormatted} Tsd.',
     '{nFormatted}M' => '{nFormatted} Mio.',
+    'More filters' => '',
     'More tabs' => '',
     'Your browser is outdated, so parts of this site do not work. Please update it or use another browser.' => '',
 ];

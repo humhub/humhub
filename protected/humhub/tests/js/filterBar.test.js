@@ -250,7 +250,6 @@ describe('FilterBar', () => {
         expect(clear.attributes('data-bs-toggle')).toBe('tooltip');
         expect(clear.attributes('data-bs-title')).toBe('Clear all filters');
         expect(clear.attributes('title')).toBeUndefined();
-        expect(clear.attributes('data-filter-bar-keep')).toBeDefined();
         await clear.trigger('click');
         await flushPromises();
 
@@ -318,46 +317,187 @@ describe('FilterBar', () => {
         expect(window.location.search).toBe('?q=outside');
     });
 
-    it('keeps the search field and collapses the other filters behind a funnel toggle', async () => {
-        const wrapper = mountBar();
-        const items = wrapper.findAll('.filter-bar-item');
+    // jsdom has no layout: the bar's width, 256px per filter, 120px for the toggle, 8px gaps and
+    // 48px for the clear X, as the stylesheet would give them.
+    describe('one row', () => {
+        let barWidth;
+        let compact;
+        let resize;
+        const rowFilters = ['q', 'a', 'b', 'c', 'd'].map((key) => ({ key, type: key === 'q' ? 'text' : 'checkbox', label: key }));
+        const mountRow = (props = {}) => mount(FilterBar, { props: { filters: rowFilters, ...props }, attachTo: document.body });
+        const keys = (wrapper, extra) => wrapper.findAll('.filter-bar-item')
+            .filter((item) => (item.attributes('data-filter-bar-extra') !== undefined) === extra)
+            .map((item) => item.attributes('data-filter-bar-key'));
+        const toggleOf = (wrapper) => wrapper.find('.filter-bar-toggle');
+        const resizeTo = async (width, narrow = false) => {
+            barWidth = width;
+            compact = narrow;
+            resize();
+            await flushPromises();
+        };
 
-        expect(items[0].attributes('data-filter-bar-keep')).toBeDefined();
-        expect(items.slice(1).every((item) => item.attributes('data-filter-bar-keep') === undefined)).toBe(true);
+        beforeEach(() => {
+            barWidth = 800;
+            compact = false;
+            const computed = window.getComputedStyle.bind(window);
+            vi.stubGlobal('ResizeObserver', class {
+                constructor(callback) {
+                    resize = callback;
+                }
+                observe() {}
+                disconnect() {}
+            });
+            vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => barWidth);
+            vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}]);
+            vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+                return { left: 0, top: 0, height: 40, width: this.classList.contains('filter-bar-toggle') ? 120 : 256 };
+            });
+            vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+                if (element.classList?.contains('filter-bar-body')) {
+                    return { columnGap: '8px', paddingLeft: '0', paddingRight: '0', getPropertyValue: () => (compact ? '1' : '') };
+                }
+                return element.classList?.contains('filter-bar-toggle') ? { marginInlineEnd: '48px' } : computed(element, pseudo);
+            });
+        });
 
-        // The toggle follows the kept search field.
-        const toggle = wrapper.find('.filter-bar-toggle');
-        expect(toggle.element.previousElementSibling).toBe(items[0].element);
-        expect(toggle.attributes('aria-expanded')).toBe('false');
-        expect(toggle.attributes('aria-controls')).toBe(wrapper.find('form').attributes('id'));
-        expect(toggle.attributes('aria-label')).toBe('Show filters');
+        afterEach(() => {
+            vi.restoreAllMocks();
+            vi.unstubAllGlobals();
+            document.body.innerHTML = '';
+        });
 
-        // jsdom has no stylesheet, so the toggle counts as shown - the bar "collapses".
-        await toggle.trigger('click');
-        expect(wrapper.find('form').classes()).toContain('is-open');
-        expect(toggle.attributes('aria-expanded')).toBe('true');
-        expect(toggle.attributes('aria-label')).toBe('Hide filters');
-        expect(toggle.attributes('data-bs-toggle')).toBe('tooltip');
-        expect(toggle.attributes('data-bs-title')).toBe('Hide filters');
-        expect(toggle.classes()).toContain('is-active');
+        it('folds the filters that do not fit behind "More filters", which ends the row', async () => {
+            const wrapper = mountRow();
+            await flushPromises();
 
-        await toggle.trigger('click');
-        expect(wrapper.find('form').classes()).not.toContain('is-open');
-    });
+            // 800 - (120 + 48) leaves room for two filters of 264.
+            expect(keys(wrapper, false)).toEqual(['q', 'a']);
+            expect(keys(wrapper, true)).toEqual(['b', 'c', 'd']);
 
-    it('ignores the toggle while the bar does not collapse', async () => {
-        const wrapper = mountBar();
-        const toggle = wrapper.find('.filter-bar-toggle');
-        toggle.element.style.display = 'none';
+            const toggle = toggleOf(wrapper);
+            expect(toggle.element.previousElementSibling.dataset.filterBarKey).toBe('a');
+            expect(toggle.element.nextElementSibling.classList).toContain('filter-bar-break');
+            expect(toggle.element.nextElementSibling.nextElementSibling.dataset.filterBarKey).toBe('b');
+            expect(toggle.classes()).not.toContain('is-unused');
+            expect(toggle.find('.filter-bar-toggle-label').text()).toBe('More filters');
+            expect(toggle.attributes('aria-expanded')).toBe('false');
+            expect(toggle.attributes('aria-controls')).toBe(wrapper.find('form').attributes('id'));
+            // Named by its text: no label or tooltip saying something else (WCAG 2.5.3)
+            expect(toggle.attributes('aria-label')).toBeUndefined();
+            expect(toggle.attributes('data-bs-title')).toBeUndefined();
 
-        await toggle.trigger('click');
-        expect(wrapper.find('form').classes()).not.toContain('is-open');
-    });
+            await toggle.trigger('click');
+            expect(wrapper.find('form').classes()).toContain('is-open');
+            expect(toggle.attributes('aria-expanded')).toBe('true');
+            expect(toggle.attributes('data-bs-title')).toBeUndefined();
 
-    it('renders no toggle when there is nothing to collapse', () => {
-        const wrapper = mountBar({ q: '' }, { props: { filters: [filters[0]] } });
+            await toggle.trigger('click');
+            expect(wrapper.find('form').classes()).not.toContain('is-open');
+        });
 
-        expect(wrapper.find('.filter-bar-toggle').exists()).toBe(false);
+        it('has no toggle in use while every filter fits', async () => {
+            barWidth = 5 * 264 - 8;
+            const wrapper = mountRow();
+            await flushPromises();
+            expect(keys(wrapper, true)).toEqual([]);
+            expect(toggleOf(wrapper).classes()).toContain('is-unused');
+
+            await resizeTo(barWidth - 1);
+            expect(keys(wrapper, true)).toEqual(['d']);
+        });
+
+        it('renders no toggle with a search field only', () => {
+            expect(toggleOf(mountRow({ filters: [rowFilters[0]] })).exists()).toBe(false);
+        });
+
+        it('keeps the search field wherever it stands, and is labelled "Filters" beside it alone', async () => {
+            const wrapper = mountRow({ filters: [rowFilters[1], rowFilters[0], rowFilters[2]] });
+            await resizeTo(600);
+
+            expect(keys(wrapper, false)).toEqual(['q']);
+            expect(keys(wrapper, true)).toEqual(['a', 'b']);
+            expect(toggleOf(wrapper).find('.filter-bar-toggle-label').text()).toBe('Filters');
+        });
+
+        it('keeps only the search field on narrow widths, behind a funnel named by a tooltip', async () => {
+            const wrapper = mountRow();
+            await resizeTo(400, true);
+
+            expect(keys(wrapper, false)).toEqual(['q']);
+            const toggle = toggleOf(wrapper);
+            expect(toggle.element.previousElementSibling.dataset.filterBarKey).toBe('q');
+            expect(toggle.attributes('aria-label')).toBe('Show filters');
+
+            await toggle.trigger('click');
+            expect(toggle.attributes('aria-label')).toBe('Hide filters');
+            expect(toggle.attributes('data-bs-toggle')).toBe('tooltip');
+            expect(toggle.attributes('data-bs-title')).toBe('Hide filters');
+            expect(toggle.classes()).toContain('is-active');
+        });
+
+        it('counts the set filters behind the toggle', async () => {
+            window.history.replaceState(null, '', '/directory?a=1&b=1&d=1');
+            const wrapper = mountRow();
+            await flushPromises();
+            const toggle = toggleOf(wrapper);
+
+            expect(wrapper.find('form').classes()).not.toContain('is-open');
+            expect(toggle.find('.filter-bar-count').text()).toBe('2');
+            expect(toggle.find('.visually-hidden').text()).toBe('2 active');
+
+            await resizeTo(400, true);
+            expect(toggle.find('.filter-bar-count').text()).toBe('3');
+            expect(toggle.attributes('aria-label')).toBe('Show filters, 3 active');
+
+            // Open too, so the toggle keeps its width.
+            await toggle.trigger('click');
+            expect(toggle.attributes('aria-label')).toBe('Hide filters, 3 active');
+
+            await wrapper.find('.filter-bar-clear').trigger('click');
+            expect(toggle.find('.filter-bar-count').classes()).toContain('is-empty');
+            expect(toggle.attributes('aria-label')).toBe('Hide filters');
+        });
+
+        it('measures again when the filters change, and closes once everything fits', async () => {
+            const wrapper = mountRow();
+            await flushPromises();
+            await toggleOf(wrapper).trigger('click');
+
+            // Not while the height animates, but once it has settled.
+            await new Promise((resolve) => setTimeout(resolve, 350));
+            await wrapper.setProps({ filters: rowFilters.slice(0, 3) });
+            await flushPromises();
+            expect(keys(wrapper, true)).toEqual([]);
+            expect(wrapper.find('form').classes()).not.toContain('is-open');
+
+            await wrapper.setProps({ filters: rowFilters });
+            await flushPromises();
+            expect(keys(wrapper, true)).toEqual(['b', 'c', 'd']);
+        });
+
+        it('moves the focus from a filter that folds away to the toggle', async () => {
+            const wrapper = mountRow();
+            await flushPromises();
+            const toggle = toggleOf(wrapper);
+            await toggle.trigger('click');
+            wrapper.find('[data-filter-bar-key="c"] input').element.focus();
+
+            await toggle.trigger('click');
+            expect(document.activeElement).toBe(toggle.element);
+        });
+
+        it('keeps the focus of a filter moved past the toggle by a resize', async () => {
+            const wrapper = mountRow();
+            await flushPromises();
+            await toggleOf(wrapper).trigger('click');
+            await new Promise((resolve) => setTimeout(resolve, 350));
+            const input = wrapper.find('[data-filter-bar-key="b"] input').element;
+            input.focus();
+
+            await resizeTo(1100);
+            expect(keys(wrapper, false)).toEqual(['q', 'a', 'b']);
+            expect(document.activeElement).toBe(input);
+        });
     });
 
     it('reloads every filter with an optionsUrl through reloadOptions()', async () => {
@@ -450,115 +590,6 @@ describe('FilterBar', () => {
 
             expect(wrapper.find('em').text()).toBe('slot');
             expect(wrapper.find('.status-filter').exists()).toBe(false);
-        });
-    });
-
-    describe('panel', () => {
-        const panelFilters = [
-            { key: 'q', type: 'text', label: 'Search' },
-            { key: 'sort', type: 'tags', default: 'name', options: [{ value: 'name', label: 'Name' }, { value: 'new', label: 'Newest' }] },
-            { key: 'mine', type: 'checkbox', label: 'Mine', placement: 'panel' },
-            { key: 'status', type: 'tags', multiple: true, label: 'Status', placement: 'panel', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] },
-        ];
-        const panelValues = () => ({ q: '', sort: 'name', mine: false, status: [] });
-        const mountPanel = (modelValue = panelValues(), props = {}) => mount(FilterBar, {
-            props: { filters: panelFilters, modelValue, ...props },
-            attachTo: document.body,
-        });
-
-        it('renders the panel filters in a closed panel behind a "Filters" toggle', () => {
-            const wrapper = mountPanel();
-            const panel = wrapper.find('.filter-bar-panel');
-            const toggle = wrapper.find('.filter-bar-toggle');
-
-            expect(panel.findAll('.filter-bar-item').map((item) => item.classes()).map((c) => c[1])).toEqual(['filter-bar-item-checkbox', 'filter-bar-item-tags']);
-            expect(panel.attributes('role')).toBe('group');
-            expect(panel.attributes('aria-label')).toBe('Filters');
-            expect(wrapper.find('form').classes()).toContain('has-panel');
-            expect(wrapper.find('form').classes()).not.toContain('is-open');
-
-            expect(toggle.classes()).toContain('filter-bar-toggle-labeled');
-            expect(toggle.text()).toBe('Filters');
-            expect(toggle.attributes('aria-controls')).toBe(panel.attributes('id'));
-            expect(toggle.attributes('aria-expanded')).toBe('false');
-            expect(toggle.attributes('aria-label')).toBeUndefined();
-            // The toggle follows the search field, as without a panel.
-            expect(toggle.element.previousElementSibling.classList.contains('filter-bar-item-text')).toBe(true);
-            wrapper.unmount();
-        });
-
-        it('opens and closes the panel with the toggle, whatever the width', async () => {
-            const wrapper = mountPanel();
-            const toggle = wrapper.find('.filter-bar-toggle');
-            // No funnel breakpoint involved: the toggle is always usable with a panel.
-            toggle.element.style.display = 'none';
-
-            await toggle.trigger('click');
-            expect(wrapper.find('form').classes()).toContain('is-open');
-            expect(toggle.attributes('aria-expanded')).toBe('true');
-            // Labelled "Filters": no tooltip, which would say something else (WCAG 2.5.3)
-            expect(toggle.attributes('data-bs-title')).toBeUndefined();
-            expect(toggle.attributes('title')).toBeUndefined();
-
-            await toggle.trigger('click');
-            expect(wrapper.find('form').classes()).not.toContain('is-open');
-            wrapper.unmount();
-        });
-
-        it('counts the set panel filters on the toggle', async () => {
-            const wrapper = mountPanel();
-            expect(wrapper.find('.filter-bar-count').exists()).toBe(false);
-
-            await wrapper.find('.filter-bar-panel input[type="checkbox"]').setValue(true);
-            await wrapper.findAll('.filter-bar-panel [role="group"] button')[1].trigger('click');
-            // A row filter does not count.
-            await wrapper.find('.search-field input').setValue('x');
-
-            expect(wrapper.find('.filter-bar-count').text()).toBe('2');
-            expect(wrapper.find('.filter-bar-toggle .visually-hidden').text()).toBe('2 active');
-            wrapper.unmount();
-        });
-
-        it('opens on load when a panel filter is set, but not for a set row filter', () => {
-            window.history.replaceState(null, '', '/directory?mine=1');
-            const fromUrl = mountPanel();
-            expect(fromUrl.find('form').classes()).toContain('is-open');
-            fromUrl.unmount();
-
-            window.history.replaceState(null, '', '/directory');
-            expect(mountPanel({ ...panelValues(), status: ['a'] }).find('form').classes()).toContain('is-open');
-            expect(mountPanel({ ...panelValues(), q: 'x', sort: 'new' }).find('form').classes()).not.toContain('is-open');
-        });
-
-        it('clears the row and the panel filters with the clear X', async () => {
-            const wrapper = mountPanel({ ...panelValues(), q: 'x', sort: 'new', mine: true, status: ['a'] });
-
-            await wrapper.find('.filter-bar-clear').trigger('click');
-            await flushPromises();
-
-            expect(emitted(wrapper)).toEqual([panelValues()]);
-            expect(wrapper.find('.filter-bar-count').exists()).toBe(false);
-            wrapper.unmount();
-        });
-
-        it('closes on Escape inside the panel and returns the focus to the toggle', async () => {
-            const wrapper = mountPanel({ ...panelValues(), mine: true });
-            const checkbox = wrapper.find('.filter-bar-panel input[type="checkbox"]');
-            checkbox.element.focus();
-
-            await checkbox.trigger('keydown', { key: 'Escape' });
-
-            expect(wrapper.find('form').classes()).not.toContain('is-open');
-            expect(document.activeElement).toBe(wrapper.find('.filter-bar-toggle').element);
-            wrapper.unmount();
-        });
-
-        it('keeps the icon-only funnel toggle without a panel', () => {
-            const wrapper = mountBar();
-
-            expect(wrapper.find('.filter-bar-panel').exists()).toBe(false);
-            expect(wrapper.find('.filter-bar-toggle').classes()).not.toContain('filter-bar-toggle-labeled');
-            expect(wrapper.find('.filter-bar-toggle').attributes('aria-label')).toBe('Show filters');
         });
     });
 

@@ -10,6 +10,8 @@
  * @noinspection PhpIllegalPsrClassPathInspection
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\helpers;
 
 use Codeception\Test\Unit;
@@ -18,7 +20,7 @@ use yii\db\Exception;
 
 class DatabaseHelperTest extends Unit
 {
-    public function testHtmlMessageIsEncoded()
+    public function testHtmlMessageIsEncoded(): void
     {
         // The message of a failed query contains the executed SQL, including the bound request values
         $message = "SQLSTATE[42000]: Syntax error\nThe SQL being executed was: SELECT 1 WHERE x = '<img src=x onerror=alert(1)>'";

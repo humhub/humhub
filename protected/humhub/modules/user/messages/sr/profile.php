@@ -54,7 +54,7 @@ return [
     'LDAP Attribute' => 'LDAP atribut',
     'Last login date of the user' => 'Datum poslednje prijave korisnika',
     'Last name' => 'Prezime',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Link Prefix (e.g. https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Link Prefix (e.g. {schemes})',
     'LinkedIn URL' => 'LinkedIn URL',
     'Male' => 'Muško',
     'Markdown' => 'Markdown',

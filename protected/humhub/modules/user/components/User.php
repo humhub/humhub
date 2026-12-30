@@ -212,6 +212,18 @@ class User extends \yii\web\User
         parent::afterLogout($identity);
     }
 
+    /**
+     * @inheritdoc
+     */
+    protected function renewAuthStatus()
+    {
+        parent::renewAuthStatus();
+
+        if (!$this->getIsGuest()) {
+            $this->getImpersonation()->check();
+        }
+    }
+
     private function removeImpersonationMarker(): void
     {
         if ($this->enableSession && Yii::$app->has('session')) {
@@ -258,6 +270,18 @@ class User extends \yii\web\User
         $cookie = $this->getIdentityAndDurationFromCookie();
 
         return empty($cookie['duration']) ? 0 : (int)$cookie['duration'];
+    }
+
+    /**
+     * Whether this request carries a remembered login cookie. Yii still validates the cookie
+     * when authenticating the user.
+     * @since 1.20
+     */
+    public function getHasRememberedLogin(): bool
+    {
+        $request = Yii::$app->getRequest();
+        return $this->enableAutoLogin && $request instanceof \yii\web\Request
+            && $request->getCookies()->has($this->identityCookie['name'] ?? '_identity');
     }
 
     /**

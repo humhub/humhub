@@ -137,7 +137,6 @@ return [
     'Select at least one group.' => '',
     'Select groups' => '',
     'Set a filter to revoke all matching grants.' => '',
-    'Set by a system administrator.' => '',
     'Set in the configuration file.' => '',
     'Sign in to the app on this device?' => '',
     'Sign out' => '',

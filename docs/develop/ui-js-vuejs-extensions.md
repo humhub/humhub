@@ -336,7 +336,8 @@ carries it, and two core stylesheets act on it:
   IS the platform's content-context-menu appearance, so keeping the default is right for a
   context menu and wrong for anything else. A dropdown BUTTON in a toolbar must pass its own
   `rootClass` (and then its own label through the `toggle` slot, since the meatball icon is an
-  `::after` on `.preferences`), or it renders as an empty primary-filled block.
+  `::after` on `.preferences`), or it renders as an empty primary-filled block. `ContentControls`
+  brings the ghost ⋮ button as its toggle.
 - `_nav.scss` also positions `.nav-pills.preferences` `absolute; right: 10px; top: 10px`,
   which pins a stream or comment entry's menu to its corner. A menu in normal flow — a list
   row — has to reset that, or it lands on top of whatever it should sit beside.
@@ -386,7 +387,7 @@ register('TaskStatusFilter', TaskStatusFilter);
 registerFilterType('tasks.status', 'TaskStatusFilter');
 ```
 
-The component gets the props `filter` (the definition, including `label`, `options`, `multiple` …), `modelValue` (the filter's value: a string, or with `multiple` an array of strings) and `inputId` (the id its focusable control should carry, `<idPrefix>-<key>`), and emits `update:modelValue` with the new value. Everything else stays the bar's: the debounce, the URL sync, "clear all", the panel (`placement: 'panel'`) and its active count. Type names of modules follow `<module>.<name>`; the core types cannot be registered, and the first registration of a type wins.
+The component gets the props `filter` (the definition, including `label`, `options`, `multiple` …), `modelValue` (the filter's value: a string, or with `multiple` an array of strings) and `inputId` (the id its focusable control should carry, `<idPrefix>-<key>`), and emits `update:modelValue` with the new value. Everything else stays the bar's: the debounce, the URL sync, "clear all", folding what doesn't fit one row and the count of set filters behind it. Type names of modules follow `<module>.<name>`; the core types cannot be registered, and the first registration of a type wins.
 
 **Registration order is unconstrained**, as for extension slots: neither the component nor a bar using the type need to exist yet, and a bar that is already mounted picks the type up reactively. A type registered under a literal name is in the module's manifest: the runtime loads the module's bundle when a bar shows a filter of it. A filter whose type is not registered is not rendered, but its value is still read from and written to the URL and sent — the list stays consistent while a module's artifact is missing. For a one-off control on a single page, the bar's `filter-<key>` slot is the simpler tool; it takes precedence over a registered type.
 

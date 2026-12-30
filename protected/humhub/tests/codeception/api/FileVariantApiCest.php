@@ -132,7 +132,7 @@ class FileVariantApiCest
 
     public function testViewersMayRead(ApiTester $I): void
     {
-        $I->wantTo('read the variants of a post\'s file');
+        $I->wantTo("read the variants of a post's file");
         $file = new File();
         $file->file_name = 'clip.mp4';
         $file->mime_type = 'video/mp4';

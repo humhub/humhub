@@ -9,6 +9,7 @@
 
 namespace user\functional;
 
+use humhub\modules\admin\permissions\ManageUsers;
 use humhub\modules\user\models\User;
 use user\FunctionalTester;
 use Yii;
@@ -87,6 +88,33 @@ class ProfileImageAccessCest
         $I->amOnRoute('/dashboard/dashboard');
         $I->seeResponseCodeIs(200);
         $I->dontSeeInCurrentUrl('login');
+    }
+
+    public function testUserManagerOnlyChangesImagesOfAdministrableUsers(FunctionalTester $I): void
+    {
+        $I->wantTo('ensure that user managers change only the images of users whose admin permissions they hold');
+
+        Yii::$app->getModule('user')->adminCanChangeUserProfileImages = true;
+        $I->setGroupPermission(3, new ManageUsers());
+
+        $I->amUser2();
+
+        $user1 = User::findOne(['id' => 2]);
+        $admin = User::findOne(['id' => 1]);
+
+        $I->amOnRoute('/user/profile', ['cguid' => $user1->guid]);
+        $I->seeElement('.image-upload-buttons');
+        $I->seeElement('a[href*="admin%2Fuser%2Fedit"]');
+
+        $I->amOnRoute('/user/profile', ['cguid' => $admin->guid]);
+        $I->seeElement('#user-header-controls-menu');
+        $I->dontSeeElement('.image-upload-buttons');
+        $I->dontSeeElement('a[href*="admin%2Fuser%2Fedit"]');
+
+        $I->amOnRoute('/user/image/upload', ['cguid' => $user1->guid]);
+        $I->seeResponseCodeIs(200);
+        $I->amOnRoute('/user/image/upload', ['cguid' => $admin->guid]);
+        $I->seeResponseCodeIs(403);
     }
 
     /**

@@ -9,7 +9,6 @@ use humhub\modules\notification\components\NotificationContext;
 use humhub\modules\notification\targets\MailTarget;
 use Yii;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\friendship\models\Friendship;
 use humhub\modules\friendship\notifications\FriendshipApprovedNotification;
 use humhub\modules\friendship\notifications\FriendshipDeclinedNotification;
@@ -21,12 +20,10 @@ use humhub\modules\user\models\User;
 
 class FriendshipTest extends HumHubDbTestCase
 {
-    use Specify;
-
     /**
      * Create a Mock Content class and assign a notify user save it and check if an email was sent and test wallout.
      */
-    public function testAcceptFriendShip()
+    public function testAcceptFriendShip(): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', 1);
 
@@ -50,7 +47,7 @@ class FriendshipTest extends HumHubDbTestCase
         $this->assertMailSent(2);
     }
 
-    public function testDeclineFriendShip()
+    public function testDeclineFriendShip(): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', 1);
 
@@ -74,7 +71,7 @@ class FriendshipTest extends HumHubDbTestCase
         $this->assertMailSent(2);
     }
 
-    public function testRequestApproveAndDeclineNotifications()
+    public function testRequestApproveAndDeclineNotifications(): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', 1);
 
@@ -128,7 +125,7 @@ class FriendshipTest extends HumHubDbTestCase
         $this->assertSame(0, (int)Notification::find()->where(['class' => FriendshipRequestNotification::class, 'user_id' => 2])->count());
     }
 
-    public function testWithdrawnRequestRemovesTheNotification()
+    public function testWithdrawnRequestRemovesTheNotification(): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', 1);
 

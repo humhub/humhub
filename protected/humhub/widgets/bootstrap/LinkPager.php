@@ -25,10 +25,10 @@ class LinkPager extends \yii\bootstrap5\LinkPager
     public function init(): void
     {
         // Icon-only links, named for screen readers (WCAG 2.4.4, 4.1.2)
-        $this->nextPageLabel = static::iconLabel('step-forward', Yii::t('base', 'Next page'));
-        $this->prevPageLabel = static::iconLabel('step-backward', Yii::t('base', 'Previous page'));
-        $this->firstPageLabel = static::iconLabel('fast-backward', Yii::t('base', 'First page'));
-        $this->lastPageLabel = static::iconLabel('fast-forward', Yii::t('base', 'Last page'));
+        $this->nextPageLabel = static::iconLabel('chevron-right', Yii::t('base', 'Next page'));
+        $this->prevPageLabel = static::iconLabel('chevron-left', Yii::t('base', 'Previous page'));
+        $this->firstPageLabel = static::iconLabel('chevron-left-pipe', Yii::t('base', 'First page'));
+        $this->lastPageLabel = static::iconLabel('chevron-right-pipe', Yii::t('base', 'Last page'));
 
         parent::init();
     }

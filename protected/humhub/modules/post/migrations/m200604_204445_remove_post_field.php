@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m200604_204445_remove_post_field
- */
 class m200604_204445_remove_post_field extends Migration
 {
     /**

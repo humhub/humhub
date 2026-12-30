@@ -85,6 +85,20 @@ class CommentEditTest extends HumHubDbTestCase
         $this->assertTrue($this->isAttached($comment, $file));
     }
 
+    public function testEditKeepsHiddenFileWithBracketsInTheText(): void
+    {
+        $this->becomeUser('User2');
+
+        $file = $this->createFile(['show_in_stream' => 0]);
+        $comment = $this->createComment('Text ![Plan](file-guid:' . $file->guid . ')');
+
+        $this->edit($comment, 'Text ![Plan \\[new\\]](file-guid:' . $file->guid . ')');
+        $this->assertInstanceOf(File::class, File::findOne(['guid' => $file->guid]));
+
+        $this->edit($comment, 'Text');
+        $this->assertNull(File::findOne(['guid' => $file->guid]));
+    }
+
     public function testEditKeepsAttachedFilesNeverInMessage(): void
     {
         $this->becomeUser('User2');
@@ -121,6 +135,9 @@ class CommentEditTest extends HumHubDbTestCase
         return Comment::findOne(['id' => $comment->id]);
     }
 
+    /**
+     * @param array<string, int> $attributes
+     */
     private function createFile(array $attributes = []): File
     {
         $file = new File();

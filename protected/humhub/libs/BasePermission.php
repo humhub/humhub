@@ -17,8 +17,6 @@ use yii\base\Event;
 use yii\base\Exception;
 
 /**
- * BasePermission
-
  * @author luke
  */
 class BasePermission extends BaseObject

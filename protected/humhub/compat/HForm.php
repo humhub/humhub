@@ -61,7 +61,7 @@ class HForm extends \yii\base\Component
 
     public function __construct(public $definition = [], public $primaryModel = null, array $config = [])
     {
-        if (!empty($config)) {
+        if ($config !== []) {
             Yii::configure($this, $config);
         }
 
@@ -269,7 +269,7 @@ class HForm extends \yii\base\Component
         if ($model) {
             $options = $this->getOptionsFromDefinition($definition);
 
-            if (isset($model->$name, $options['value'])) {
+            if (isset($model->{$name}, $options['value'])) {
                 unset($options['value']);
             }
 
@@ -303,11 +303,11 @@ class HForm extends \yii\base\Component
                             $options['itemOptions']['disabled'] = 'disabled';
                         }
 
-                        $value = $model->$name;
+                        $value = $model->{$name};
 
                         if (is_string($value)) {
-                            $delimiter = $definition['delimiter'] ?? ',';
-                            $model->$name = explode($delimiter, (string) $model->$name);
+                            // Rendering must not change the model
+                            $options['value'] = explode($definition['delimiter'] ?? ',', $value);
                         }
 
                         $field = $this->form->field($model, $name)->checkboxList($definition['items'], $options);

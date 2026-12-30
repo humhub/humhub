@@ -89,6 +89,8 @@ class EnvHelper
 
     /**
      * Writes variables defined in ENV with the syntax `HUMHUB_ALIASES__ALIASNAME` to the config alias map.
+     *
+     * @param array<string, mixed> $config
      */
     public static function resolveConfigAliases(array $config): array
     {

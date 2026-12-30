@@ -18,16 +18,28 @@ use yii\base\Model;
  *
  * Rich texts store emojis as Unicode since 1.20. Older texts are converted when they are read (output, editor,
  * API, converters) and written back converted when they are saved again. Only names of the frozen map
- * `legacy-shortcodes.php` are converted, never inside code spans or code blocks.
+ * `legacy-shortcodes.php` are converted, never inside code, link targets and URLs, and not where the colons or
+ * semicolons rather belong to the text (`a;b;c`, `00:1a:cd:ee`), see [[isShortcode()]].
  */
 class RichTextEmojiExtension extends Model implements RichTextExtension
 {
     /**
-     * Fenced code blocks and code spans, which keep their text
+     * What keeps its text: fenced code blocks, code spans, the target and title of a link or image, and URLs
      */
-    private const CODE_REGEX = '/^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\z)|(`+)(?:(?!\n[ \t]*\n).)*?(?<!`)\2(?!`)/ms';
+    private const SKIP_REGEX = '/^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\z)'
+        . '|(`+)(?:(?!\n[ \t]*\n).)*?(?<!`)\2(?!`)'
+        . '|\]\((?:\\\\.|[^()\\\\\n]++|\((?:\\\\.|[^()\\\\\n]++)*+\))*+\)'
+        . '|\bhttps?:\/\/[^\s<>\])]++/msi';
 
-    private static ?array $replacements = null;
+    /**
+     * Names which are also common between colons in other text: up to two characters, and (hexadecimal) numbers
+     */
+    private const AMBIGUOUS_NAME_REGEX = '/^(?:..?|[0-9a-f]+)$/i';
+
+    /**
+     * @var array<string, string>|null name => emoji
+     */
+    private static ?array $emojis = null;
 
     /**
      * @inheritdoc
@@ -70,7 +82,7 @@ class RichTextEmojiExtension extends Model implements RichTextExtension
     }
 
     /**
-     * Replaces the legacy emoji shortcodes of the markdown text, except in code
+     * Replaces the legacy emoji shortcodes of the markdown text, except in code, link targets and URLs
      */
     public static function convertEmojiToUtf8(?string $text): string
     {
@@ -81,28 +93,87 @@ class RichTextEmojiExtension extends Model implements RichTextExtension
 
         $result = '';
         $offset = 0;
-        preg_match_all(self::CODE_REGEX, $text, $codes, PREG_OFFSET_CAPTURE);
-        foreach ($codes[0] as [$code, $position]) {
-            $result .= strtr(substr($text, $offset, $position - $offset), self::getReplacements()) . $code;
-            $offset = $position + strlen($code);
+        preg_match_all(self::SKIP_REGEX, $text, $skipped, PREG_OFFSET_CAPTURE);
+        foreach ($skipped[0] as [$skip, $position]) {
+            $result .= self::replaceShortcodes(substr($text, $offset, $position - $offset)) . $skip;
+            $offset = $position + strlen($skip);
         }
 
-        return $result . strtr(substr($text, $offset), self::getReplacements());
+        return $result . self::replaceShortcodes(substr($text, $offset));
     }
 
-    /**
-     * @return array<string, string> `:name:` and `;name;` => emoji
-     */
-    private static function getReplacements(): array
+    private static function replaceShortcodes(string $text): string
     {
-        if (self::$replacements === null) {
-            self::$replacements = [];
-            foreach (require __DIR__ . '/legacy-shortcodes.php' as $name => $emoji) {
-                self::$replacements[':' . $name . ':'] = $emoji;
-                self::$replacements[';' . $name . ';'] = $emoji;
+        $result = '';
+        $offset = 0;
+        $length = strlen($text);
+        // The end of the last emoji: the next one may follow without a space
+        $emojiEnd = 0;
+
+        while (($start = $offset + strcspn($text, ':;', $offset)) < $length) {
+            $name = self::findName($text, $start);
+            if ($name !== null && self::isShortcode($text, $start, $name, $start === $emojiEnd)) {
+                $end = $start + strlen($name) + 2;
+                $result .= substr($text, $offset, $start - $offset) . self::getEmojis()[$name];
+                $offset = $emojiEnd = $end;
+            } else {
+                $result .= substr($text, $offset, $start + 1 - $offset);
+                $offset = $start + 1;
             }
         }
 
-        return self::$replacements;
+        return $result . substr($text, $offset);
+    }
+
+    /**
+     * The emoji name between the colon or semicolon at the position and the next one
+     */
+    private static function findName(string $text, int $start): ?string
+    {
+        $end = strpos($text, $text[$start], $start + 1);
+        if ($end === false) {
+            return null;
+        }
+
+        $name = substr($text, $start + 1, $end - $start - 1);
+
+        return isset(self::getEmojis()[$name]) ? $name : null;
+    }
+
+    /**
+     * Whether `:name:` or `;name;` is an emoji, or part of a list, an address or code. It is told from the sides on
+     * which a word (or another colon) follows directly:
+     *
+     * - `;name;` and ambiguous names (`:a:`, `:100:`): on none;
+     * - a name that is one word (`:key:`): not on both, `Hi:smile:` is an emoji, `foo:key:bar` is none;
+     * - any other name (`:slightly_smiling_face:`) is always an emoji.
+     */
+    private static function isShortcode(string $text, int $start, string $name, bool $followsEmoji): bool
+    {
+        if ($text[$start] === ':' && !ctype_alnum($name)) {
+            return true;
+        }
+
+        $end = $start + strlen($name) + 2;
+        $before = $followsEmoji ? '' : mb_substr(substr($text, max(0, $start - 4), min(4, $start)), -1);
+        $after = mb_substr(substr($text, $end, 4), 0, 1);
+        if ($after === $text[$start] && self::findName($text, $end) !== null) {
+            $after = '';
+        }
+
+        // Scripts without spaces between words have no such notations
+        $regex = '/^[\p{Latin}\p{N}_:;]$/u';
+        $attached = (int)preg_match($regex, $before) + (int)preg_match($regex, $after);
+
+        return $attached === 0
+            || ($attached === 1 && $text[$start] === ':' && !preg_match(self::AMBIGUOUS_NAME_REGEX, $name));
+    }
+
+    /**
+     * @return array<string, string> name => emoji
+     */
+    private static function getEmojis(): array
+    {
+        return self::$emojis ??= require __DIR__ . '/legacy-shortcodes.php';
     }
 }

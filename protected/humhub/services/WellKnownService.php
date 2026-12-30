@@ -52,7 +52,7 @@ class WellKnownService
 
     public function isAllowed(): bool
     {
-        return in_array($this->file, self::ALLOWED_FILES);
+        return in_array($this->file, self::ALLOWED_FILES, true);
     }
 
     public function getRuleRoute(): ?array
@@ -62,7 +62,7 @@ class WellKnownService
 
     public function getFileContent(): string
     {
-        $settingName = array_search($this->file, self::ALLOWED_FILES);
+        $settingName = array_search($this->file, self::ALLOWED_FILES, true);
         if ($settingName === false) {
             return '';
         }

@@ -13,8 +13,6 @@ use humhub\libs\ActionColumn;
 use humhub\modules\user\models\User;
 
 /**
- * UserActionColumn
- *
  * @author Luke
  * @deprecated since 1.20 the user list is the `DataTable` island of
  * {@see \humhub\modules\admin\widgets\UserTable}; add, replace or remove row actions on
@@ -32,9 +30,9 @@ class UserActionColumn extends ActionColumn
         if ($model->status == User::STATUS_SOFT_DELETED) {
             $actions[Yii::t('AdminModule.user', 'Permanently delete')] = ['delete'];
         } else {
-            // A non System-Administrator must never even be offered an Edit/Enable/Disable/
-            // Delete link for a System Administrator's account - it would just 403 on click.
-            if (Yii::$app->user->isAdmin() || !$model->isSystemAdmin()) {
+            // No Edit/Enable/Disable/Delete link for an account with admin permissions the
+            // current user lacks, e.g. a System Administrator's account - it would just 403 on click.
+            if (Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($model)) {
                 $actions[Yii::t('base', 'Edit')] = ['edit'];
                 $actions[] = '---';
                 if ($model->status == User::STATUS_DEACTIVATED) {

@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\admin;
 
 use humhub\helpers\Html;
@@ -17,7 +19,7 @@ use Yii;
 
 class TrackingWidgetTest extends HumHubDbTestCase
 {
-    public function testRenderTrackingCode()
+    public function testRenderTrackingCode(): void
     {
         Yii::$app->settings->set('trackingHtmlCode', '<script nonce="{{ nonce }}">var tracked = 1;</script>');
 
@@ -27,14 +29,14 @@ class TrackingWidgetTest extends HumHubDbTestCase
         );
     }
 
-    public function testInvalidTrackingCodeRendersNothing()
+    public function testInvalidTrackingCodeRendersNothing(): void
     {
         // The "constant" test would load the class of a class constant through the autoloader
         $class = AutoloadProbe::class;
         $this->assertFalse(class_exists($class, false), 'Precondition: the class is not loaded yet');
 
         // Backslashes are escaped in a Twig string
-        foreach (['{% if 1 is constant(\'' . addslashes($class) . '::X\') %}x{% endif %}', '{{ nonce|raw }}', '{% if %}'] as $code) {
+        foreach (["{% if 1 is constant('" . addslashes($class) . "::X') %}x{% endif %}", '{{ nonce|raw }}', '{% if %}'] as $code) {
             Yii::$app->settings->set('trackingHtmlCode', $code);
             $this->assertSame('', TrackingWidget::widget(), $code);
         }
@@ -42,10 +44,10 @@ class TrackingWidgetTest extends HumHubDbTestCase
         $this->assertFalse(class_exists($class, false), 'The class of the constant was loaded');
     }
 
-    public function testInvalidTrackingCodeIsNotSaved()
+    public function testInvalidTrackingCodeIsNotSaved(): void
     {
         $form = new StatisticSettingsForm();
-        $form->trackingHtmlCode = '{% if 1 is constant(\'PHP_INT_SIZE\') %}x{% endif %}';
+        $form->trackingHtmlCode = "{% if 1 is constant('PHP_INT_SIZE') %}x{% endif %}";
         $this->assertFalse($form->validate());
         $this->assertTrue($form->hasErrors('trackingHtmlCode'));
 

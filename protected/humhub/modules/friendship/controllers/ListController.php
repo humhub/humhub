@@ -18,8 +18,6 @@ use humhub\components\Controller;
 use humhub\modules\user\widgets\UserListBox;
 
 /**
- * ListController
- *
  * @property Module $module
  * @since 1.1
  * @author luke

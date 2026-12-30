@@ -267,8 +267,6 @@ class SpaceModelMembership extends Behavior
     }
 
     /**
-     * Requests Membership
-     *
      * @param int $userId
      * @param string $message
      */

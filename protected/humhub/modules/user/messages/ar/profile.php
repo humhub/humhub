@@ -55,7 +55,7 @@ return [
     'LDAP Attribute' => 'سمة LDAP',
     'Last login date of the user' => 'تاريخ آخر تسجيل دخول للمستخدم',
     'Last name' => 'الأسم الأخير',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'بادئة الرابط (على سبيل المثال https://، mailto:، tel://)',
+    'Link Prefix (e.g. {schemes})' => 'بادئة الرابط (على سبيل المثال {schemes})',
     'LinkedIn URL' => 'رابط لينكد إن',
     'Male' => 'ذكر',
     'Markdown' => 'تحرير متقدم',

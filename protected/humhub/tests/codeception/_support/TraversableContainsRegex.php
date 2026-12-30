@@ -16,7 +16,6 @@ namespace tests\codeception\_support;
 
 use PHPUnit\Framework\Constraint\TraversableContains;
 use PHPUnit\Framework\Exception;
-use PHPUnit\Util\RegularExpression as RegularExpressionUtil;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise for PHPUnit
@@ -48,7 +47,7 @@ final class TraversableContainsRegex extends TraversableContains
                 continue;
             }
 
-            $match = RegularExpressionUtil::safeMatch($value, $element);
+            $match = @preg_match($value, $element);
 
             if ($match === false) {
                 throw new Exception(

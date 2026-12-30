@@ -29,7 +29,7 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
      * of the same set to create variants to maximise search.
      * @var array
      */
-    protected $multiCharacterSearchVariants = [['\'', '’', '`'], ['"', '”', '“']];
+    protected $multiCharacterSearchVariants = [["'", '’', '`'], ['"', '”', '“']];
 
     /**
      * Filter query by visible records for the given or current user
@@ -128,7 +128,7 @@ abstract class AbstractActiveQueryContentContainer extends ActiveQuery
 
         foreach ($this->multiCharacterSearchVariants as $set) {
             foreach ($set as $character) {
-                if (!str_contains((string) $keyword, (string) $character)) {
+                if (!str_contains($keyword, (string) $character)) {
                     continue;
                 }
 

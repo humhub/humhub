@@ -69,6 +69,7 @@ class PersonalAccessTokenService
     }
 
     /**
+     * @param string[] $scopeIds
      * @return array{0: string, 1: Grant}
      */
     private function store(User $user, string $name, array $scopeIds, ?int $lifetimeDays, ?string $issuer): array

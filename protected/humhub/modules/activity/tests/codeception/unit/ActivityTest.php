@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace humhub\modules\activity\tests\codeception\unit;
 
-use Codeception\Specify;
 use humhub\components\Event;
 use humhub\models\RecordMap;
 use humhub\modules\activity\components\BaseContentActivity;
@@ -33,9 +32,7 @@ use yii\base\InvalidCallException;
 
 class ActivityTest extends HumHubDbTestCase
 {
-    use Specify;
-
-    public function testCreateActivity()
+    public function testCreateActivity(): void
     {
         $this->becomeUser('User2');
         $post = Post::findOne(['id' => 1]);
@@ -53,7 +50,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertEquals($record->contentcontainer_id, $post->content->contentcontainer_id);
     }
 
-    public function testCreateActivityOnGlobalContent()
+    public function testCreateActivityOnGlobalContent(): void
     {
         $this->becomeUser('User2');
 
@@ -84,7 +81,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertNotEmpty($renderService->getMailHtml());
     }
 
-    public function testDispatchSendsALiveEvent()
+    public function testDispatchSendsALiveEvent(): void
     {
         $this->becomeUser('User2');
         $post = Post::findOne(['id' => 1]);
@@ -100,7 +97,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertEquals($post->content->visibility, $event->visibility);
     }
 
-    public function testDispatchWithoutContainerSendsNoLiveEvent()
+    public function testDispatchWithoutContainerSendsNoLiveEvent(): void
     {
         $this->becomeUser('User2');
 
@@ -115,7 +112,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertNull($this->latestLiveEvent());
     }
 
-    public function testSendReturnsTheActivityOfTheClass()
+    public function testSendReturnsTheActivityOfTheClass(): void
     {
         $post = Post::findOne(['id' => 1]);
         $user = User::findOne(['id' => 3]);
@@ -127,7 +124,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertEquals($post->content->id, $activity->record->content_id);
     }
 
-    public function testSendIsVetoedThroughTheEvent()
+    public function testSendIsVetoedThroughTheEvent(): void
     {
         $post = Post::findOne(['id' => 1]);
         $user = User::findOne(['id' => 3]);
@@ -153,7 +150,7 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertSame($user, $events[0]->user);
     }
 
-    public function testDeprecatedDispatchStillWorks()
+    public function testDeprecatedDispatchStillWorks(): void
     {
         $this->becomeUser('User2');
 
@@ -163,13 +160,13 @@ class ActivityTest extends HumHubDbTestCase
         $this->assertInstanceOf(Activity::class, Activity::findOne(['class' => TestActivity::class]));
     }
 
-    public function testSendNeedsAConcreteClass()
+    public function testSendNeedsAConcreteClass(): void
     {
         $this->expectException(InvalidCallException::class);
         BaseContentActivity::send(Post::findOne(['id' => 1]), User::findOne(['id' => 3]));
     }
 
-    public function testUrlIsRelativeByDefault()
+    public function testUrlIsRelativeByDefault(): void
     {
         $followed = User::findOne(['id' => 1]);
         $activity = FollowActivity::send($followed, User::findOne(['id' => 3]));
@@ -192,7 +189,7 @@ class ActivityTest extends HumHubDbTestCase
         return $record === null ? null : LiveEvent::fromSerialized($record->serialized_data);
     }
 
-    public function testContentInMailHtmlHasOnlyTheTypeInBold()
+    public function testContentInMailHtmlHasOnlyTheTypeInBold(): void
     {
         $this->becomeUser('User2');
         $post = new Post(Space::findOne(['id' => 2]), Content::VISIBILITY_PUBLIC, ['message' => 'Hello World!']);
@@ -207,7 +204,7 @@ class ActivityTest extends HumHubDbTestCase
         );
     }
 
-    public function testDeleteRecord()
+    public function testDeleteRecord(): void
     {
         $this->becomeUser('User2');
         $post = Post::findOne(1);
@@ -242,7 +239,7 @@ class ActivityTest extends HumHubDbTestCase
         */
     }
 
-    public function testDeleteOriginator()
+    public function testDeleteOriginator(): void
     {
         $this->becomeUser('User2');
 
@@ -267,7 +264,7 @@ class ActivityTest extends HumHubDbTestCase
      * A like or comment deleted by a concurrent request while its activity is written must not
      * leave an activity without its target behind, which could not be rendered
      */
-    public function testDispatchDiscardsActivityWithoutTarget()
+    public function testDispatchDiscardsActivityWithoutTarget(): void
     {
         $this->becomeUser('User1');
         $post = Post::findOne(['id' => 1]);
@@ -289,14 +286,14 @@ class ActivityTest extends HumHubDbTestCase
      * Changing the visibility of a content (or moving it) must not fail on an activity of the
      * content whose target is gone
      */
-    public function testContentChangeWithActivityWithoutTarget()
+    public function testContentChangeWithActivityWithoutTarget(): void
     {
         $this->becomeUser('User1');
         $post = Post::findOne(['id' => 1]);
         $this->assertTrue((new LikeService($post))->like());
 
         $activity = Activity::findOne(['class' => LikeActivity::class, 'content_id' => $post->content->id]);
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(Activity::class, $activity);
         Like::deleteAll(['id' => RecordMap::getById($activity->content_addon_record_id, Like::class)->id]);
         Yii::$app->runtimeCache->flush();
 

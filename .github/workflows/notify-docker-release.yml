@@ -6,6 +6,9 @@
 #   Store the following as secrets in humhub/humhub:
 #     APP_ID          — the GitHub App's numeric App ID
 #     APP_PRIVATE_KEY — the GitHub App's private key (.pem contents)
+#
+# Changed here: a release whose target is a commit instead of a branch sends the branch that contains the
+# tagged commit, as humhub/docker builds from the branch named in target_commitish.
 name: Notify Docker Repo on Release
 on:
   release:
@@ -24,6 +27,34 @@ jobs:
         owner: humhub
         repositories: docker
 
+    - name: Determine the branch of the release
+      id: branch
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.event.release.tag_name }}
+        TARGET: ${{ github.event.release.target_commitish }}
+      run: |
+        # humhub/docker expects the branch the release was cut from (master, develop, v1.x): it builds master
+        # releases from its main branch and checks out any other value as its own branch. A release created
+        # with a commit as target is mapped to the first branch that contains the tagged commit.
+        branch="$TARGET"
+        if [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]]; then
+          branch=""
+          minor=$(echo "${TAG#v}" | cut -d. -f1-2)
+          for candidate in "v$minor" master develop; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/compare/$candidate...$TAG" --jq .status 2>/dev/null || true)
+            if [ "$state" = identical ] || [ "$state" = behind ]; then
+              branch="$candidate"
+              break
+            fi
+          done
+          if [ -z "$branch" ]; then
+            echo "::error::No branch (v$minor, master, develop) contains $TAG, the release target was $TARGET"
+            exit 1
+          fi
+        fi
+        echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
     - name: Send repository_dispatch to humhub/docker
       run: |
         curl --fail --show-error -X POST \
@@ -31,4 +62,4 @@ jobs:
           -H "Accept: application/vnd.github+json" \
           -H "X-GitHub-Api-Version: 2022-11-28" \
           "https://api.github.com/repos/humhub/docker/dispatches" \
-          -d '{"event_type":"humhub-release","client_payload":{"tag":"${{ github.event.release.tag_name }}","target_commitish":"${{ github.event.release.target_commitish }}"}}'
+          -d '{"event_type":"humhub-release","client_payload":{"tag":"${{ github.event.release.tag_name }}","target_commitish":"${{ steps.branch.outputs.branch }}"}}'

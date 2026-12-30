@@ -34,9 +34,9 @@ class ApiAuth extends CompositeAuth
     {
         if (empty($this->authMethods)) {
             Yii::warning(
-                'API controller ' . get_class($action->controller) . ' has no authentication method; '
+                'API controller ' . $action->controller::class . ' has no authentication method; '
                 . 'requests are answered as unauthenticated. Set $allowSessionAuth for an endpoint '
-                . 'the platform\'s frontend calls.',
+                . "the platform's frontend calls.",
                 'api',
             );
         }

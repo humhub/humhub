@@ -115,7 +115,7 @@ class AccountSettings extends Model
         /** @var Module $userModule */
         $userModule = Yii::$app->getModule('user');
 
-        if (in_array(strtolower((string)$this->$attribute), $userModule->forbiddenUsernames)) {
+        if (in_array(strtolower((string)$this->{$attribute}), $userModule->forbiddenUsernames)) {
             $this->addError($attribute, Yii::t('UserModule.account', 'You cannot use this username.'));
         }
     }

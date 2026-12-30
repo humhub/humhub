@@ -16,7 +16,6 @@ use yii\base\Model;
 use yii\web\ServerErrorHttpException;
 
 /**
- * PostEditForm
  * @package humhub\modules\post\models\forms
  *
  * @since 1.11
@@ -104,10 +103,7 @@ class PostEditForm extends Model
             return false;
         }
 
-        $removedFileGuids = array_diff(
-            FileExtension::getFileGuids($this->post->getOldAttribute('message')),
-            FileExtension::getFileGuids($this->post->message),
-        );
+        $removedFileGuids = FileExtension::getRemovedFileGuids($this->post->getOldAttribute('message'), $this->post->message);
 
         if ($this->post->save()) {
             // Files hidden in the stream (uploaded by the rich text editor) are attached only when the message references them

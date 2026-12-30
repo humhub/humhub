@@ -150,7 +150,7 @@ class AdminController extends Controller
             throw new NotFoundHttpException();
         }
 
-        if ($client->type === Client::TYPE_SYSTEM) {
+        if (!$client->canBeManagedBy(Yii::$app->user->getIdentity())) {
             throw new ForbiddenHttpException();
         }
 

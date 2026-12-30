@@ -3,7 +3,45 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9032: Code: exceptions thrown in a `catch` keep the previous one, strict `in_array()` and `array_search()` on values of the same type
+- Enh #9031: Code: double quotes instead of escaped single quotes
+- Enh #9030: Code: curly braces on dynamic property and method names
+- Enh #9029: Code: array types in `@param` and `@return` tags
+- Enh #9028: Code: removed comments that only repeat the name of the class, method or property
+- Enh #9027: The ⋮ button of posts and comments is a ghost icon button (`.btn.btn-ghost.btn-icon-only`) like in cards and page headers
+- Enh #9026: Vue: `DropdownMenu` renders the ghost ⋮ button itself (`ghost-toggle`), used by headers, data table rows and `SelectionMenu`
+- Fix #9025: Status messages shown after a redirect are now escaped for the inline script they are output in
+- Fix #9011: The unsent text of a create form no longer shows up in the create form of another content type
+- Fix: Files with brackets in the name or alternative text are attached to the post or comment, and not deleted when it is edited
+- Fix: Old emoji shortcodes are not replaced in links, lists and addresses like `a;b;c` or `00:1a:cd:ee`
+- Fix: WebDAV locks need the right to change the file, and the size of the clients' temporary files is limited
+- Fix #9023: OAuth clients with full access or without a consent page can only be edited and deleted by system administrators
+- Fix: Attaching an upload to a comment requires the right to edit the comment, not the post (the 1.19.6 fix, lost in a merge)
+- Enh #9021: Dev: registered Rector rules that need no change on the current code in `rector.php`, to keep it that way
+- Enh #9017: Tests: `void` return type on public methods of new tests
+- Enh #9035: Tests: `declare(strict_types=1)` in the remaining tests, more precise asserts
+- Enh #9015: Tests: `declare(strict_types=1)` in the remaining tests
+- Enh #9014: Code: param and return types on closures and arrow functions
+- Enh #9034: Code: `readonly` private properties, `instanceof` over null compare, types on remaining closures
+- Enh #9013: Code: `=== []` over `empty()` on arrays
+- Enh #9012: Dev: Rector keeps class names in migrations as strings
+- Enh #9033: Code: removed needless casts and `null` arguments, first-class callable syntax
+- Enh #9004: Filter bar takes one row, the filters that don't fit fold behind "More filters"
+- Fix #9005: The ⋮ button of sidebar cards, content cards and page headers has all four corners rounded
+- Fix #9006: The pager shows chevrons for the first, previous, next and last page, no longer the same icon for first and previous, and for next and last
+- Enh #8996: Delegated admins administrate and impersonate only users whose admin permissions they hold; Access Admin Information is read only
+- Fix: A retryable queue job left in the queue after an aborted attempt runs again only while its `canRetry()` allows it, as yii2-queue 2.3.9 no longer checks this
+- Fix #8999: The list of preloaded assets no longer grows with every registered asset bundle, which slowed down processes rendering many pages
+- Fix #8988: Rendering a checkbox list of a form (`HForm`) no longer replaces the model value with an array
+- Chng #8984: Updated Composer dev packages: Codeception, PHP CS Fixer, Yii debug, faker and gii
+- Chng #8986: Updated Composer packages: PhpSpreadsheet, Yii Bootstrap 5, imagine, jui, queue and redis
 - Fix: Security hardening found by Anthropic's OSS Scanner whose fixes change behaviour and therefore ship with 1.20, e.g. POST-only admin actions, mail links built from the Base URL, the installer staying closed while the settings cannot be read, and a strict `.env` parser (see `docs/develop/module-migrate-1.20.md` and `docs/admin/upgrade-v1.20.md`)
+- Enh #8998: Dev: Codeception tests in CI keep their database in memory
+- Fix #9036: Tests: messages passed to `assertValue()` in `ListFiltersTest` are shown on failure
+- Enh: Code: removed `@param` and `@return` tags that repeat the native type
+- Enh #8995: Tests: faster logins of test users
+- Enh #8993: Dev: Codeception tests in CI run without Xdebug, a new push to a pull request cancels its outdated run
+- Chng #8991: Tests: updated PHPUnit to 11 and the Codeception modules, removed unused `codeception/specify`
 - Enh #8977: Code: valid types and order in docblocks
 - Enh #8976: Code: removed needless parentheses and unused imports, `=== null` instead of `is_null()`
 - Enh #8970: Dev: PHPStan on level 0 in CI, run locally with `composer phpstan`
@@ -345,6 +383,23 @@ HumHub Changelog
 - Fix #8898: Skip e-mail and push notifications if the recipient loses access to the content before delivery
 - Enh #8933: Let modules prioritize role notifications when content is first published
 - Enh #8936: Support Mercure 1.0 for live updates and send subscriber tokens in the Authorization header
+- Fix #8971: Prevent background live requests from extending idle sessions for non-remembered logins
+- Fix #8972: Keep Mercure subscriber tokens within the hub's topic limits
+- Enh #9001: Cache background request detection to avoid repeatedly resolving the same route
+
+1.19.7 (Unreleased)
+-------------------
+- Fix #9024: Status messages shown after a redirect are now escaped for the inline script they are output in
+- Fix #8973: Docker images were not built for a release whose target is a commit instead of a branch; the notification now sends the branch that contains the tag
+- Fix #8981: Update from 1.17 or older: the colors of a custom LESS theme were reset to the defaults and its folder was not renamed to `.bs3.old`
+- Fix #8697: A request that changed nothing in the session overwrote what a parallel request stored in it (e.g. the user name of the two-step login)
+- Fix #8987: Text profile fields with a Link Prefix now generate working links, including `tel:` links for phone numbers
+- Fix: Flaky profile and banner image upload acceptance tests waited a fixed time for the uploaded image instead of until it appeared
+- Fix #8992: No image preview for photos with a padded ICC profile (e.g. Samsung Galaxy) with libpng 1.6.47 or later; with Imagick before 3.8.1 their upload failed
+- Fix #9003: "Duplicate entry" error when two processes mapped the same record in `record_map` at the same time
+- Fix #9007: User and Space list modals now display 10 items per page by default
+- Fix #9009: The `alt` text of user and Space images, file previews and the logo was HTML-encoded twice (e.g. `&amp;amp;` for `&`)
+- Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 
 1.19.6 (December 17, 2026)
 --------------------------

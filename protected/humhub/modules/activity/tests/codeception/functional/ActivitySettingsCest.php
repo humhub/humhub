@@ -73,7 +73,7 @@ class ActivitySettingsCest
 
     private function getActivityCheckboxSelector(string $className): string
     {
-        return '[value="' . str_replace('\\', '\\\5c ', $className) . '"]';
+        return '[value="' . str_replace('\\', '\\5c ', $className) . '"]';
     }
 
     public function testUserPageIsATabOfTheNotificationSettings(FunctionalTester $I): void

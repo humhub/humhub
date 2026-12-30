@@ -127,8 +127,9 @@ editor bundle. Inside a Vue island the same editor is hosted by the form suite's
 
 The editor keeps an unsent text in the tab's `sessionStorage`, so a reload or a click away does not
 lose it. It needs a field `id` that is stable across page loads (without one the backup is
-off). A draft belongs to its field `id`, the page path and the user, and is restored only onto the
-text the editor opened with: once that text has been saved, by anyone, the draft is outdated and
+off), and so should be the `name` of its input. A draft belongs to its field `id`, the input's `name`
+(e.g. `Post[message]`, which tells create forms with the same field `id` apart), the page path and
+the user, and is restored only onto the text the editor opened with: once that text has been saved, by anyone, the draft is outdated and
 the saved text shows. Submitting the editor's form drops the draft (the text is saved, or comes back
 with the form's errors), so does a deliberate discard — the editor's `clear` event (a create form
 resets after the submit) and its `discardBackup` event, which a cancelled or saved inline edit and a

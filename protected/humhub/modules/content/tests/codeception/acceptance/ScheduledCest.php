@@ -11,7 +11,7 @@ class ScheduledCest
         $I->amSpaceAdmin(false, 3);
 
         $I->wantTo('create a scheduled post.');
-        $I->waitForText('What\'s on your mind?');
+        $I->waitForText("What's on your mind?");
         $I->click('#contentFormBody .humhub-ui-richtext[contenteditable]');
         $postContent = 'Sample text for a scheduled post';
         $I->fillField('#contentFormBody .humhub-ui-richtext[contenteditable]', $postContent);
@@ -40,12 +40,12 @@ class ScheduledCest
         $I->wantTo('update scheduled options of the existing content');
         $I->amSpaceAdmin(true, 3);
         $I->waitForText($postContent);
-        $I->jsClick('.wall-entry:first .dropdown-toggle');
+        $I->jsClick('.wall-entry:first .preferences .btn');
         $datetime = (new Datetime('today'))->setTime(7, 45);
         $this->updateSchedulingOptions($I, $datetime, '.badge-state-scheduled');
 
         $I->wantTo('ensure the scheduled content can be modified to draft');
-        $I->jsClick('.wall-entry:first .dropdown-toggle');
+        $I->jsClick('.wall-entry:first .preferences .btn');
         $this->disableSchedulingOptions($I);
     }
 

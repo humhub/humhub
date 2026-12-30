@@ -23,6 +23,8 @@ use humhub\widgets\menu\MenuEntry;
  */
 
 $label = $menu->label === null ? Yii::t('base', 'More actions') : strip_tags($menu->label);
+// A lone button is no `.btn-group`, which squares the right corners of a button followed by its menu
+Html::removeCssClass($options, 'btn-group');
 Html::addCssClass($options, 'dropdown');
 ?>
 <?= Html::beginTag('div', $options) ?>

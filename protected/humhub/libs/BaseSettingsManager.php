@@ -222,7 +222,7 @@ abstract class BaseSettingsManager extends Component
             $this->_loaded = [];
             $settings = &$this->_loaded;
 
-            array_map(static function ($record) use (&$settings): void {
+            array_map(static function (SettingActiveRecord $record) use (&$settings): void {
                 $settings[$record->name] = $record->value;
             }, $this->find()->all());
 
@@ -248,7 +248,6 @@ abstract class BaseSettingsManager extends Component
      * [[get()]] then returns the default value of every setting, so a stored setting cannot be told apart
      * from a missing one.
      *
-     * @return bool
      * @since 1.20
      */
     public function hasLoadError(): bool

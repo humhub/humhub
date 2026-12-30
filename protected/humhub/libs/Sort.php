@@ -10,8 +10,6 @@
 namespace humhub\libs;
 
 /**
- * Class Sort
- *
  * @package humhub\libs
  */
 class Sort
@@ -63,7 +61,7 @@ class Sort
         }
 
         if (property_exists($obj, $field)) {
-            return $obj->$field ?? $default;
+            return $obj->{$field} ?? $default;
         }
 
         return PHP_INT_MAX;

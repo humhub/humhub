@@ -33,7 +33,7 @@ class RichtextPreviewTest extends HumHubDbTestCase
 
     public function testQuoteEntity(): void
     {
-        $this->assertSame('test &#039; test', RichText::preview('test \' test'));
+        $this->assertSame('test &#039; test', RichText::preview("test ' test"));
     }
 
     public function testSimpleLink(): void

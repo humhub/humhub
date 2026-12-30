@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\modules\user\tests\codeception\unit;
 
 use humhub\modules\user\controllers\AuthController;

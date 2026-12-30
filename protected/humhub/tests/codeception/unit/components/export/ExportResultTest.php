@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit;
 
 use Codeception\Test\Unit;
@@ -13,8 +15,6 @@ use humhub\components\export\ExportResult;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 /**
- * Class ExportResultTest
- *
  * This class was originally developed by Paul Klimov <klimov.paul@gmail.com> and his
  * project csv-grid (https://github.com/yii2tech/csv-grid).
  */
@@ -48,9 +48,6 @@ class ExportResultTest extends Unit
         return $exportResult;
     }
 
-    /**
-     * Test new Spreadsheet
-     */
     public function testNewSpreadsheet(): void
     {
         $exportResult = $this->createExportResult();

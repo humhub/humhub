@@ -110,8 +110,6 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
     }
 
     /**
-     * Get a failed login attempts count
-     *
      * @return int
      * @since 1.8
      */

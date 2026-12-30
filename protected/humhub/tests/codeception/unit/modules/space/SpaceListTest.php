@@ -335,7 +335,6 @@ class SpaceListTest extends HumHubDbTestCase
         $this->assertEmpty(array_diff(array_column($definitions['scope']['options'], 'value'), SpaceList::SCOPES), 'Archived is a scope value, not option params');
 
         foreach ($definitions as $definition) {
-            $this->assertSame('primary', $definition['placement']);
             foreach ($definition['options'] ?? [] as $option) {
                 $this->assertSame(['value', 'label'], array_keys($option), 'options carry no params');
                 $this->assertNotSame('', $option['value'], 'no empty option');

@@ -24,7 +24,7 @@ final class UserHelper
         }
 
         if (is_int($idOrUser) || ctype_digit((string) $idOrUser)) {
-            return User::findOne(['id' => (int)$idOrUser]);
+            return User::findOne(['id' => $idOrUser]);
         }
 
         return null;

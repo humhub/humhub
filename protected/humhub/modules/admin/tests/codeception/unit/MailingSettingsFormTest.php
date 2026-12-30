@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\admin;
 
 use humhub\modules\admin\models\forms\MailingSettingsForm;
@@ -51,7 +53,7 @@ class MailingSettingsFormTest extends HumHubDbTestCase
     /**
      * @dataProvider dsnWithCommandProvider
      */
-    public function testDsnWithCommandIsRejected(string $dsn)
+    public function testDsnWithCommandIsRejected(string $dsn): void
     {
         $this->assertTrue(MailingSettingsForm::dsnHasCommand($dsn));
 
@@ -81,7 +83,7 @@ class MailingSettingsFormTest extends HumHubDbTestCase
     /**
      * @dataProvider dsnWithoutCommandProvider
      */
-    public function testDsnWithoutCommandIsAccepted(string $dsn)
+    public function testDsnWithoutCommandIsAccepted(string $dsn): void
     {
         $this->assertFalse(MailingSettingsForm::dsnHasCommand($dsn));
 
@@ -89,7 +91,7 @@ class MailingSettingsFormTest extends HumHubDbTestCase
         $this->assertTrue($form->validate(), implode(' ', $form->getFirstErrors()));
     }
 
-    public function testMalformedDsnHasNoCommand()
+    public function testMalformedDsnHasNoCommand(): void
     {
         // Symfony Mailer cannot use such a DSN at all, so it cannot run a command either
         $this->assertFalse(MailingSettingsForm::dsnHasCommand('not a dsn'));
@@ -97,7 +99,7 @@ class MailingSettingsFormTest extends HumHubDbTestCase
         $this->assertFalse(MailingSettingsForm::dsnHasCommand(''));
     }
 
-    public function testFixedDsnWithCommandIsAccepted()
+    public function testFixedDsnWithCommandIsAccepted(): void
     {
         $fixedDsn = 'sendmail://default?command=/usr/sbin/sendmail%20-t%20-i';
         Yii::$app->params['fixed-settings']['base']['mailerDsn'] = $fixedDsn;

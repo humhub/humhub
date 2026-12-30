@@ -151,9 +151,13 @@ class RichTextLinkExtension extends RichTextContentExtension
         $extension ??= '[a-zA-Z-_]+';
 
         // [<text>](<extension>:<id> "<title>" <addition>   )
-        // Linear time on any text: <text> ends at an unescaped "[" (the link starts at the last one, as in the
+        // <text> holds escaped characters (the editor escapes brackets) and pairs of brackets, but no other link: that
+        // one is the link then, as in the browser.
+        // Linear time on any text: <text> ends at an unpaired "[" (the link starts at the last one, as in the
         // browser), and <id> does not give back characters, which <addition> would only scan again
-        return '/(?<!\\\\)!?\[((?:\\\\\[|[^\[\]])*+)\]\((' . $extension . '):{1}([^\)\s]*+)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';
+        $chars = '\\\\.|[^\[\]\\\\]++';
+
+        return '/(?<!\\\\)!?\[((?:' . $chars . '|\[(?:' . $chars . ')*+\](?!\())*+)\]\((' . $extension . '):{1}([^\)\s]*+)(?:\s)?(?:"([^"]*)")?(?:\s)?([^\)]*)\)/is';
     }
 
     public function onBeforeConvert(string $text, string $format, array $options = []): string

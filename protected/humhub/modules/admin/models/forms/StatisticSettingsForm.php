@@ -44,7 +44,7 @@ class StatisticSettingsForm extends Model
     public function validateTrackingCode($attribute)
     {
         try {
-            TrackingWidget::renderTrackingCode($this->$attribute);
+            TrackingWidget::renderTrackingCode($this->{$attribute});
         } catch (Error $e) {
             $this->addError($attribute, $e->getRawMessage());
         }

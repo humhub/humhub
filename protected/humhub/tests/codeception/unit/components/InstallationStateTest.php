@@ -133,7 +133,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * free database connection at that moment) but the database answers when the state is determined, the stored
      * state must be read again instead of taking the instance for one that is not installed yet.
      */
-    public function testFailedSettingsLoadKeepsInstalledState()
+    public function testFailedSettingsLoadKeepsInstalledState(): void
     {
         InstallationState::instance()->setInstalled();
         Yii::$app->settings->set('installationStateTestValue', 'stored');
@@ -172,7 +172,7 @@ class InstallationStateTest extends HumHubDbTestCase
      * When the settings still cannot be loaded although the `setting` table exists, the state cannot be determined:
      * handled like an unreachable database (503) instead of presenting the installer.
      */
-    public function testSettingsThatCannotBeLoadedAreNotTakenForNotInstalled()
+    public function testSettingsThatCannotBeLoadedAreNotTakenForNotInstalled(): void
     {
         $originalCache = Yii::$app->get('cache');
         $originalSettings = Yii::$app->get('settings');
@@ -201,10 +201,10 @@ class InstallationStateTest extends HumHubDbTestCase
      * A reachable database without the `setting` table (e.g. empty, fresh install): the settings cannot be loaded
      * either, but this is not an outage, so the installer is still offered.
      */
-    public function testDatabaseWithoutSettingTableIsNotUnreachable()
+    public function testDatabaseWithoutSettingTableIsNotUnreachable(): void
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 // A database that exists on every server and has no `setting` table
                 'dsn' => preg_replace('/dbname=[^;]*/', 'dbname=information_schema', $db->dsn),
@@ -212,7 +212,7 @@ class InstallationStateTest extends HumHubDbTestCase
                 'password' => $db->password,
                 'charset' => $db->charset,
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $this->assertFalse($state->isDatabaseUnreachable(), 'A database without tables is not an outage');
                 $this->assertTrue($state->hasState(InstallationState::STATE_DATABASE_CONFIGURED));
                 $this->assertFalse($state->hasState(InstallationState::STATE_DATABASE_CREATED));
@@ -224,16 +224,16 @@ class InstallationStateTest extends HumHubDbTestCase
      * While the configured database is unreachable the installation state is unknown, so the installer itself
      * must answer 503 as well instead of offering to set up the instance again.
      */
-    public function testInstallerIsNotOfferedWhileDatabaseIsUnreachable()
+    public function testInstallerIsNotOfferedWhileDatabaseIsUnreachable(): void
     {
         $this->withDatabase(
-            fn(Connection $db) => [
+            fn(Connection $db): array => [
                 'class' => Connection::class,
                 'dsn' => 'mysql:host=127.0.0.1;port=1;dbname=humhub_unreachable',
                 'username' => 'humhub',
                 'password' => 'humhub',
             ],
-            function (InstallationState $state) {
+            function (InstallationState $state): void {
                 $module = Yii::$app->getModule('installer');
                 $controller = new SetupController('setup', $module);
                 $originalController = Yii::$app->controller;

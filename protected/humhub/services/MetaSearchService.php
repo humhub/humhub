@@ -116,7 +116,7 @@ class MetaSearchService
      */
     public function getTotal(): int
     {
-        return isset($this->totalCount) ? (int) $this->totalCount : 0;
+        return $this->totalCount ?? 0;
     }
 
     /**

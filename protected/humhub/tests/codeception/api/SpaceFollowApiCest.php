@@ -38,6 +38,9 @@ class SpaceFollowApiCest
         $I->haveHttpHeader('X-CSRF-Token', Yii::$app->security->maskToken($rawToken));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function state(ApiTester $I): array
     {
         return json_decode($I->grabResponse(), true);

@@ -25,7 +25,7 @@ class SpaceVisibilityPermissionCest
     private const SPACE_ID = 4;
     private const USERS_GROUP_ID = 2;
 
-    public function testSpaceAdminCannotMakeSpacePrivateWithoutPermission(FunctionalTester $I)
+    public function testSpaceAdminCannotMakeSpacePrivateWithoutPermission(FunctionalTester $I): void
     {
         $I->wantTo('ensure a space admin without "Create Private Spaces" cannot make the space private');
         $I->amUser1();
@@ -38,7 +38,7 @@ class SpaceVisibilityPermissionCest
         }
     }
 
-    public function testGeneralSettingsCanBeSavedWithoutVisibility(FunctionalTester $I)
+    public function testGeneralSettingsCanBeSavedWithoutVisibility(FunctionalTester $I): void
     {
         $I->wantTo('ensure the general space settings, which have no visibility field, can still be saved');
         $I->amUser1();
@@ -47,7 +47,7 @@ class SpaceVisibilityPermissionCest
         $I->seeRecord(Space::class, ['id' => self::SPACE_ID, 'name' => 'Space 4 renamed', 'visibility' => Space::VISIBILITY_ALL]);
     }
 
-    public function testUserCannotCreatePrivateSpaceWithoutPermission(FunctionalTester $I)
+    public function testUserCannotCreatePrivateSpaceWithoutPermission(FunctionalTester $I): void
     {
         $I->wantTo('ensure a user with "Create Public Spaces" only cannot create a private space');
         $I->setGroupPermission(self::USERS_GROUP_ID, new CreatePublicSpace());

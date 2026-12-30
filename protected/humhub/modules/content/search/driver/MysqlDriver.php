@@ -72,7 +72,7 @@ class MysqlDriver extends AbstractDriver
 
         // The columns are of type TEXT: a longer text (e.g. the subtitles of a long recording) is cut
         foreach (['contents', 'comments', 'files'] as $column) {
-            $record->$column = mb_strcut((string)$record->$column, 0, self::MAX_COLUMN_BYTES, 'UTF-8');
+            $record->{$column} = mb_strcut((string)$record->{$column}, 0, self::MAX_COLUMN_BYTES, 'UTF-8');
         }
 
         $record->save();
@@ -151,6 +151,9 @@ class MysqlDriver extends AbstractDriver
         return $resultSet;
     }
 
+    /**
+     * @param string[] $matchFields
+     */
     private function createMysqlFullTextQuery(SearchQuery $query, array $matchFields = []): string
     {
         $againstQuery = '';

@@ -42,7 +42,7 @@ final class LinkRegistrationService
 
         if (!$token && Yii::$app->session->has(LinkRegistrationService::class . '::token')) {
             $token = Yii::$app->session->get(LinkRegistrationService::class . '::token');
-            $spaceId = Yii::$app->session->get(LinkRegistrationService::class . '::spaceId', null);
+            $spaceId = Yii::$app->session->get(LinkRegistrationService::class . '::spaceId');
         }
 
         return new LinkRegistrationService($token, Space::findOne(['id' => $spaceId]));

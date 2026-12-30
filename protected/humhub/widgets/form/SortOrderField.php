@@ -52,8 +52,8 @@ class SortOrderField extends InputWidget
             $this->field->hint(Yii::t('base', 'Values between 0 and 10000, the existing elements usually use steps of 100.'));
         }
 
-        if ($this->defaultValue !== null && !is_numeric($model->$attribute)) {
-            $model->$attribute = $this->defaultValue;
+        if ($this->defaultValue !== null && !is_numeric($model->{$attribute})) {
+            $model->{$attribute} = $this->defaultValue;
         }
 
         $this->options['type'] = 'number';

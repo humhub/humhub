@@ -12,6 +12,7 @@ use humhub\libs\SelfTest;
 use humhub\modules\admin\components\Controller;
 use humhub\modules\admin\components\DatabaseInfo;
 use humhub\modules\admin\libs\HumHubAPI;
+use humhub\modules\admin\permissions\ManageSettings;
 use humhub\modules\admin\permissions\SeeAdminInformation;
 use humhub\modules\content\jobs\SearchRebuildIndex;
 use humhub\modules\queue\driver\MySQL;
@@ -21,6 +22,7 @@ use humhub\services\MigrationService;
 use ReflectionClass;
 use ReflectionException;
 use Yii;
+use yii\web\ForbiddenHttpException;
 
 /**
  * Information
@@ -118,8 +120,13 @@ class InformationController extends Controller
 
     public function actionDatabase(int $migrate = MigrationService::DB_ACTION_CHECK)
     {
+        $canManageSettings = Yii::$app->user->can(ManageSettings::class);
+
         if ($migrate === MigrationService::DB_ACTION_RUN) {
             $this->forcePostRequest();
+            if (!$canManageSettings) {
+                throw new ForbiddenHttpException();
+            }
         }
 
         $migrationService = MigrationService::create();
@@ -134,6 +141,9 @@ class InformationController extends Controller
 
         $rebuildSearchJob = new SearchRebuildIndex();
         if (Yii::$app->request->isPost && Yii::$app->request->get('rebuildSearch') == 1) {
+            if (!$canManageSettings) {
+                throw new ForbiddenHttpException();
+            }
             Yii::$app->queue->push($rebuildSearchJob);
         }
 
@@ -144,6 +154,7 @@ class InformationController extends Controller
                 'databaseName' => $databaseInfo->getDatabaseName(),
                 'migrationOutput' => $migrationService->getLastMigrationOutput(),
                 'migrationStatus' => $migrate,
+                'canManageSettings' => $canManageSettings,
             ],
         );
     }
@@ -159,7 +170,7 @@ class InformationController extends Controller
         $queue = Yii::$app->queue;
 
         $canClearQueue = false;
-        if ($queue instanceof MySQL) {
+        if ($queue instanceof MySQL && Yii::$app->user->can(ManageSettings::class)) {
             $canClearQueue = true;
             if (Yii::$app->request->isPost && Yii::$app->request->get('clearQueue') == 1) {
                 $queue->clear();

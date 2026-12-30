@@ -14,8 +14,6 @@ use humhub\modules\user\models\User;
 use Yii;
 
 /**
- * Class ContentContainerControllerAccess
- *
  * Adds a container permission check to
  *
  * @package components

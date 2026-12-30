@@ -11,8 +11,6 @@ use Yii;
 use yii\base\Model;
 
 /**
- * MailingSettingsForm
- *
  * @since 0.5
  */
 class MailingSettingsForm extends Model
@@ -92,11 +90,11 @@ class MailingSettingsForm extends Model
         $settingsManager = Yii::$app->settings;
 
         // A DSN fixed in the configuration file is trusted, but only that one
-        if ($settingsManager->isFixed('mailerDsn') && $this->$attribute === $settingsManager->get('mailerDsn')) {
+        if ($settingsManager->isFixed('mailerDsn') && $this->{$attribute} === $settingsManager->get('mailerDsn')) {
             return;
         }
 
-        if (static::dsnHasCommand((string)$this->$attribute)) {
+        if (static::dsnHasCommand((string)$this->{$attribute})) {
             $this->addError($attribute, Yii::t('AdminModule.settings', 'The option "command" is not allowed in the DSN. A sendmail command can only be set in the configuration file.'));
         }
     }
@@ -108,8 +106,6 @@ class MailingSettingsForm extends Model
      * The DSN is parsed by Symfony Mailer itself, so nested DSNs (e.g. `failover(...)`) and encoded option names
      * are found as well. A DSN that Symfony Mailer cannot parse cannot run a command either.
      *
-     * @param string $dsn
-     * @return bool
      * @since 1.19.6
      */
     public static function dsnHasCommand(string $dsn): bool
@@ -185,7 +181,7 @@ class MailingSettingsForm extends Model
         $settingsManager = Yii::$app->settings;
 
         $isFixed = $settingsManager->isFixed('mailerPassword');
-        if ((string)$settingsManager->get('mailerPassword') === '' || (!$isFixed && $this->$attribute !== '---invisible---')) {
+        if ((string)$settingsManager->get('mailerPassword') === '' || (!$isFixed && $this->{$attribute} !== '---invisible---')) {
             return;
         }
 

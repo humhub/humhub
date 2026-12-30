@@ -2,9 +2,6 @@
 
 use yii\db\Migration;
 
-/**
- * Class m221111_100450_rename_profile_url
- */
 class m221111_100450_rename_profile_url extends Migration
 {
     /**

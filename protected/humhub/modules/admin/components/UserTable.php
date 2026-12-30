@@ -187,12 +187,12 @@ class UserTable extends DataTable
     }
 
     /**
-     * A user the viewer may manage — edit, enable / disable, delete: anyone, except a System
-     * Administrator for a viewer who is none (the web actions answer 403 then).
+     * A user the viewer may manage — edit, enable / disable, delete: anyone, except a user with admin
+     * permissions the viewer lacks, e.g. a System Administrator (the web actions answer 403 then).
      */
     public function canManage(User $user): bool
     {
-        return Yii::$app->user->isAdmin() || !$user->isSystemAdmin();
+        return Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($user);
     }
 
     private static function dateCell(string $value): array

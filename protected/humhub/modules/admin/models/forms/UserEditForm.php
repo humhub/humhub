@@ -72,7 +72,7 @@ class UserEditForm extends User
     {
         return $this->canEditAdminFields()
             ? Yii::t('AdminModule.base', 'Groups')
-            : Yii::t('AdminModule.base', 'Groups (Note: The Administrator group of this user can\'t be managed with your permissions)');
+            : Yii::t('AdminModule.base', "Groups (Note: The Administrator group of this user can't be managed with your permissions)");
     }
 
     /**
@@ -165,7 +165,7 @@ class UserEditForm extends User
 
     public function canEditAdminFields(): bool
     {
-        return Yii::$app->user->isAdmin() || !$this->isSystemAdmin();
+        return Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($this);
     }
 
     public function canEditPassword(): bool

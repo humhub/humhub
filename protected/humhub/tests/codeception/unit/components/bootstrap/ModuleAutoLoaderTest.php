@@ -6,15 +6,14 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit;
 
 use Codeception\Test\Unit;
 use humhub\services\ModuleDiscoveryService;
 use Yii;
 
-/**
- * Class ModuleAutoLoaderTest
- */
 class ModuleAutoLoaderTest extends Unit
 {
     /** @var array list of expected core modules */
@@ -76,7 +75,6 @@ class ModuleAutoLoaderTest extends Unit
 
     /**
      * Return test cases for module loading by path
-     * @return array
      */
     public function dataModuleLoadingByPath(): array
     {

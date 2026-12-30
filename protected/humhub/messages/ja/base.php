@@ -177,6 +177,7 @@ X = [a-fA-F0-9]、波括弧と区切りダッシュは両方ともオプショ�
     'Main navigation' => '',
     'Media viewer' => '',
     'More actions' => '',
+    'More filters' => '',
     'More tabs' => '',
     'Next page' => '',
     'No options' => '',

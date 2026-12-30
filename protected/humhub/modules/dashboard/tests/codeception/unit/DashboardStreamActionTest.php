@@ -6,7 +6,6 @@ namespace dashboard\unit;
 
 use Yii;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\dashboard\components\actions\DashboardStreamAction;
 use humhub\modules\space\models\Space;
@@ -14,13 +13,11 @@ use humhub\modules\content\models\Content;
 
 class DashboardStreamActionTest extends HumHubDbTestCase
 {
-    use Specify;
-
     /**
      * if a user follows another user, the public posts are included
      * the private not
      */
-    public function testUserFollow()
+    public function testUserFollow(): void
     {
         $this->becomeUser('User1');
 
@@ -51,7 +48,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
      * if a user follows a space is the PUBLIC  post included
      * the private not
      */
-    public function testSpaceFollow()
+    public function testSpaceFollow(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);
@@ -81,7 +78,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
      * When member of a space, public & private content should returned.
      * When no member no content should be returned.
      */
-    public function testSpaceMembership()
+    public function testSpaceMembership(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 1]);
@@ -111,7 +108,7 @@ class DashboardStreamActionTest extends HumHubDbTestCase
     /**
      * Own profile content should appear with visibility Private & Public
      */
-    public function testOwnContent()
+    public function testOwnContent(): void
     {
         $this->becomeUser('Admin');
 

@@ -82,6 +82,8 @@ class ImageController extends ContainerImageController
         if ($userProfile->is($user)) {
             return true;
         }
-        return Yii::$app->getModule('user')->adminCanChangeUserProfileImages && Yii::$app->user->can(ManageUsers::class);
+        return Yii::$app->getModule('user')->adminCanChangeUserProfileImages
+            && Yii::$app->user->can(ManageUsers::class)
+            && $user->holdsAdminPermissionsOf($userProfile);
     }
 }

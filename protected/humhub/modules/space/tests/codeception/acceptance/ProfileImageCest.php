@@ -28,7 +28,7 @@ class ProfileImageCest
         $I->dontSeeElement('.profile-banner-image-container .image-upload-buttons .profile-image-edit');
 
         $I->attachFile('.profile-banner-image-container .profile-upload-input', 'test.jpg');
-        $I->wait(1);
+        $I->waitForElementVisible('.profile-banner-image-container .img-profile-header-background:not([src*="default_banner"])');
         $I->dontSeeElement('.profile-banner-image-container .img-profile-header-background[src*="default_banner"]');
         $I->wait(1);
         $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('opacity', 1);");

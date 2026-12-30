@@ -105,6 +105,14 @@ class WallEntryOptionsTest extends HumHubDbTestCase
         $this->assertWallEntryControlsNotContains('preferences', (new WallStreamEntryOptions())->disableControlsMenu());
     }
 
+    public function testControlsToggleIsGhostIconButton(): void
+    {
+        $this->assertWallEntryControlsContains('class="nav nav-pills preferences"', new WallStreamEntryOptions());
+        $this->assertWallEntryControlsContains('class="btn btn-ghost btn-icon-only"', new WallStreamEntryOptions());
+        $this->assertWallEntryControlsContains('ti-dots-vertical', new WallStreamEntryOptions());
+        $this->assertWallEntryControlsNotContains('dropdown-toggle', new WallStreamEntryOptions());
+    }
+
     public function testDisableAddonsMenu(): void
     {
         $this->assertWallEntryContains('stream-entry-addons', new WallStreamEntryOptions());

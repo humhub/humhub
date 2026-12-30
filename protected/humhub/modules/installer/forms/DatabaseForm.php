@@ -71,7 +71,7 @@ class DatabaseForm extends Model
             ['password', 'safe'],
             ['port', 'integer'],
             // The name is put into the DSN and SQL statements as it is
-            ['database', 'match', 'pattern' => '/^[\w$-]+$/u', 'when' => fn($model) => !$model->isFixed('database'), 'enableClientValidation' => false],
+            ['database', 'match', 'pattern' => '/^[\w$-]+$/u', 'when' => fn($model): bool => !$model->isFixed('database'), 'enableClientValidation' => false],
             ['create', 'in', 'range' => [0, 1]],
         ];
     }
@@ -110,7 +110,7 @@ class DatabaseForm extends Model
             'username' => Yii::t('InstallerModule.base', 'Username'),
             'password' => Yii::t('InstallerModule.base', 'Password'),
             'database' => Yii::t('InstallerModule.base', 'Name of Database'),
-            'create' => Yii::t('InstallerModule.base', 'Create the database if it doesn\'t exist yet.'),
+            'create' => Yii::t('InstallerModule.base', "Create the database if it doesn't exist yet."),
         ];
     }
 

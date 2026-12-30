@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit;
 
 use Codeception\Attribute\DataProvider;
@@ -13,9 +15,6 @@ use Codeception\Test\Unit;
 use humhub\libs\MimeHelper;
 use humhub\modules\file\models\File;
 
-/**
- * Class MimeHelperTest
- */
 class MimeHelperTest extends Unit
 {
     /**
@@ -41,9 +40,8 @@ class MimeHelperTest extends Unit
 
     /**
      * Testcases for valid extension
-     * @return array
      */
-    public function dataValidExtension(): array
+    public static function dataValidExtension(): array
     {
         return [
             'word' => [MimeHelper::ICON_WORD, 'doc'],
@@ -57,9 +55,6 @@ class MimeHelperTest extends Unit
         ];
     }
 
-    /**
-     * Test unknown extension
-     */
     public function testUnknownExtension(): void
     {
         $this->assertEquals(MimeHelper::ICON_FILE, MimeHelper::getMimeIconClassByExtension('unknown'));

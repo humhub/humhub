@@ -6,6 +6,8 @@
  * @license https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit;
 
 use Codeception\Test\Unit;
@@ -103,7 +105,7 @@ class SearchQueryTest extends Unit
 
     public function testMaxTerms(): void
     {
-        $words = array_map(fn($i) => 'Word' . $i, range(1, SearchQuery::MAX_TERMS + 5));
+        $words = array_map(fn($i): string => 'Word' . $i, range(1, SearchQuery::MAX_TERMS + 5));
 
         $query = new SearchQuery(implode(' ', $words));
         $this->assertCount(SearchQuery::MAX_TERMS, $query->terms);

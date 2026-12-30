@@ -242,7 +242,7 @@ class Password extends ActiveRecord
                     ? Yii::t('UserModule.custom', $message)
                     : $message;
                 try {
-                    preg_match($pattern, (string) $this->$attribute, $matches);
+                    preg_match($pattern, (string) $this->{$attribute}, $matches);
                     if (!count($matches)) {
                         $this->addError($attribute, $errorMessage);
                     }

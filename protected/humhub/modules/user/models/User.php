@@ -253,7 +253,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         /** @var Module $module */
         $module = Yii::$app->getModule('user');
 
-        if (in_array(strtolower((string) $this->$attribute), $module->forbiddenUsernames)) {
+        if (in_array(strtolower((string) $this->{$attribute}), $module->forbiddenUsernames)) {
             $this->addError($attribute, Yii::t('UserModule.account', 'You cannot use this username.'));
         }
     }
@@ -266,8 +266,8 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function validateTimeZone($attribute, $params)
     {
-        if (!in_array($this->$attribute, DateTimeZone::listIdentifiers())) {
-            $this->$attribute = null;
+        if (!in_array($this->{$attribute}, DateTimeZone::listIdentifiers())) {
+            $this->{$attribute} = null;
         }
     }
 
@@ -316,7 +316,7 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
 
         foreach (['groupUsers', 'groups', 'managerGroups'] as $relation) {
             if ($this->isRelationPopulated($relation)) {
-                unset($this->$relation);
+                unset($this->{$relation});
             }
         }
     }
@@ -895,6 +895,29 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
         return $this->isSystemAdmin()
             || (new PermissionManager(['subject' => $this]))->can([ManageUsers::class, ManageGroups::class])
             || $this->isGroupManager();
+    }
+
+    /**
+     * Checks if this user holds every admin permission of the given user, so that administrating the given
+     * account (editing it, setting its password, impersonating it) gives this user no admin permission they
+     * lack. Only System Administrators hold the permissions of a System Administrator.
+     *
+     * @since 1.20
+     * @see Group::grantsAdminPermissionsBeyond()
+     */
+    public function holdsAdminPermissionsOf(User $user): bool
+    {
+        if ($this->isSystemAdmin()) {
+            return true;
+        }
+
+        foreach ($user->groups as $group) {
+            if ($group->is_admin_group || $group->grantsAdminPermissionsBeyond($this)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

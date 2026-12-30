@@ -36,8 +36,6 @@ use yii\db\Expression;
 use yii\web\NotFoundHttpException;
 
 /**
- * SettingController
- *
  * @since 0.5
  */
 class SettingController extends Controller

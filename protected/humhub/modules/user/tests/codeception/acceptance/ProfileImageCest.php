@@ -30,7 +30,7 @@ class ProfileImageCest
         $I->dontSeeElement('.profile-banner-image-container .image-upload-buttons .profile-image-crop');
 
         $I->attachFile('.profile-banner-image-container .profile-upload-input', 'test.jpg');
-        $I->wait(2);
+        $I->waitForElementVisible('.profile-banner-image-container .img-profile-header-background:not([src*="default_banner"])');
         $I->dontSeeElement('.profile-banner-image-container .img-profile-header-background[src*="default_banner"]');
         $I->executeJS("$('.profile-banner-image-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-banner-image-container .image-upload-buttons .profile-image-delete');
@@ -88,7 +88,7 @@ class ProfileImageCest
         $I->dontSeeElement('.profile-user-photo-container .image-upload-buttons .profile-image-crop');
 
         $I->attachFile('.profile-user-photo-container .profile-upload-input', 'test.jpg');
-        $I->wait(2);
+        $I->waitForElementVisible('.profile-user-photo-container .img-profile-header-background:not([src*="default_user"])');
         $I->dontSeeElement('.profile-user-photo-container .img-profile-header-background[src*="default_user"]');
         $I->executeJS("$('.profile-user-photo-container .image-upload-buttons').css('opacity', 1);");
         $I->waitForElementVisible('.profile-user-photo-container .image-upload-buttons .profile-image-delete');

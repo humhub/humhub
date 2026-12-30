@@ -63,7 +63,7 @@ class AutoTourCest
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
-        $I->waitForText('Yours, and other users\' posts will appear here.');
+        $I->waitForText("Yours, and other users' posts will appear here.");
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
@@ -75,7 +75,7 @@ class AutoTourCest
         $I->wait(1);
         $I->click('Next', '.popover.tour');
 
-        $I->waitForText('Yay! You\'re done.', 10, '.popover.tour');
+        $I->waitForText("Yay! You're done.", 10, '.popover.tour');
         $I->wait(1);
         $I->click('Profile Guide', '.popover.tour');
 

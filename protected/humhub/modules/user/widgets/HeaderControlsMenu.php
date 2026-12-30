@@ -50,7 +50,8 @@ class HeaderControlsMenu extends DropdownMenu
 
     protected function initEditControl(): void
     {
-        if (Yii::$app->user->isGuest || !Yii::$app->user->can(ManageUsers::class)) {
+        if (Yii::$app->user->isGuest || !$this->user instanceof User || !Yii::$app->user->can(ManageUsers::class)
+            || !Yii::$app->user->getIdentity()->holdsAdminPermissionsOf($this->user)) {
             return;
         }
 

@@ -136,7 +136,8 @@ class AdminUserList extends FilterableList
      */
     protected function createBuilder(ListContext $context): ListBuilder
     {
-        return new QueryListBuilder(User::find()->joinWith('profile'));
+        // The groups decide the actions of a row, see UserTable::canManage()
+        return new QueryListBuilder(User::find()->joinWith('profile')->with('groups'));
     }
 
     /**

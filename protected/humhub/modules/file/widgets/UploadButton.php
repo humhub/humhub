@@ -26,7 +26,6 @@ class UploadButton extends UploadInput
     public $tooltip = true;
 
     /**
-     * Tooltip position.
      * @var string
      */
     public $tooltipPosition = 'bottom';

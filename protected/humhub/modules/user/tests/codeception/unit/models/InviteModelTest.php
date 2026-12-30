@@ -175,7 +175,7 @@ class InviteModelTest extends HumHubDbTestCase
 
         // The collation utf8mb4_unicode_ci treats them as equal to ivan@partner.example
         foreach (['ivan@pärtner.example', 'ｉvan@partner.example', 'ivan@partner.example '] as $email) {
-            $this->assertNotNull(Invite::findOne(['email' => $email]), $email);
+            $this->assertInstanceOf(Invite::class, Invite::findOne(['email' => $email]), $email);
             $this->assertFalse(InviteRegistrationService::createFromRequestOrEmail($email)->isValid(), $email);
         }
 
@@ -204,7 +204,7 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertTrue((bool)$model->allowSelfInvite());
     }
 
-    public function testSelfInviteWithoutCaptcha()
+    public function testSelfInviteWithoutCaptcha(): void
     {
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', true);
         $email = Yii::$app->security->generateRandomString(5) . '@email.com';
@@ -221,7 +221,7 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertSentEmail(3);
     }
 
-    public function testSelfInviteKeepsPendingInvite()
+    public function testSelfInviteKeepsPendingInvite(): void
     {
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', true);
 
@@ -252,14 +252,14 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertStringContainsString('token=' . $invite->token, quoted_printable_decode($this->getYiiModule()->grabLastSentEmail()->toString()));
     }
 
-    public function testSelfInviteWithValidCaptcha()
+    public function testSelfInviteWithValidCaptcha(): void
     {
         $this->enableAltchaCaptcha();
         $email = Yii::$app->security->generateRandomString(5) . '@email.com';
 
         $payload = $this->createCaptchaPayload();
         $this->assertTrue($this->createSelfInvite($email, $payload)->selfInvite());
-        $this->assertNotNull(Invite::findOne(['email' => $email]));
+        $this->assertInstanceOf(Invite::class, Invite::findOne(['email' => $email]));
 
         $this->assertTrue($this->createSelfInvite('user1@example.com', $this->createCaptchaPayload())->selfInvite());
 
@@ -272,7 +272,7 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertSentEmail(2);
     }
 
-    public function testSelfInviteWithValidYiiCaptcha()
+    public function testSelfInviteWithValidYiiCaptcha(): void
     {
         Yii::$app->getModule('user')->enableRegistrationFormCaptcha = true;
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', true);
@@ -283,11 +283,11 @@ class InviteModelTest extends HumHubDbTestCase
         $model = $this->createSelfInvite($email);
         $model->captcha = $model->getActiveValidators('captcha')[0]->createCaptchaAction()->getVerifyCode();
         $this->assertTrue($model->selfInvite());
-        $this->assertNotNull(Invite::findOne(['email' => $email]));
+        $this->assertInstanceOf(Invite::class, Invite::findOne(['email' => $email]));
         $this->assertSentEmail(1);
     }
 
-    public function testSelfInviteValidatesCaptchaForRegisteredUser()
+    public function testSelfInviteValidatesCaptchaForRegisteredUser(): void
     {
         $this->enableAltchaCaptcha();
 
@@ -300,7 +300,7 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertSentEmail(0);
     }
 
-    public function testSelfInviteKeepsPendingInviteOnInvalidCaptcha()
+    public function testSelfInviteKeepsPendingInviteOnInvalidCaptcha(): void
     {
         $this->enableAltchaCaptcha();
 
@@ -316,13 +316,13 @@ class InviteModelTest extends HumHubDbTestCase
         $this->assertFalse($this->createSelfInvite($invite->email, 'garbage')->selfInvite());
 
         $pendingInvite = Invite::findOne(['id' => $invite->id]);
-        $this->assertNotNull($pendingInvite);
+        $this->assertInstanceOf(Invite::class, $pendingInvite);
         $this->assertEquals(Invite::SOURCE_INVITE, $pendingInvite->source);
         $this->assertEquals($space->id, $pendingInvite->space_invite_id);
         $this->assertSentEmail(0);
     }
 
-    public function testSelfInviteRejectsEmailArray()
+    public function testSelfInviteRejectsEmailArray(): void
     {
         Yii::$app->getModule('user')->settings->set('auth.anonymousRegistration', true);
 

@@ -73,7 +73,7 @@ class ActiveQueryActivity extends ActiveQuery
     public function excludeBlockedUsers(User $user): static
     {
         $blockedUserIds = $user->getBlockedUserIds();
-        if (!empty($blockedUserIds)) {
+        if ($blockedUserIds !== []) {
             $this->andWhere(['NOT IN', 'activity.created_by', $blockedUserIds]);
         }
 
@@ -125,7 +125,7 @@ class ActiveQueryActivity extends ActiveQuery
     public function subscribedContentContainers(?User $user): static
     {
         // Handle Guests: public content of the Spaces which are visible for guests
-        if ($user === null) {
+        if (!$user instanceof User) {
             $guestSpaceQuery = Space::find()
                 ->select('space.contentcontainer_id')
                 ->where(['space.visibility' => Space::VISIBILITY_ALL])
@@ -269,8 +269,8 @@ class ActiveQueryActivity extends ActiveQuery
         } else {
             try {
                 $dt = new \DateTimeImmutable($dateTime);
-            } catch (\Exception) {
-                throw new \InvalidArgumentException("Invalid date time given: '{$dateTime}'");
+            } catch (\Exception $e) {
+                throw new \InvalidArgumentException("Invalid date time given: '{$dateTime}'", previous: $e);
             }
         }
 

@@ -12,12 +12,18 @@ namespace tests\codeception\unit;
 
 use Codeception\Attribute\DataProvider;
 use humhub\components\access\ControllerAccess;
+use humhub\libs\BasePermission;
+use humhub\modules\admin\permissions\ManageSettings;
+use humhub\modules\admin\permissions\ManageUsers;
+use humhub\modules\content\actions\ContentContainerStream;
 use humhub\modules\content\models\Content;
 use humhub\modules\post\models\Post;
 use humhub\modules\space\models\Space;
 use humhub\modules\user\components\Impersonation;
+use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
+use ReflectionProperty;
 use Yii;
 use yii\log\Logger;
 
@@ -118,6 +124,92 @@ class ImpersonationTest extends HumHubDbTestCase
         $this->becomeUser('Admin');
 
         $this->assertFalse(Yii::$app->user->impersonation->canStart(User::findOne(['username' => 'Admin'])));
+    }
+
+    public function testDelegatedAdminCannotImpersonateUsersWithMoreAdminPermissions(): void
+    {
+        self::setGroupPermission(3, new ManageUsers());
+        $group = new Group(['name' => 'Settings managers']);
+        $this->assertTrue($group->save(false));
+        $group->addUser(User::findOne(['username' => 'User3']));
+        self::setGroupPermission($group->id, new ManageSettings());
+
+        $this->becomeUser('User2');
+
+        $this->assertTrue(Yii::$app->user->impersonation->canStart(User::findOne(['username' => 'User1'])));
+        $this->assertFalse(Yii::$app->user->impersonation->canStart(User::findOne(['username' => 'Admin'])));
+        $this->assertFalse(
+            Yii::$app->user->impersonation->canStart(User::findOne(['username' => 'User3'])),
+            'Impersonating must not give the permission to manage the settings',
+        );
+
+        self::setGroupPermission(3, new ManageSettings());
+        $this->assertTrue(Yii::$app->user->impersonation->canStart(User::findOne(['username' => 'User3'])));
+    }
+
+    public function testCheckKeepsAValidImpersonation(): void
+    {
+        $this->becomeUser('Admin');
+        $this->impersonate('User1');
+
+        Yii::$app->user->impersonation->check();
+
+        $this->assertTrue(Yii::$app->user->impersonation->isActive());
+        $this->assertSame('User1', Yii::$app->user->getIdentity()->username);
+    }
+
+    public function testImpersonationEndsWhenTheImpersonatorLosesThePermission(): void
+    {
+        self::setGroupPermission(3, new ManageUsers());
+        $this->becomeUser('User2');
+        $this->impersonate('User1');
+
+        self::setGroupPermission(3, new ManageUsers(), BasePermission::STATE_DENY);
+        Yii::$app->user->impersonation->check();
+
+        $this->assertFalse(Yii::$app->user->impersonation->isActive());
+        $this->assertSame('User2', Yii::$app->user->getIdentity()->username, 'Back to the own account');
+    }
+
+    public function testImpersonationEndsWhenTheImpersonatorIsDisabled(): void
+    {
+        $this->becomeUser('Admin');
+        $this->impersonate('User1');
+
+        User::updateAll(['status' => User::STATUS_DISABLED], ['username' => 'Admin']);
+        Yii::$app->user->impersonation->check();
+
+        $this->assertFalse(Yii::$app->user->impersonation->isActive());
+        $this->assertTrue(Yii::$app->user->isGuest);
+    }
+
+    public function testImpersonationEndsWhenTheLoginOfTheImpersonatorIsRevoked(): void
+    {
+        $this->becomeUser('Admin');
+        $this->impersonate('User1');
+
+        // E.g. a new password, or a logout of all other devices
+        User::updateAll(['auth_key' => Yii::$app->security->generateRandomString(32)], ['username' => 'Admin']);
+
+        $this->assertNull(Yii::$app->user->impersonation->getImpersonator());
+        $this->assertTrue(Yii::$app->user->impersonation->stop());
+        $this->assertTrue(Yii::$app->user->isGuest, 'Stopping does not restore the revoked login');
+    }
+
+    /**
+     * The impersonation is checked whenever the identity is restored from the session, i.e. on every request
+     */
+    public function testImpersonationIsCheckedWhenTheSessionIsRestored(): void
+    {
+        $this->becomeUser('Admin');
+        $this->impersonate('User1');
+
+        User::updateAll(['status' => User::STATUS_DISABLED], ['username' => 'Admin']);
+        // Next request: the user component restores the identity from the session
+        (new ReflectionProperty(\yii\web\User::class, '_identity'))->setValue(Yii::$app->user, false);
+
+        $this->assertNull(Yii::$app->user->getIdentity());
+        $this->assertFalse(Yii::$app->user->impersonation->isActive());
     }
 
     public function testCanBeDisabledCompletely(): void
@@ -246,6 +338,54 @@ class ImpersonationTest extends HumHubDbTestCase
             (int)Post::find()->readable()->count(),
             'Readable content query',
         );
+    }
+
+    /**
+     * Pinned content and drafts are loaded by their own copies of the stream query
+     */
+    #[DataProvider('configurationProvider')]
+    public function testPrivatePinnedContentAndDraftsAreHiddenInTheStream(bool $allowPrivateContentAccess, bool $log): void
+    {
+        $space = Space::findOne(['id' => self::VISIBLE_SPACE_ID]);
+        $pinnedContent = $this->createPost($space, Content::VISIBILITY_PRIVATE);
+        $pinnedContent->pin();
+        $draft = $this->createPost($space, Content::VISIBILITY_PRIVATE, 'User1');
+        $draft->updateAttributes(['state' => Content::STATE_DRAFT]);
+
+        $this->configureImpersonation($allowPrivateContentAccess, $log);
+        $this->becomeUser('Admin');
+        $this->impersonate('User1');
+
+        $stream = new ContentContainerStream('stream', Yii::$app->controller, ['contentContainer' => $space, 'limit' => 10]);
+        $ids = array_map(static fn($entry) => $entry->id, $stream->getStreamQuery()->all());
+
+        $this->assertSame($allowPrivateContentAccess, in_array($pinnedContent->id, $ids), 'Pinned private content');
+        $this->assertSame($allowPrivateContentAccess, in_array($draft->id, $ids), 'Private draft');
+    }
+
+    #[DataProvider('configurationProvider')]
+    public function testLiveUpdatesOfPrivateContentAreHidden(bool $allowPrivateContentAccess, bool $log): void
+    {
+        $user1 = User::findOne(['username' => 'User1']);
+        $space = Space::findOne(['id' => self::VISIBLE_SPACE_ID]);
+
+        $this->configureImpersonation($allowPrivateContentAccess, $log);
+        $this->becomeUser('Admin');
+        $this->impersonate('User1');
+
+        $legitimation = Yii::$app->getModule('live')->getLegitimateContentContainerIds($user1);
+
+        $this->assertSame(
+            $allowPrivateContentAccess,
+            in_array($space->contentcontainer_id, $legitimation[Content::VISIBILITY_PRIVATE]),
+            'Private content of the Spaces the impersonated user is a member of',
+        );
+        $this->assertSame(
+            $allowPrivateContentAccess,
+            in_array($user1->contentcontainer_id, $legitimation[Content::VISIBILITY_OWNER]),
+            'Private content of the own profile',
+        );
+        $this->assertContains($space->contentcontainer_id, array_merge(...array_values($legitimation)), 'Public content');
     }
 
     #[DataProvider('configurationProvider')]

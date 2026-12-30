@@ -133,6 +133,7 @@ return [
     'Media viewer' => '',
     'Module is not enabled on this content container!' => '',
     'More actions' => '',
+    'More filters' => '',
     'More tabs' => '',
     'My Profile' => '',
     'Next page' => '',

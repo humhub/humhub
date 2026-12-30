@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace modules\user\tests\codeception\unit\stream;
 
 use humhub\modules\content\models\Content;
@@ -127,7 +129,7 @@ class ProfileStreamIncludeContributionsTest extends ProfileStreamTest
      *
      * @throws Exception
      */
-    public function testGuestSeesOnlyContributionsVisibleForGuests()
+    public function testGuestSeesOnlyContributionsVisibleForGuests(): void
     {
         $this->user->updateAttributes(['visibility' => User::VISIBILITY_ALL]);
         $otherProfile = User::findOne(['username' => 'User2']);

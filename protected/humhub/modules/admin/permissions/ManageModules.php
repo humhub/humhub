@@ -24,8 +24,6 @@ class ManageModules extends BaseAdminPermission
     protected $id = 'admin_manage_modules';
 
     /**
-     * ManageModules constructor.
-     *
      * @param array $config
      */
     public function __construct($config = [])
@@ -33,7 +31,7 @@ class ManageModules extends BaseAdminPermission
         parent::__construct($config);
 
         $this->title = Yii::t('AdminModule.permissions', 'Manage Modules');
-        $this->description = Yii::t('AdminModule.permissions', 'Can manage modules within the \'Administration ->  Modules\' section.');
+        $this->description = Yii::t('AdminModule.permissions', "Can manage modules within the 'Administration ->  Modules' section.");
     }
 
 }

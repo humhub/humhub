@@ -118,7 +118,7 @@ class Select extends BaseType
     public function getUserValue(User $user, bool $raw = true, bool $encode = true): ?string
     {
         $internalName = $this->profileField->internal_name;
-        $value = $user->profile->$internalName ?? '';
+        $value = $user->profile->{$internalName} ?? '';
 
         if (!$raw) {
             $options = $this->getSelectItems();

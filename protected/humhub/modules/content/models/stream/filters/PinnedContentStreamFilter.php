@@ -50,7 +50,7 @@ class PinnedContentStreamFilter extends StreamQueryFilter
             $pinnedContentIds = $this->fetchPinnedContent();
 
             // Exclude pinned content from result, we've already fetched and cached them
-            if (!empty($pinnedContentIds)) {
+            if ($pinnedContentIds !== []) {
                 $this->query->andWhere((['NOT IN', 'content.id', $pinnedContentIds]));
             }
         } elseif (!$this->streamQuery->isSingleContentQuery()) {

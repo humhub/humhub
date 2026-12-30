@@ -65,7 +65,7 @@ abstract class VueAssetBundle extends AssetBundle
             }
         } elseif ($this->sourcePath === null || $this->js === []) {
             throw new InvalidConfigException(
-                static::class . ' belongs to no registered module: a Vue asset bundle has to live in its module\'s namespace.',
+                static::class . " belongs to no registered module: a Vue asset bundle has to live in its module's namespace.",
             );
         }
 

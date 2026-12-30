@@ -12,8 +12,6 @@ use humhub\components\ActiveRecord;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 
 /**
- * Class ContentContainerTagRelation
- *
  * @property int $contentcontainer_id
  * @property int $tag_id
  *

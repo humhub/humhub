@@ -3,15 +3,14 @@
         <DropdownMenu
             v-if="count > 0"
             root-class="nav selection-menu"
-            toggle-class="btn btn-ghost btn-icon-only selection-menu-toggle"
+            ghost-toggle
+            ghost-toggle-class="selection-menu-toggle"
             :toggle-aria-label="toggleLabel"
             :toggle-title="toggleLabel"
             :menu-id="menuId"
             :entries="entries"
             :context="context"
-        >
-            <template #toggle><i class="ti ti-dots-vertical" aria-hidden="true"></i></template>
-        </DropdownMenu>
+        />
     </Transition>
 </template>
 

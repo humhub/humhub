@@ -188,7 +188,7 @@ class GroupManagerCest
         }
     }
 
-    public function testMemberSearchListsOnlyVisibleUsers(FunctionalTester $I)
+    public function testMemberSearchListsOnlyVisibleUsers(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the member searches of the group manager list only users visible to him');
 
@@ -208,7 +208,7 @@ class GroupManagerCest
         }
     }
 
-    public function testManageGroupsCannotLinkToGroupWithPermissionNotHeld(FunctionalTester $I)
+    public function testManageGroupsCannotLinkToGroupWithPermissionNotHeld(FunctionalTester $I): void
     {
         $I->wantTo('ensure that a manage groups holder cannot link himself to a group granting an admin permission he does not hold');
 
@@ -274,7 +274,7 @@ class GroupManagerCest
         $I->seeRecord(Group::class, ['name' => 'Own subgroup', 'parent_group_id' => 3]);
     }
 
-    public function testManageGroupsCanManageGroupWithSpaceCreationPermissions(FunctionalTester $I)
+    public function testManageGroupsCanManageGroupWithSpaceCreationPermissions(FunctionalTester $I): void
     {
         $I->wantTo('ensure that the space creation permissions do not keep a manage groups holder from managing a group');
 

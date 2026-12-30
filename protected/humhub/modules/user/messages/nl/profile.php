@@ -56,7 +56,7 @@ return [
     'LDAP Attribute' => 'LDAP Attribuut',
     'Last login date of the user' => 'Laatste aanmelddatum van de gebruiker',
     'Last name' => 'Achternaam',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Link Prefix (bijvoorbeeld https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Link Prefix (bijvoorbeeld {schemes})',
     'LinkedIn URL' => 'LinkedIn URL',
     'Male' => 'Man',
     'Markdown' => 'Opmaakcodering',

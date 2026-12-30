@@ -245,7 +245,7 @@ class Invite extends ActiveRecord
                 'registrationUrl' => $registrationUrl,
             ]);
             $mail->setTo($this->email);
-            $mail->setSubject(Yii::t('UserModule.base', 'You\'ve been invited to join {space} on {appName}', ['space' => $this->space->name, 'appName' => Yii::$app->name]));
+            $mail->setSubject(Yii::t('UserModule.base', "You've been invited to join {space} on {appName}", ['space' => $this->space->name, 'appName' => Yii::$app->name]));
             $result = $mail->send();
 
             // Switch back to users language
@@ -266,7 +266,7 @@ class Invite extends ActiveRecord
                 'registrationUrl' => $registrationUrl,
             ]);
             $mail->setTo($this->email);
-            $mail->setSubject(Yii::t('UserModule.invite', 'You\'ve been invited to join %appName%', ['%appName%' => Yii::$app->name]));
+            $mail->setSubject(Yii::t('UserModule.invite', "You've been invited to join %appName%", ['%appName%' => Yii::$app->name]));
             $result = $mail->send();
 
             // Switch back to users language

@@ -54,7 +54,7 @@ return [
     'LDAP Attribute' => 'LDAP attribútum',
     'Last login date of the user' => 'Felhasználó utolsó bejelentkezési dátuma',
     'Last name' => 'Családnév',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => 'Link előtag (pl. https://, mailto:, tel://)',
+    'Link Prefix (e.g. {schemes})' => 'Link előtag (pl. {schemes})',
     'LinkedIn URL' => 'LinkedIn URL',
     'Male' => 'Férfi',
     'Markdown' => 'Markdown',

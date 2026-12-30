@@ -159,7 +159,7 @@ class RepositoriesTest extends HumHubDbTestCase
         $token->setPrivateKey(new CryptKey($module->getKeyStore()->getPrivateKey(), null, false));
 
         [$header, $payload] = array_map(
-            fn($part): mixed => json_decode(base64_decode(strtr($part, '-_', '+/')), true),
+            fn(string $part): mixed => json_decode(base64_decode(strtr($part, '-_', '+/')), true),
             array_slice(explode('.', $token->toString()), 0, 2),
         );
 
@@ -306,6 +306,9 @@ class RepositoriesTest extends HumHubDbTestCase
         $this->assertSame(1, (int)Grant::find()->where(['client_id' => $client->id])->count(), 'the grant is kept');
     }
 
+    /**
+     * @param string[] $scopes
+     */
     private function adminClient(array $scopes): Client
     {
         $client = new Client([

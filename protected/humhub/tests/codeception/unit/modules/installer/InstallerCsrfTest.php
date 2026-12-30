@@ -6,6 +6,8 @@
  * @license   https://www.humhub.com/licences
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\modules\installer;
 
 use Codeception\Test\Unit;
@@ -22,7 +24,7 @@ use yii\db\Connection;
  */
 class InstallerCsrfTest extends Unit
 {
-    public function testInstallerKeepsCsrfValidation()
+    public function testInstallerKeepsCsrfValidation(): void
     {
         $originalDb = Yii::$app->get('db');
         $originalCache = Yii::$app->get('cache');

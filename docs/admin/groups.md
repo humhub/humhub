@@ -149,8 +149,9 @@ Users with *Manage Groups* and group managers are further limited by the rules b
 particular, they manage only groups whose administration permissions they hold themselves.
 
 New registrations awaiting approval are listed for system administrators and users with *Manage
-Users* (except accounts in the *Administrator* group, which only system administrators see), and
-for group managers: the registrations for the groups they manage. The managers of the new user's
+Users* (except accounts with administration permissions they do not hold, e.g. in the
+*Administrator* group, see [Administrating user accounts](administration-permissions.md#administrating-user-accounts)),
+and for group managers: the registrations for the groups they manage. The managers of the new user's
 group, and with inheritance those of its parent group, also get an e-mail about it.
 
 ## Limits for delegated administrators
@@ -202,10 +203,11 @@ remove only spaces you own or administer as a space administrator, or all spaces
 Spaces*. The other default spaces of the group are shown locked, and *Update Space memberships*
 leaves them out.
 
-### System administrators
+### System administrators and other accounts
 
 Only system administrators manage the *Administrator* group and edit the account of a system
-administrator.
+administrator. The accounts of other users with administration permissions follow the same rule as
+groups: see [Administrating user accounts](administration-permissions.md#administrating-user-accounts).
 
 ### Examples
 

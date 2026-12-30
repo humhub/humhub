@@ -114,7 +114,7 @@ return [
     'Instagram URL' => '',
     'Invalid!' => '',
     'Last login date of the user' => '',
-    'Link Prefix (e.g. https://, mailto:, tel://)' => '',
+    'Link Prefix (e.g. {schemes})' => '',
     'Mastodon URL' => '',
     'Other:' => '',
     'The field type settings are too long!' => '',

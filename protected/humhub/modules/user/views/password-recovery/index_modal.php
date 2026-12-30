@@ -12,7 +12,7 @@ use humhub\widgets\modal\ModalButton;
     'id' => 'user-password-recovery-modal',
     'title' => Yii::t('UserModule.auth', 'Password recovery'),
 ]) ?>
-    <p><?= Yii::t('UserModule.auth', 'Just enter your e-mail address. We\'ll send you recovery instructions!') ?></p>
+    <p><?= Yii::t('UserModule.auth', "Just enter your e-mail address. We'll send you recovery instructions!") ?></p>
     <?= $form->field($model, 'email')
         ->input('email', [
             'id' => 'email_txt',

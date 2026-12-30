@@ -10,6 +10,8 @@
  * @noinspection PhpIllegalPsrClassPathInspection
  */
 
+declare(strict_types=1);
+
 namespace humhub\tests\codeception\unit\helpers;
 
 use Codeception\Test\Feature\Stub;
@@ -27,9 +29,6 @@ use yii\base\BaseObject;
 use yii\base\Configurable;
 use yii\base\Model;
 
-/**
- * Class DataTypeHelperTest
- */
 class DataTypeHelperTest extends Unit
 {
     public function testClassTypeHelperCase1(): void
@@ -133,7 +132,7 @@ class DataTypeHelperTest extends Unit
             DataTypeHelperMock::matchTypeHelper(Stringable::class, $value, 'object'),
         );
 
-        $value = new static();
+        $value = $this;
 
         static::assertSame(
             'object',
@@ -315,7 +314,7 @@ class DataTypeHelperTest extends Unit
         static::assertFalse(DataTypeHelper::filterBool([], null));
         static::assertFalse(DataTypeHelper::filterBool(null, null));
 
-        static::assertNull(DataTypeHelper::filterBool(new static(), null));
+        static::assertNull(DataTypeHelper::filterBool($this, null));
     }
 
     /**

@@ -744,7 +744,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
         }
 
         if ($container->contentcontainer_id === $this->contentcontainer_id) {
-            return Yii::t('ContentModule.base', 'The content can\'t be moved to its current Space.');
+            return Yii::t('ContentModule.base', "The content can't be moved to its current Space.");
         }
 
         // Check if the related module is installed on the target space
@@ -788,7 +788,7 @@ class Content extends ActiveRecord implements Movable, ContentOwner, Archiveable
 
         // Check for legacy modules
         if (!$model->getModuleId()) {
-            return Yii::t('ContentModule.base', 'This content type can\'t be moved due to a missing module-id setting.');
+            return Yii::t('ContentModule.base', "This content type can't be moved due to a missing module-id setting.");
         }
 
         return true;

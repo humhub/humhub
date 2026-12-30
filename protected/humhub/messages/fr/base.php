@@ -217,6 +217,7 @@ return [
     'Image section' => '',
     'Last page' => '',
     'Media viewer' => '',
+    'More filters' => '',
     'More tabs' => '',
     'Previous' => '',
     'The image cannot be loaded.' => '',

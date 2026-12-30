@@ -9,7 +9,12 @@
 namespace humhub\tests\codeception\api;
 
 use ApiTester;
+use humhub\libs\BasePermission;
 use humhub\libs\UUID;
+use humhub\modules\admin\permissions\ManageSettings;
+use humhub\modules\admin\permissions\ManageUsers;
+use humhub\modules\user\components\PermissionManager;
+use humhub\modules\user\models\Group;
 use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
 use Yii;
@@ -209,6 +214,35 @@ class AdminUserApiCest
         $I->sendGet('admin/user/2/disable');
         $I->seeResponseCodeIs(404);
         Assert::assertEquals(User::STATUS_ENABLED, User::findOne(2)->status);
+    }
+
+    public function testRefusesUsersWithMoreAdminPermissions(ApiTester $I): void
+    {
+        $I->wantTo('ensure that user managers change only users whose admin permissions they hold');
+        $permissions = new PermissionManager();
+        $permissions->setGroupState(3, ManageUsers::class, BasePermission::STATE_ALLOW);
+        $group = new Group(['name' => 'Settings managers']);
+        $group->save(false);
+        $group->addUser(User::findOne(4));
+        $permissions->setGroupState($group->id, ManageSettings::class, BasePermission::STATE_ALLOW);
+
+        try {
+            $I->amLoggedInAs(3);
+            $this->withCsrf($I);
+
+            $I->sendPost('admin/user/4/disable');
+            $I->seeResponseCodeIs(403);
+
+            $I->sendPost('admin/user/bulk/disable', ['ids' => [2, 4]]);
+            $I->seeResponseCodeIs(200);
+            $I->seeResponseContainsJson(['done' => 1, 'skipped' => 1]);
+            Assert::assertEquals(User::STATUS_DEACTIVATED, User::findOne(2)->status);
+            Assert::assertEquals(User::STATUS_ENABLED, User::findOne(4)->status);
+        } finally {
+            User::updateAll(['status' => User::STATUS_ENABLED], ['id' => 2]);
+            $group->delete();
+            $permissions->setGroupState(3, ManageUsers::class, null);
+        }
     }
 
     public function testChangingTheStatusWithoutACsrfTokenIsRefused(ApiTester $I): void

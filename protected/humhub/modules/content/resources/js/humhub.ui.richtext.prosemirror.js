@@ -190,8 +190,11 @@ humhub.module('ui.richtext.prosemirror', function (module, require, $) {
      * "Unsaved changes" question (`discardBackup`).
      */
     RichTextEditor.prototype.initBackup = function () {
-        // The same form on another page (another space's stream) or for another user is another draft
-        this.backupKey = [require('user').guid(), window.location.pathname, this.getInput().attr('id')].join('|');
+        // The same form on another page (another space's stream) or for another user is another draft. So is the
+        // form of another content type: a module's create form may reuse the post form's editor id
+        // `contentForm_message`, the input's name tells the models apart.
+        const input = this.getInput();
+        this.backupKey = [require('user').guid(), window.location.pathname, input.attr('id'), input.attr('name')].join('|');
         this.restoreBackup();
 
         // A submitted text is saved, or comes back with the form's errors and is still in the editor

@@ -75,7 +75,6 @@ abstract class BasePicker extends JsInputWidget
     public $jsWidget;
 
     /**
-     * Disabled items
      * @var array
      */
     public $disabledItems;
@@ -483,7 +482,7 @@ abstract class BasePicker extends JsInputWidget
             if (strrpos($attribute, '[') !== false) {
                 $this->selection = $this->loadItems(Html::getAttributeValue($this->model, $attribute));
             } else {
-                $this->selection = $this->loadItems($this->model->$attribute);
+                $this->selection = $this->loadItems($this->model->{$attribute});
             }
         }
 
@@ -520,9 +519,7 @@ abstract class BasePicker extends JsInputWidget
      */
     protected function sortLockedItemsFirst(array $items): array
     {
-        usort($items, function ($a, $b): int {
-            return (int)!$this->isLockedItem($a) <=> (int)!$this->isLockedItem($b);
-        });
+        usort($items, fn($a, $b): int => (int)!$this->isLockedItem($a) <=> (int)!$this->isLockedItem($b));
 
         return $items;
     }
@@ -602,7 +599,7 @@ abstract class BasePicker extends JsInputWidget
     protected function getItemKey($item)
     {
         $itemKey = $this->itemKey;
-        return $item->$itemKey;
+        return $item->{$itemKey};
     }
 
     /**

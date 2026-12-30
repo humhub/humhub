@@ -217,6 +217,9 @@ class ModuleDependencyServiceTest extends HumHubDbTestCase
         static::assertSame('c', $order[2]);
     }
 
+    /**
+     * @param array<string, string> $plannedVersions
+     */
     private function createService(array $dependencies, array $plannedVersions = []): ModuleDependencyService
     {
         return new ModuleDependencyService($this->moduleInfo($dependencies), $plannedVersions);

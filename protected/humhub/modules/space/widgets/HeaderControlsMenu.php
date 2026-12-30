@@ -97,7 +97,7 @@ class HeaderControlsMenu extends DropdownMenu
                 ]));
             } else {
                 $this->addEntry(new MenuLink([
-                    'label' => Yii::t('SpaceModule.manage', 'Don\'t receive notifications for new content'),
+                    'label' => Yii::t('SpaceModule.manage', "Don't receive notifications for new content"),
                     'url' => $this->space->createUrl('/space/membership/revoke-notifications'),
                     'icon' => 'bell-o',
                     'sortOrder' => 600,

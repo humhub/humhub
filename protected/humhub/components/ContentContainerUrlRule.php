@@ -43,15 +43,11 @@ abstract class ContentContainerUrlRule extends BaseObject implements UrlRuleInte
     public static $containerUrlMap;
 
     /**
-     * Get Content Container by URL
-     *
      * @return ContentContainerActiveRecord
      */
     abstract protected static function getContentContainerByUrl(string $url): ?ContentContainerActiveRecord;
 
     /**
-     * Get Content Container by guid
-     *
      * @return ContentContainerActiveRecord
      */
     abstract protected static function getContentContainerByGuid(string $guid): ?ContentContainerActiveRecord;

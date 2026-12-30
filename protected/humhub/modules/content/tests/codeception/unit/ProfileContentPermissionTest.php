@@ -15,7 +15,6 @@ use Yii;
 use humhub\modules\friendship\models\Friendship;
 use humhub\modules\user\models\User;
 use tests\codeception\_support\HumHubDbTestCase;
-use Codeception\Specify;
 use humhub\modules\post\models\Post;
 use humhub\modules\content\models\Content;
 
@@ -27,7 +26,6 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
      *  - The user is granted the managePermission set by the model record class
      *  - The user meets the additional condition implemented by the model records class own `canEdit()` function.
      */
-    use Specify;
 
     public $privatePost;
     public $publicPost;
@@ -52,7 +50,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->publicPost->save();
     }
 
-    public function testOwnerPermissions()
+    public function testOwnerPermissions(): void
     {
         $this->assertTrue($this->privatePost->content->canView());
         $this->assertTrue($this->publicPost->content->canView());
@@ -60,7 +58,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->assertTrue($this->privatePost->content->canEdit());
     }
 
-    public function testOtherUserPermissions()
+    public function testOtherUserPermissions(): void
     {
         User::findOne(['id' => 4]);
         $this->becomeUser('User3');
@@ -73,7 +71,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->privatePost->content->canEdit());
     }
 
-    public function testFriendPermissions()
+    public function testFriendPermissions(): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', true);
         $user3 = User::findOne(['id' => 4]);
@@ -99,7 +97,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->privatePost->content->canEdit());
     }
 
-    public function testProfileGuestPermissions()
+    public function testProfileGuestPermissions(): void
     {
         // Allow Guest Access
         Yii::$app->getModule('user')->settings->set('auth.allowGuestAccess', true);
@@ -138,7 +136,7 @@ class ProfileContentPermissionTest extends HumHubDbTestCase
         $this->assertFalse($this->privatePost->content->canEdit());
     }
 
-    public function reloadPosts()
+    public function reloadPosts(): void
     {
         $this->privatePost = Post::findOne(['id' => $this->privatePost->id]);
         $this->publicPost = Post::findOne(['id' => $this->publicPost->id]);

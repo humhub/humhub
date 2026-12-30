@@ -27,6 +27,9 @@ class PickerFieldsTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
+    /**
+     * @return array<string, mixed>
+     */
     private function optionImage(string $html, string $value): array
     {
         // Yii renders array attributes as single-quoted Json::htmlEncode() output

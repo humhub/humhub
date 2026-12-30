@@ -17,8 +17,6 @@ use yii\base\InvalidConfigException;
 use yii\imagine\Image;
 
 /**
- * Class ImageHelper
- *
  * @since 1.5.2
  * @package humhub\modules\file\libs
  */
@@ -87,6 +85,29 @@ class ImageHelper
 
         if (is_resource($file)) {
             fclose($file);
+        }
+    }
+
+    /**
+     * Removes the bytes that follow the ICC profile of an image, as in the photos of Samsung Galaxy phones:
+     * libpng 1.6.47 and later refuse to write a PNG whose profile is longer than the length it declares.
+     *
+     * @since 1.19.7
+     */
+    public static function fixIccProfile(ImageInterface $image): void
+    {
+        // The GD driver drops the profile; the Gmagick driver is not covered
+        if (!$image instanceof \Imagine\Imagick\Image) {
+            return;
+        }
+
+        $imagick = $image->getImagick();
+        $profile = $imagick->getImageProfiles('icc')['icc'] ?? '';
+
+        // The header of a profile (128 bytes and the tag count) starts with the length of the profile
+        $length = strlen($profile) >= 132 ? unpack('N', $profile)[1] : 0;
+        if ($length >= 132 && $length < strlen($profile)) {
+            $imagick->setImageProfile('icc', substr($profile, 0, $length));
         }
     }
 
@@ -164,7 +185,7 @@ class ImageHelper
 
         if ($module->imageMaxResolution !== null) {
             $maxResolution = explode('x', $module->imageMaxResolution, 2);
-            if (empty($maxResolution)) {
+            if ($maxResolution === []) {
                 throw new InvalidConfigException('Invalid max. image resolution configured!');
             }
 
@@ -209,7 +230,6 @@ class ImageHelper
      * read from its header. Like [[checkMaxDimensions()]], an image whose dimensions can't be read passes.
      *
      * @param string $content the content of the image file
-     * @return bool
      * @throws Exception if the image has more megapixels than allowed
      * @since 1.20
      */

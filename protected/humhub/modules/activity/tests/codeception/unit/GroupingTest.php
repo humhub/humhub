@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace activity\unit;
 
-use Codeception\Specify;
 use humhub\modules\activity\components\BaseActivity;
 use humhub\modules\activity\models\Activity;
 use humhub\modules\activity\services\ActivityListService;
@@ -34,8 +33,6 @@ use yii\db\Expression;
 
 class GroupingTest extends HumHubDbTestCase
 {
-    use Specify;
-
     protected function tearDown(): void
     {
         TestDeclaredGroupingActivity::$grouping = null;
@@ -43,7 +40,7 @@ class GroupingTest extends HumHubDbTestCase
         parent::tearDown();
     }
 
-    public function testRemoveGroup()
+    public function testRemoveGroup(): void
     {
         $this->becomeUser('User2');
         $post = Post::findOne(['id' => 1]);
@@ -82,7 +79,7 @@ class GroupingTest extends HumHubDbTestCase
         );
     }
 
-    public function testGroupedUsersAreDistinctAndExcludeTheNamedAuthor()
+    public function testGroupedUsersAreDistinctAndExcludeTheNamedAuthor(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -110,7 +107,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertCount(1, $others);
     }
 
-    public function testAGroupOfOnePersonStillNamesThem()
+    public function testAGroupOfOnePersonStillNamesThem(): void
     {
         $post = Post::findOne(['id' => 1]);
 
@@ -133,7 +130,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertStringContainsString($entry->user->displayName, $entry->asWeb());
     }
 
-    public function testAddToGroup()
+    public function testAddToGroup(): void
     {
         $this->becomeUser('User2');
         $post = Post::findOne(['id' => 1]);
@@ -169,7 +166,7 @@ class GroupingTest extends HumHubDbTestCase
         );
     }
 
-    public function testMultiplePostGrouping()
+    public function testMultiplePostGrouping(): void
     {
         $this->becomeUser('User2');
         $space = Space::findOne(['id' => 2]);
@@ -204,7 +201,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame('Sara Tester created a new Post "D" and 3 more.', $activity->asMailText());
     }
 
-    public function testLikeGrouping()
+    public function testLikeGrouping(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 2]);
@@ -249,7 +246,7 @@ class GroupingTest extends HumHubDbTestCase
         );
     }
 
-    public function testLikeComment()
+    public function testLikeComment(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 2]);
@@ -300,7 +297,7 @@ class GroupingTest extends HumHubDbTestCase
         );
     }
 
-    public function testChangeContentContainer()
+    public function testChangeContentContainer(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 2]);
@@ -322,7 +319,7 @@ class GroupingTest extends HumHubDbTestCase
 
     }
 
-    public function testChangeVisibility()
+    public function testChangeVisibility(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 2]);
@@ -359,7 +356,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertEquals(2, ActivityListService::query($space->contentContainerRecord)->count());
     }
 
-    public function testCoreGroupings()
+    public function testCoreGroupings(): void
     {
         $this->assertEquals(
             Grouping::byClass()->andContainer()->andOriginator()->andContentType()->andContentVisibility()->withThreshold(4),
@@ -371,7 +368,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertEquals(Grouping::byContainer(), MemberRemovedActivity::grouping());
     }
 
-    public function testFollowsOfOneUserAreGrouped()
+    public function testFollowsOfOneUserAreGrouped(): void
     {
         $followed = User::findOne(['id' => 1]);
         $other = User::findOne(['id' => 4]);
@@ -385,7 +382,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertNotSame($this->groupingKey($a1), $this->groupingKey($b1), 'the follow of another user');
     }
 
-    public function testMembershipsOfOneSpaceAreGroupedPerClass()
+    public function testMembershipsOfOneSpaceAreGroupedPerClass(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 1]);
@@ -402,7 +399,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertNotSame($this->groupingKey($a1), $this->groupingKey($r1), 'another class');
     }
 
-    public function testLikesOfTheContentAndOfItsCommentsAreSeparateGroups()
+    public function testLikesOfTheContentAndOfItsCommentsAreSeparateGroups(): void
     {
         $this->becomeUser('Admin');
         $post = new Post(Space::findOne(['id' => 2]), Content::VISIBILITY_PUBLIC, ['message' => 'Hello World!']);
@@ -432,7 +429,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertSame([1, 3, 3], $sizes);
     }
 
-    public function testContentTypesExcludedFromGroupingAreNotGrouped()
+    public function testContentTypesExcludedFromGroupingAreNotGrouped(): void
     {
         Yii::$container->set(ContentCreatedActivity::class, ['contentTypeNoGrouping' => [Post::class]]);
 
@@ -446,7 +443,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertEquals(4, ActivityListService::query($space->contentContainerRecord)->count());
     }
 
-    public function testDeclaredGroupingUsesItsThresholdAndTimeBucket()
+    public function testDeclaredGroupingUsesItsThresholdAndTimeBucket(): void
     {
         TestDeclaredGroupingActivity::$grouping = Grouping::byContent()->withThreshold(3);
         $this->becomeUser('User2');
@@ -469,7 +466,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertNotSame($this->groupingKey($old), $this->groupingKey($a3), 'another time bucket');
     }
 
-    public function testByContentRequiresAContent()
+    public function testByContentRequiresAContent(): void
     {
         TestDeclaredGroupingActivity::$grouping = Grouping::byContent();
         $space = Space::findOne(['id' => 1]);
@@ -480,7 +477,7 @@ class GroupingTest extends HumHubDbTestCase
         $this->assertNotSame($this->groupingKey($a1), $this->groupingKey($a2));
     }
 
-    public function testRejectsUnseenOnly()
+    public function testRejectsUnseenOnly(): void
     {
         TestDeclaredGroupingActivity::$grouping = Grouping::byClass()->unseenOnly();
 
@@ -488,7 +485,7 @@ class GroupingTest extends HumHubDbTestCase
         TestDeclaredGroupingActivity::send(Space::findOne(['id' => 1]), User::findOne(['id' => 2]));
     }
 
-    public function testAnOverrideOfTheDeprecatedGroupingQueryWins()
+    public function testAnOverrideOfTheDeprecatedGroupingQueryWins(): void
     {
         $space = Space::findOne(['id' => 1]);
 

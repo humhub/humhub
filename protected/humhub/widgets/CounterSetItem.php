@@ -12,8 +12,6 @@ use Yii;
 use yii\base\BaseObject;
 
 /**
- * Class CounterSetItem
- *
  * @since 1.3
  * @see CounterSet
  * @package humhub\widgets
