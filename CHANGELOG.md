@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9039: Dev: PHPStan also analyzes the tests
 - Enh #9037: Code: fixed the syntax and types of `@var` annotations, placed below the imports in views
 - Enh #9032: Code: exceptions thrown in a `catch` keep the previous one, strict `in_array()` and `array_search()` on values of the same type
 - Enh #9031: Code: double quotes instead of escaped single quotes

@@ -45,7 +45,7 @@ class SettingsManagerTest extends HumHubDbTestCase
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('Empty module id!');
 
-        $this->s = new SettingsManager(['moduleId' => '']);
+        new SettingsManager(['moduleId' => '']);
     }
 
     public function testCreateForBaseModule(): void
