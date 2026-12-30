@@ -8,17 +8,22 @@ parameters:
         - protected/humhub
 
     excludePaths:
+        analyseAndScan:
+            # Codeception's remote coverage collector, a copy of third-party code
+            - protected/humhub/*/c3.php
         analyse:
+            # built by Codeception, not part of the repository, and the actors using them
+            - protected/humhub/*/_generated/*
+            - protected/humhub/*/_support/*Tester.php
             # IDE helper, only read for the types of Yii::$app
             - protected/humhub/config/__autocomplete.php
-            # tentative return type errors, that cannot be ignored
+            # TODO: Fix the non-ignorable errors of these files, then remove them
             - protected/humhub/compat/ArrayObject.php
             - protected/humhub/messages/*
             - protected/humhub/*/messages/*
-            - protected/humhub/tests/*
-            - protected/humhub/*/tests/*
             - protected/humhub/views/*
             - protected/humhub/*/views/*
+            - protected/humhub/tests/codeception/unit/libs/UUIDTest.php
 
     ignoreErrors:
         # Yii components are created this way
