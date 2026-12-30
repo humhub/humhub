@@ -17,7 +17,7 @@ parameters:
             - protected/humhub/compat/ArrayObject.php
             - protected/humhub/tests/codeception/unit/libs/UUIDTest.php
     bootstrapFiles:
-        - phpstan-bootstrap.php
+        - tools/bootstrap.php
 
     mspirkovYii2:
         enableAllRules: false

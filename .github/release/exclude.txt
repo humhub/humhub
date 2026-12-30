@@ -20,6 +20,7 @@
 /phpcs.xml.dist
 /.travis.yml
 /phpstan.neon
+/tools/
 /rector.php
 /recor.php
 /CHANGELOG.md
