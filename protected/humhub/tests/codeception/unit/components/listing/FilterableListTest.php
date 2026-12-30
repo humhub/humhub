@@ -250,6 +250,7 @@ class FilterableListTest extends HumHubDbTestCase
         // silently dropped, for every ConfigurableFilter passing its `definition` array through.
         // Regression guard: keeps a `...$extra`-style catch-all from being reintroduced.
         $this->expectException(\Error::class);
+        // @phpstan-ignore argument.unknown (the unknown argument is what is tested)
         new FilterDefinition('text', scope: 'member');
     }
 

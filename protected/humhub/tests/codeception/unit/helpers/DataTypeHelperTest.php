@@ -472,6 +472,7 @@ class DataTypeHelperTest extends Unit
         $this->expectExceptionCode(DataTypeHelper::TYPE_CHECK_INVALID_TYPE_PARAMETER + DataTypeHelper::TYPE_CHECK_NON_EXISTING_CLASS);
 
         /** @noinspection PhpUndefinedClassInspection */
+        // @phpstan-ignore class.notFound (the missing class is what is tested)
         DataTypeHelper::matchClassType(null, NonExistingClassName::class);
     }
 
@@ -484,6 +485,7 @@ class DataTypeHelperTest extends Unit
         $this->expectExceptionCode(DataTypeHelper::TYPE_CHECK_INVALID_TYPE_PARAMETER + DataTypeHelper::TYPE_CHECK_NON_EXISTING_CLASS);
 
         /** @noinspection PhpUndefinedClassInspection */
+        // @phpstan-ignore class.notFound (the missing class is what is tested)
         DataTypeHelper::matchClassType(null, [BaseObject::class, NonExistingClassName::class]);
     }
 
@@ -525,6 +527,7 @@ class DataTypeHelperTest extends Unit
     {
         /** @noinspection PhpUndefinedClassInspection */
         static::assertNull(
+            // @phpstan-ignore class.notFound (the missing class is what is tested)
             DataTypeHelper::matchClassType(NonExistingClassName::class, BaseObject::class, false),
         );
 
@@ -535,6 +538,7 @@ class DataTypeHelperTest extends Unit
         $this->expectExceptionCode(DataTypeHelper::TYPE_CHECK_INVALID_VALUE_PARAMETER + DataTypeHelper::TYPE_CHECK_NON_EXISTING_CLASS);
 
         /** @noinspection PhpUndefinedClassInspection */
+        // @phpstan-ignore class.notFound (the missing class is what is tested)
         DataTypeHelper::ensureClassType(NonExistingClassName::class, BaseObject::class);
     }
 
