@@ -17,8 +17,6 @@ parameters:
             - protected/humhub/*/messages/*
             - protected/humhub/tests/*
             - protected/humhub/*/tests/*
-            - protected/humhub/views/*
-            - protected/humhub/*/views/*
 
     ignoreErrors:
         # Yii components are created this way
