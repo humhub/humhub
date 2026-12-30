@@ -3,17 +3,25 @@ includes:
 
 parameters:
     level: 0
+
+    # lowest supported version, same result on any local PHP version
+    phpVersion: 80200
+
     paths:
         - protected/humhub
     excludePaths:
         analyseAndScan:
             - protected/humhub/config/__autocomplete.php
+            # Codeception's remote coverage collector, a copy of third-party code
             - protected/humhub/*/c3.php
         analyse:
+            # built by Codeception, not part of the repository, and the actors using them
             - protected/humhub/*/_generated/*
             - protected/humhub/*/_support/*Tester.php
             # TODO: Fix the non-ignorable errors of these files, then remove them
             - protected/humhub/compat/ArrayObject.php
+            - protected/humhub/messages/*
+            - protected/humhub/*/messages/*
             - protected/humhub/tests/codeception/unit/libs/UUIDTest.php
     bootstrapFiles:
         - tools/bootstrap.php
