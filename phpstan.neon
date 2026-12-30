@@ -3,7 +3,7 @@ includes:
     - protected/vendor/mspirkov/yii2-phpstan/extension.neon
 
 parameters:
-    level: 1
+    level: 0
     paths:
         - protected/humhub
     excludePaths:

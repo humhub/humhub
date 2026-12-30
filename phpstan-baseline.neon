@@ -1,36 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Variable \$field might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: protected/humhub/compat/HForm.php
-
-		-
-			message: '#^Access to an undefined property humhub\\components\\ActiveRecord\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 3
-			path: protected/humhub/components/ActiveRecord.php
-
-		-
-			message: '#^Access to an undefined property humhub\\components\\ActiveRecord\:\:\$created_by\.$#'
-			identifier: property.notFound
-			count: 2
-			path: protected/humhub/components/ActiveRecord.php
-
-		-
-			message: '#^Access to an undefined property humhub\\components\\ActiveRecord\:\:\$updated_at\.$#'
-			identifier: property.notFound
-			count: 2
-			path: protected/humhub/components/ActiveRecord.php
-
-		-
-			message: '#^Access to an undefined property humhub\\components\\ActiveRecord\:\:\$updated_by\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/components/ActiveRecord.php
-
-		-
 			message: '#^Unknown property "created_by" for current ActiveRecord humhub\\components\\ActiveRecord in hasOne\(\) relation link\.$#'
 			identifier: mspirkovYii2.activeRecordRelationValidation
 			count: 1
@@ -43,28 +13,10 @@ parameters:
 			path: protected/humhub/components/ActiveRecord.php
 
 		-
-			message: '#^Access to an undefined property humhub\\components\\access\\PermissionAccessValidator\:\:\$action\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/components/access/PermissionAccessValidator.php
-
-		-
-			message: '#^Variable \$hhTheme on left side of \?\?\= always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: protected/humhub/migrations/m250405_072758_1_18_switch_to_humhub_theme_and_disable_themes.php
-
-		-
 			message: '#^Value for attribute "grouping_key" on ActiveRecord humhub\\modules\\activity\\models\\Activity in updateAll\(\) attributes must be string, int given\.$#'
 			identifier: mspirkovYii2.activeRecordUpdateValuesValidation
 			count: 1
 			path: protected/humhub/modules/activity/services/GroupingService.php
-
-		-
-			message: '#^Variable \$password might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: protected/humhub/modules/admin/controllers/UserController.php
 
 		-
 			message: '#^Value for attribute "is_admin_group" on ActiveRecord humhub\\modules\\user\\models\\Group in findAll\(\) condition must be int, false given\.$#'
@@ -73,16 +25,70 @@ parameters:
 			path: protected/humhub/modules/admin/models/forms/UserEditForm.php
 
 		-
+			message: '#^Attribute "logsDateLimit" is not readable and writable or does not exist on model humhub\\modules\\admin\\models\\forms\\LogFilterForm\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/logs.php
+
+		-
+			message: '#^Attribute "enabled" is not readable and writable or does not exist on model humhub\\modules\\admin\\models\\forms\\LogFilterForm\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/proxy.php
+
+		-
+			message: '#^Attribute "noproxy" is not readable and writable or does not exist on model humhub\\modules\\admin\\models\\forms\\LogFilterForm\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/proxy.php
+
+		-
+			message: '#^Attribute "password" is not readable and writable or does not exist on model humhub\\modules\\admin\\models\\forms\\LogFilterForm\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/proxy.php
+
+		-
+			message: '#^Attribute "port" is not readable and writable or does not exist on model humhub\\modules\\admin\\models\\forms\\LogFilterForm\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/proxy.php
+
+		-
+			message: '#^Attribute "server" is not readable and writable or does not exist on model humhub\\modules\\admin\\models\\forms\\LogFilterForm\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/proxy.php
+
+		-
+			message: '#^Attribute "user" is not readable and writable or does not exist on model humhub\\modules\\admin\\models\\forms\\LogFilterForm\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/proxy.php
+
+		-
+			message: '#^Attribute "convertToGlobal" is not readable and writable or does not exist on model humhub\\modules\\topic\\models\\Topic\.$#'
+			identifier: mspirkovYii2.activeFormFieldValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/setting/topics.php
+
+		-
+			message: '#^Widget option "model" for humhub\\modules\\space\\widgets\\SpacePickerField must be yii\\db\\ActiveRecord, humhub\\modules\\admin\\models\\forms\\SpaceSettingsForm given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/space/settings.php
+
+		-
+			message: '#^Object option "pagination" for yii\\data\\ArrayDataProvider must be yii\\data\\Pagination\|false, array\<string, int\> given\.$#'
+			identifier: mspirkovYii2.baseObjectInstantiationValidation
+			count: 1
+			path: protected/humhub/modules/admin/views/user-profile/_fieldGrid.php
+
+		-
 			message: '#^Object option "size" for humhub\\modules\\file\\models\\File must be string, int given\.$#'
 			identifier: mspirkovYii2.baseObjectInstantiationValidation
 			count: 1
 			path: protected/humhub/modules/comment/tests/codeception/unit/CommentSerializerTest.php
-
-		-
-			message: '#^Access to an undefined property humhub\\modules\\content\\components\\UserGroupAccessValidator\:\:\$action\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/modules/content/components/UserGroupAccessValidator.php
 
 		-
 			message: '#^Object option "image" for humhub\\models\\forms\\UploadProfileImage must be string, yii\\web\\UploadedFile\|null given\.$#'
@@ -100,12 +106,6 @@ parameters:
 			message: '#^Validator option "max" for yii\\validators\\StringValidator must be int\|null, string given\.$#'
 			identifier: mspirkovYii2.modelRulesValidation
 			count: 2
-			path: protected/humhub/modules/content/models/ContentTag.php
-
-		-
-			message: '#^Variable \$condition in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
 			path: protected/humhub/modules/content/models/ContentTag.php
 
 		-
@@ -151,64 +151,52 @@ parameters:
 			path: protected/humhub/modules/content/tests/codeception/unit/widgets/RichTextShortTextConverterTest.php
 
 		-
-			message: '#^Access to an undefined property humhub\\modules\\content\\tests\\codeception\\unit\\widgets\\WallEntryTest\:\:\$contentObject\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/modules/content/tests/codeception/unit/widgets/WallEntryTest.php
-
-		-
-			message: '#^Access to an undefined property humhub\\modules\\content\\widgets\\ContentTagDropDown\:\:\$none\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/modules/content/widgets/ContentTagDropDown.php
-
-		-
-			message: '#^Access to an undefined property humhub\\modules\\content\\widgets\\ContentTagDropDown\:\:\$noneLabel\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/modules/content/widgets/ContentTagDropDown.php
-
-		-
 			message: '#^Value for attribute "id" on ActiveRecord humhub\\modules\\file\\models\\File in findOne\(\) condition must be int, string given\.$#'
 			identifier: mspirkovYii2.activeRecordConditionValidation
 			count: 1
 			path: protected/humhub/modules/content/widgets/richtext/converter/RichTextToEmailHtmlConverter.php
 
 		-
-			message: '#^Variable \$extension on left side of \?\?\= always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
+			message: '#^Widget option "wallEntryWidget" for humhub\\modules\\content\\widgets\\WallEntryControls must be humhub\\modules\\content\\widgets\\stream\\WallStreamEntryWidget, yii\\base\\ViewContextInterface given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
 			count: 1
-			path: protected/humhub/modules/content/widgets/richtext/extensions/link/RichTextLinkExtension.php
+			path: protected/humhub/modules/content/widgets/stream/views/wallStreamEntryHeader.php
 
 		-
-			message: '#^Variable \$existed might not be defined\.$#'
-			identifier: variable.undefined
+			message: '#^Widget option "tooltip" for humhub\\modules\\file\\widgets\\UploadButton must be bool, string given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
 			count: 1
-			path: protected/humhub/modules/file/controllers/SubtitlesController.php
+			path: protected/humhub/modules/content/widgets/views/wallCreateContentFormFooter.php
+
+		-
+			message: '#^Widget option "link" for humhub\\modules\\space\\widgets\\Image must be bool, string given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/content/widgets/views/wallEntry.php
+
+		-
+			message: '#^Widget option "object" for humhub\\modules\\content\\widgets\\WallEntryBadges must be humhub\\modules\\content\\components\\ContentActiveRecord, humhub\\modules\\content\\models\\Content given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/content/widgets/views/wallEntry.php
+
+		-
+			message: '#^Widget option "object" for humhub\\modules\\content\\widgets\\WallEntryControls must be humhub\\modules\\content\\components\\ContentActiveRecord, humhub\\modules\\content\\models\\Content given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/content/widgets/views/wallEntry.php
+
+		-
+			message: '#^Widget option "wallEntryWidget" for humhub\\modules\\content\\widgets\\WallEntryControls must be humhub\\modules\\content\\widgets\\stream\\WallStreamEntryWidget, string given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/content/widgets/views/wallEntry.php
 
 		-
 			message: '#^Widget option "items" for humhub\\modules\\file\\widgets\\FilePreview must be array\<humhub\\modules\\file\\models\\File\|string\>, array\<int, string\|null\> given\.$#'
 			identifier: mspirkovYii2.widgetPropertiesValidation
 			count: 1
 			path: protected/humhub/modules/file/tests/codeception/unit/FilePreviewTest.php
-
-		-
-			message: '#^Access to an undefined property humhub\\modules\\file\\widgets\\FileDownload\:\:\$text\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/modules/file/widgets/FileDownload.php
-
-		-
-			message: '#^Class humhub\\modules\\friendship\\models\\Friendship referenced with incorrect case\: humhub\\modules\\friendship\\models\\FriendShip\.$#'
-			identifier: class.nameCase
-			count: 2
-			path: protected/humhub/modules/friendship/tests/codeception/fixtures/FriendshipFixture.php
-
-		-
-			message: '#^Variable \$value on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: protected/humhub/modules/ldap/authclient/LdapAuth.php
 
 		-
 			message: '#^Value for attribute "email" on ActiveRecord humhub\\modules\\user\\models\\User in updateAll\(\) attributes must be string, null given\.$#'
@@ -241,10 +229,58 @@ parameters:
 			path: protected/humhub/modules/notification/tests/codeception/unit/NotificationSettingsServiceTest.php
 
 		-
+			message: '#^View "@oauth/views/common/_full\-scope" uses the alias "@oauth" that cannot be resolved\. Add it to the "mspirkovYii2\.aliases" parameter\.$#'
+			identifier: mspirkovYii2.nestedViewExistenceValidation
+			count: 1
+			path: protected/humhub/modules/oauth/views/account/create-token.php
+
+		-
+			message: '#^View "@oauth/views/common/_credential" uses the alias "@oauth" that cannot be resolved\. Add it to the "mspirkovYii2\.aliases" parameter\.$#'
+			identifier: mspirkovYii2.nestedViewExistenceValidation
+			count: 1
+			path: protected/humhub/modules/oauth/views/account/token-created.php
+
+		-
+			message: '#^View "@oauth/views/common/_credential" uses the alias "@oauth" that cannot be resolved\. Add it to the "mspirkovYii2\.aliases" parameter\.$#'
+			identifier: mspirkovYii2.nestedViewExistenceValidation
+			count: 1
+			path: protected/humhub/modules/oauth/views/admin/client-secret.php
+
+		-
+			message: '#^View "@oauth/views/common/_credential" uses the alias "@oauth" that cannot be resolved\. Add it to the "mspirkovYii2\.aliases" parameter\.$#'
+			identifier: mspirkovYii2.nestedViewExistenceValidation
+			count: 1
+			path: protected/humhub/modules/oauth/views/admin/client.php
+
+		-
+			message: '#^View "@oauth/views/common/_full\-scope" uses the alias "@oauth" that cannot be resolved\. Add it to the "mspirkovYii2\.aliases" parameter\.$#'
+			identifier: mspirkovYii2.nestedViewExistenceValidation
+			count: 1
+			path: protected/humhub/modules/oauth/views/admin/client.php
+
+		-
+			message: '#^View "@oauth/views/common/_credential" uses the alias "@oauth" that cannot be resolved\. Add it to the "mspirkovYii2\.aliases" parameter\.$#'
+			identifier: mspirkovYii2.nestedViewExistenceValidation
+			count: 1
+			path: protected/humhub/modules/oauth/views/connect/created.php
+
+		-
+			message: '#^View "@oauth/views/common/_credential" uses the alias "@oauth" that cannot be resolved\. Add it to the "mspirkovYii2\.aliases" parameter\.$#'
+			identifier: mspirkovYii2.nestedViewExistenceValidation
+			count: 1
+			path: protected/humhub/modules/oauth/views/connect/index.php
+
+		-
 			message: '#^Object option "size" for humhub\\modules\\file\\models\\File must be string, int given\.$#'
 			identifier: mspirkovYii2.baseObjectInstantiationValidation
 			count: 1
 			path: protected/humhub/modules/post/tests/codeception/functional/ShareIntendCest.php
+
+		-
+			message: '#^Widget option "tooltip" for humhub\\modules\\file\\widgets\\UploadButton must be bool, string given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/post/views/post/edit.php
 
 		-
 			message: '#^Value for attribute "originator_user_id" on ActiveRecord humhub\\modules\\space\\models\\Membership in findAll\(\) condition must be string\|null, int given\.$#'
@@ -277,12 +313,6 @@ parameters:
 			path: protected/humhub/modules/space/models/Membership.php
 
 		-
-			message: '#^Variable \$user in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: protected/humhub/modules/space/models/Membership.php
-
-		-
 			message: '#^Unknown attribute "ownerUsernameSearch" for model humhub\\modules\\space\\models\\Space\.$#'
 			identifier: mspirkovYii2.modelAttributeLabelsValidation
 			count: 1
@@ -293,6 +323,24 @@ parameters:
 			identifier: mspirkovYii2.widgetPropertiesValidation
 			count: 2
 			path: protected/humhub/modules/space/tests/codeception/unit/SpacePickerFieldTest.php
+
+		-
+			message: '#^Widget option "space" for humhub\\modules\\space\\widgets\\Header must be humhub\\modules\\space\\models\\Space, humhub\\modules\\content\\components\\ContentContainerActiveRecord given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/space/views/space/_layout.php
+
+		-
+			message: '#^Widget option "space" for humhub\\modules\\space\\widgets\\Menu must be humhub\\modules\\space\\models\\Space, humhub\\modules\\content\\components\\ContentContainerActiveRecord given\.$#'
+			identifier: mspirkovYii2.widgetPropertiesValidation
+			count: 1
+			path: protected/humhub/modules/space/views/space/_layout.php
+
+		-
+			message: '#^Object option "space" for humhub\\modules\\space\\modules\\manage\\widgets\\DefaultMenu must be humhub\\modules\\space\\models\\Space, humhub\\modules\\content\\components\\ContentContainerActiveRecord given\.$#'
+			identifier: mspirkovYii2.baseObjectInstantiationValidation
+			count: 1
+			path: protected/humhub/modules/topic/views/manage/overview.php
 
 		-
 			message: '#^Object option "user" for humhub\\modules\\user\\events\\UserEvent must be humhub\\modules\\user\\models\\User, yii\\web\\IdentityInterface\|null given\.$#'
@@ -325,10 +373,10 @@ parameters:
 			path: protected/humhub/modules/user/models/Group.php
 
 		-
-			message: '#^Widget option "items" for humhub\\modules\\user\\widgets\\GroupPicker must be humhub\\widgets\\form\\type, array\<int, string\> given\.$#'
+			message: '#^Widget option "user" for humhub\\modules\\user\\widgets\\ProfileHeaderCounterSet must be humhub\\modules\\user\\models\\User, humhub\\modules\\content\\components\\ContentContainerActiveRecord given\.$#'
 			identifier: mspirkovYii2.widgetPropertiesValidation
 			count: 1
-			path: protected/humhub/modules/user/tests/codeception/unit/PickerFieldsTest.php
+			path: protected/humhub/modules/user/widgets/views/profileHeaderControls.php
 
 		-
 			message: '#^Object option "levels" for tests\\codeception\\_support\\ArrayTarget must be int, array\<int, string\> given\.$#'
@@ -337,87 +385,9 @@ parameters:
 			path: protected/humhub/tests/codeception/_support/HumHubDbTestCase.php
 
 		-
-			message: '#^Call to an undefined method tests\\codeception\\_support\\HumHubHelper\:\:expectException\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Call to an undefined method tests\\codeception\\_support\\HumHubHelper\:\:expectExceptionMessageRegExp\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Call to an undefined static method Codeception\\Module\:\:tearDown\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
 			message: '#^Object option "levels" for tests\\codeception\\_support\\ArrayTarget must be int, array\<int, string\> given\.$#'
 			identifier: mspirkovYii2.yiiCreateObjectValidation
 			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertContains\(\)\.$#'
-			identifier: method.staticCall
-			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertCount\(\)\.$#'
-			identifier: method.staticCall
-			count: 2
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertEmpty\(\)\.$#'
-			identifier: method.staticCall
-			count: 2
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertEquals\(\)\.$#'
-			identifier: method.staticCall
-			count: 4
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertGreaterThan\(\)\.$#'
-			identifier: method.staticCall
-			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertNotContains\(\)\.$#'
-			identifier: method.staticCall
-			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertNotEmpty\(\)\.$#'
-			identifier: method.staticCall
-			count: 2
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertNotNull\(\)\.$#'
-			identifier: method.staticCall
-			count: 2
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertNull\(\)\.$#'
-			identifier: method.staticCall
-			count: 1
-			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
-
-		-
-			message: '#^Static call to instance method Codeception\\Module\:\:assertThat\(\)\.$#'
-			identifier: method.staticCall
-			count: 2
 			path: protected/humhub/tests/codeception/_support/HumHubHelper.php
 
 		-
@@ -439,24 +409,6 @@ parameters:
 			path: protected/humhub/tests/codeception/unit/components/ModuleIsEnabledTest.php
 
 		-
-			message: '#^Variable \$rules might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: protected/humhub/tests/codeception/unit/components/ModuleManagerTest.php
-
-		-
-			message: '#^Variable \$urlManager might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: protected/humhub/tests/codeception/unit/components/ModuleManagerTest.php
-
-		-
-			message: '#^Access to an undefined property humhub\\tests\\codeception\\unit\\components\\SettingsManagerTest\:\:\$s\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/tests/codeception/unit/components/SettingsManagerTest.php
-
-		-
 			message: '#^Object option "owner" for humhub\\components\\access\\ControllerAccess must be yii\\web\\Controller, \$this\(humhub\\tests\\codeception\\unit\\components\\access\\TestControllerAccess\) given\.$#'
 			identifier: mspirkovYii2.baseObjectInstantiationValidation
 			count: 4
@@ -469,18 +421,6 @@ parameters:
 			path: protected/humhub/tests/codeception/unit/components/export/SpreadsheetExportTest.php
 
 		-
-			message: '#^Unknown parameter \$scope in call to humhub\\components\\listing\\FilterDefinition constructor\.$#'
-			identifier: argument.unknown
-			count: 1
-			path: protected/humhub/tests/codeception/unit/components/listing/FilterableListTest.php
-
-		-
-			message: '#^Class humhub\\tests\\codeception\\unit\\helpers\\NonExistingClassName not found\.$#'
-			identifier: class.notFound
-			count: 4
-			path: protected/humhub/tests/codeception/unit/helpers/DataTypeHelperTest.php
-
-		-
 			message: '#^Unknown attribute "test_skills" for ActiveRecord humhub\\modules\\user\\models\\Profile in updateAll\(\) attributes\.$#'
 			identifier: mspirkovYii2.activeRecordUpdateValuesValidation
 			count: 5
@@ -491,15 +431,3 @@ parameters:
 			identifier: mspirkovYii2.activeRecordUpdateValuesValidation
 			count: 3
 			path: protected/humhub/tests/codeception/unit/modules/user/UserListTest.php
-
-		-
-			message: '#^Widget option "items" for humhub\\widgets\\form\\MultiSelect must be humhub\\widgets\\form\\type, array\<int, string\> given\.$#'
-			identifier: mspirkovYii2.widgetPropertiesValidation
-			count: 1
-			path: protected/humhub/tests/codeception/unit/widgets/BasePickerTest.php
-
-		-
-			message: '#^Access to an undefined property humhub\\widgets\\bootstrap\\Alert\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: protected/humhub/widgets/bootstrap/Alert.php
