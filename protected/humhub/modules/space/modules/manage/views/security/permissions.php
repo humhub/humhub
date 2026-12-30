@@ -7,10 +7,10 @@ use humhub\modules\user\widgets\PermisionGridModuleFilter;
 use humhub\modules\user\widgets\PermissionGridEditor;
 use humhub\widgets\ContentCard;
 
-/* @var $this View */
-/* @var $space Space */
-/* @var $groups array */
-/* @var $groupId string */
+/** @var View $this */
+/** @var Space $space */
+/** @var array $groups */
+/** @var string $groupId */
 ?>
 <?php $this->beginContent('@space/modules/manage/views/layouts/section.php', [
     'title' => Yii::t('SpaceModule.manage', 'Security'),

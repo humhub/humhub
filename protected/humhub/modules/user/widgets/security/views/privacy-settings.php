@@ -6,7 +6,7 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\MultiSelect;
 
-/* @var PrivacySettings $model */
+/** @var PrivacySettings $model */
 ?>
 <?php $form = ActiveForm::begin(['action' => ['/user/security/privacy'], 'acknowledge' => true]) ?>
 

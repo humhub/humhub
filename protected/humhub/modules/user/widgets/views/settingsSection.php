@@ -2,10 +2,10 @@
 
 use humhub\helpers\Html;
 
-/* @var string $title */
-/* @var string $description */
-/* @var string $actions */
-/* @var string $content */
+/** @var string $title */
+/** @var string $description */
+/** @var string $actions */
+/** @var string $content */
 ?>
 <section class="settings-section mb-4">
     <?php if ($actions !== ''): ?>

@@ -10,7 +10,7 @@ use humhub\modules\installer\forms\LocalisationForm;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var LocalisationForm $model */
+/** @var LocalisationForm $model */
 ?>
 <div id="localisation" class="card content-card">
 

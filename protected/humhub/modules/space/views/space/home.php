@@ -1,9 +1,5 @@
 <?php
 
-/**
- * @var \humhub\components\View $this
- */
-
 use humhub\components\View;
 use humhub\modules\activity\widgets\ActivityBox;
 use humhub\modules\content\widgets\WallCreateContentFormContainer;
@@ -14,10 +10,11 @@ use humhub\modules\space\widgets\Members;
 use humhub\modules\space\widgets\Sidebar;
 use humhub\modules\content\widgets\stream\StreamViewer;
 
-/* @var $space Space */
-/* @var $canCreateEntries bool */
-/* @var $isMember bool */
-/* @var $isSingleContentRequest bool */
+/** @var \humhub\components\View $this */
+/** @var Space $space */
+/** @var bool $canCreateEntries */
+/** @var bool $isMember */
+/** @var bool $isSingleContentRequest */
 
 if ($canCreateEntries) {
     $emptyMessage = Yii::t('SpaceModule.base', '<b>This Space is still empty!</b><br>Start by posting something here...');

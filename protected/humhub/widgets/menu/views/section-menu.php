@@ -12,10 +12,10 @@ use humhub\widgets\menu\MenuEntry;
 use humhub\widgets\menu\MenuLink;
 use humhub\widgets\menu\SectionMenu;
 
-/* @var $this View */
-/* @var $menu SectionMenu */
-/* @var $entries MenuEntry[] */
-/* @var $options array */
+/** @var View $this */
+/** @var SectionMenu $menu */
+/** @var MenuEntry[] $entries */
+/** @var array $options */
 ?>
 <?= Html::beginTag('nav', $options) ?>
     <?php if ($menu->hasTitle()) : ?>

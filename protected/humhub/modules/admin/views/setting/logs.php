@@ -5,11 +5,11 @@ use humhub\helpers\Html;
 use humhub\modules\admin\models\forms\LogFilterForm;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $this View */
-/* @var $logsCount int */
-/* @var $dating string */
-/* @var $limitAgeOptions array */
-/* @var $model LogFilterForm */
+/** @var View $this */
+/** @var int $logsCount */
+/** @var string $dating */
+/** @var array $limitAgeOptions */
+/** @var LogFilterForm $model */
 ?>
 <?php $this->beginContent('@admin/views/setting/_advancedLayout.php') ?>
 

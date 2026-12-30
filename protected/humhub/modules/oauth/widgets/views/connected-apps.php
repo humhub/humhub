@@ -3,8 +3,8 @@
 use humhub\helpers\Html;
 use humhub\modules\oauth\models\Grant;
 
-/* @var Grant[] $grants */
-/* @var array<int, string[]> $scopeLabels */
+/** @var Grant[] $grants */
+/** @var array<int, string[]> $scopeLabels */
 ?>
 <ul class="list-group mb-3">
     <?php foreach ($grants as $grant): ?>

@@ -11,8 +11,8 @@ use humhub\helpers\MailStyleHelper;
 use humhub\widgets\mails\MailButton;
 use humhub\widgets\mails\MailButtonList;
 
-/* @var View $this */
-/* @var string $passwordRecoveryUrl */
+/** @var View $this */
+/** @var string $passwordRecoveryUrl */
 ?>
 <tr>
     <td align="center" valign="top" class="fix-box">

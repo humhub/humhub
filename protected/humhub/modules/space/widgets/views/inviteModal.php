@@ -1,15 +1,4 @@
 <?php
-/* @var $this \humhub\components\View */
-/* @var $canInviteByEmail bool */
-/* @var $canInviteByLink bool */
-/* @var $canSelectAllRegisteredUsers bool */
-/* @var $canAddWithoutInvite bool */
-/* @var $canAddAsDefaultSpace bool */
-/* @var $submitText string */
-/* @var $submitAction string */
-/* @var $model InviteForm */
-/* @var $attribute string */
-/* @var $searchUrl string */
 
 use humhub\helpers\Html;
 use humhub\modules\space\models\forms\InviteForm;
@@ -17,6 +6,18 @@ use humhub\modules\user\widgets\UserPickerField;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\modal\Modal;
+
+/** @var \humhub\components\View $this */
+/** @var bool $canInviteByEmail */
+/** @var bool $canInviteByLink */
+/** @var bool $canSelectAllRegisteredUsers */
+/** @var bool $canAddWithoutInvite */
+/** @var bool $canAddAsDefaultSpace */
+/** @var string $submitText */
+/** @var string $submitAction */
+/** @var InviteForm $model */
+/** @var string $attribute */
+/** @var string $searchUrl */
 
 if ($canInviteByEmail && $model->hasErrors('inviteEmails')) {
     $isInviteByEmailTabActiveClass = ' active';

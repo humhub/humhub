@@ -2,9 +2,9 @@
 
 use humhub\modules\user\models\User;
 
-/* @var $user User */
-/* @var $newEmail string */
-/* @var $approveUrl string */
+/** @var User $user */
+/** @var string $newEmail */
+/** @var string $approveUrl */
 
 $text = Yii::t(
     'UserModule.account',

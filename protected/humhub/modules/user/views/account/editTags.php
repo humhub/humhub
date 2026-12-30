@@ -5,7 +5,7 @@ use humhub\modules\user\models\User;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var User $user */
+/** @var User $user */
 ?>
 
 <?php $this->beginContent('@user/views/account/_userProfileLayout.php', [

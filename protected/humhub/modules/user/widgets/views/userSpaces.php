@@ -6,9 +6,9 @@ use humhub\modules\user\models\User;
 use humhub\widgets\modal\ModalButton;
 use humhub\widgets\SidebarCard;
 
-/* @var $spaces Space[] */
-/* @var $user User */
-/* @var $showMoreLink bool */
+/** @var Space[] $spaces */
+/** @var User $user */
+/** @var bool $showMoreLink */
 ?>
 <?php if (count($spaces) > 0) : ?>
     <?php SidebarCard::begin([

@@ -12,8 +12,8 @@ use humhub\modules\topic\widgets\TopicPicker;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $this View */
-/* @var $model ContentTopicsForm */
+/** @var View $this */
+/** @var ContentTopicsForm $model */
 
 ?>
 

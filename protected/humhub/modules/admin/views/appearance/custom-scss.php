@@ -8,8 +8,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\CodeMirrorInputWidget;
 
 /**
- * @var $this View
- * @var $model CustomScssForm
+ * @var View $this
+ * @var CustomScssForm $model
  */
 ?>
 <?php ContentCard::begin(['title' => Yii::t('AdminModule.base', 'Custom SCSS')]) ?>

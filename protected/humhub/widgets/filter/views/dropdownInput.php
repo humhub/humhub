@@ -8,10 +8,10 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
-/* @var $options [] */
-/* @var $selection [] */
-/* @var $items [] */
+/** @var View $this */
+/** @var array $options */
+/** @var array $selection */
+/** @var array $items */
 ?>
 <div class="mb-3">
     <?= Html::dropDownList(null, $selection, $items, $options) ?>

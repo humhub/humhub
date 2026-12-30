@@ -8,9 +8,9 @@ use humhub\widgets\form\CaptchaField;
 use humhub\widgets\SiteLogo;
 
 /**
- * @var $invite Invite
- * @var $showAuthClients bool
- * @var $showRegistrationForm bool
+ * @var Invite $invite
+ * @var bool $showAuthClients
+ * @var bool $showRegistrationForm
  */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');

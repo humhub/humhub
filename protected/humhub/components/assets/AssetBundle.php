@@ -92,12 +92,12 @@ class AssetBundle extends BaseAssetBundle
     protected static $forceProductionAssets = false;
 
     /**
-     * @var [] can be defined to use a different set of js assets in production mode e.g. for minified/combined scripts.
+     * @var array|null can be defined to use a different set of js assets in production mode e.g. for minified/combined scripts.
      */
     public $jsProd;
 
     /**
-     * @var [] can be defined to use a different set of css assets in production mode e.g. for minified/combined stylesheets.
+     * @var array|null can be defined to use a different set of css assets in production mode e.g. for minified/combined stylesheets.
      */
     public $cssProd;
 

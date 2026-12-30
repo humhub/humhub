@@ -4,7 +4,7 @@
 use humhub\helpers\Html;
 use humhub\widgets\bootstrap\Button;
 
-/* @var array $modules */
+/** @var array $modules */
 ?>
 <div id="name-form" class="card content-card">
 

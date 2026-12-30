@@ -13,8 +13,8 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 use yii\helpers\Url;
 
-/* @var $this View */
-/* @var $model AddGroupMemberForm */
+/** @var View $this */
+/** @var AddGroupMemberForm $model */
 ?>
 
 <?php $form = Modal::beginFormDialog([

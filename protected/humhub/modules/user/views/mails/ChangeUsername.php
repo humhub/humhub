@@ -10,10 +10,10 @@ use humhub\helpers\Html;
 use humhub\helpers\MailStyleHelper;
 use humhub\modules\user\models\User;
 
-/* @var View $this */
-/* @var string $approveUrl */
-/* @var User $user */
-/* @var string $newUsername */
+/** @var View $this */
+/** @var string $approveUrl */
+/** @var User $user */
+/** @var string $newUsername */
 ?>
 <tr>
     <td align="center" valign="top" class="fix-box">

@@ -8,8 +8,8 @@
 use humhub\widgets\form\ActiveForm;
 use humhub\tests\codeception\unit\widgets\TestTabbedFormModel;
 
-/* @var $form ActiveForm */
-/* @var $tabbedForm TestTabbedFormModel */
+/** @var ActiveForm $form */
+/** @var TestTabbedFormModel $tabbedForm */
 ?>
 
 <?= $form->field($tabbedForm, 'countryId')->textInput() ?>

@@ -6,9 +6,9 @@ use humhub\modules\user\models\User;
 use humhub\widgets\ContentCard;
 use humhub\widgets\PageHeader;
 
-/* @var View $this */
-/* @var User $user */
-/* @var string $content */
+/** @var View $this */
+/** @var User $user */
+/** @var string $content */
 
 $tabs = new ManageMenu(['user' => $user]);
 ?>

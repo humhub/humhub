@@ -4,7 +4,7 @@ use humhub\components\assets\AssetImage;
 use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\models\forms\CropProfileImage;
-use humhub\modules\content\components\ContentContainerController;
+use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\controllers\ContainerImageController;
 use humhub\modules\space\models\Space;
 use humhub\widgets\CropImage;
@@ -12,12 +12,12 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 use yii\helpers\Json;
 
-/* @var $this View */
-/* @var $assetImage AssetImage */
-/* @var $model CropProfileImage */
-/* @var $imageType string */
-/* @var $container ContentContainerController */
-/* @var $submitUrl string */
+/** @var View $this */
+/** @var AssetImage $assetImage */
+/** @var CropProfileImage $model */
+/** @var string $imageType */
+/** @var ContentContainerActiveRecord $container */
+/** @var string $submitUrl */
 
 
 $aspectRatio = $assetImage->defaultOptions['width'] / $assetImage->defaultOptions['height'];

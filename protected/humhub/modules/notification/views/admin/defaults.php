@@ -4,7 +4,7 @@ use humhub\components\View;
 use humhub\modules\notification\widgets\SettingsPage;
 use humhub\widgets\ContentCard;
 
-/* @var $this View */
+/** @var View $this */
 ?>
 
 <?php ContentCard::begin([

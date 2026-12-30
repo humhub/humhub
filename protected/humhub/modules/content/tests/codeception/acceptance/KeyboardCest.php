@@ -30,13 +30,17 @@ class KeyboardCest
 
         $I->pressKeyboard(WebDriverKeys::TAB);
         // The space page has a content column, so the link to the main area is hidden and this one shows
-        Assert::assertTrue((bool)$I->executeJS('return document.activeElement.getAttribute("href") === "#layout-content-column";'),
-            'the first stop is the skip link to the content, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.activeElement.getAttribute("href") === "#layout-content-column";'),
+            'the first stop is the skip link to the content, was: ' . $I->grabActiveElement(),
+        );
 
         $I->pressKeyboard(WebDriverKeys::ENTER);
         $I->pressKeyboard(WebDriverKeys::TAB);
-        Assert::assertTrue((bool)$I->executeJS('return document.getElementById("layout-content-column").contains(document.activeElement);'),
-            'the stop after the skip link is inside the content column, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.getElementById("layout-content-column").contains(document.activeElement);'),
+            'the stop after the skip link is inside the content column, was: ' . $I->grabActiveElement(),
+        );
     }
 
     public function testSkipLinksReachTheNavigationAndTheSidebar(AcceptanceTester $I): void
@@ -46,17 +50,23 @@ class KeyboardCest
 
         $I->pressKeyboard(WebDriverKeys::TAB);
         $I->pressKeyboard(WebDriverKeys::TAB);
-        Assert::assertTrue((bool)$I->executeJS('return document.activeElement.getAttribute("href") === "#topbar-second";'),
-            'the second stop is the skip link to the navigation, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.activeElement.getAttribute("href") === "#topbar-second";'),
+            'the second stop is the skip link to the navigation, was: ' . $I->grabActiveElement(),
+        );
 
         $I->pressKeyboard(WebDriverKeys::TAB);
-        Assert::assertTrue((bool)$I->executeJS('return document.activeElement.getAttribute("href") === "#layout-sidebar";'),
-            'the third stop is the skip link to the sidebar, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.activeElement.getAttribute("href") === "#layout-sidebar";'),
+            'the third stop is the skip link to the sidebar, was: ' . $I->grabActiveElement(),
+        );
 
         $I->pressKeyboard(WebDriverKeys::ENTER);
         $I->pressKeyboard(WebDriverKeys::TAB);
-        Assert::assertTrue((bool)$I->executeJS('return document.getElementById("layout-sidebar").contains(document.activeElement);'),
-            'the stop after the skip link is inside the sidebar, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.getElementById("layout-sidebar").contains(document.activeElement);'),
+            'the stop after the skip link is inside the sidebar, was: ' . $I->grabActiveElement(),
+        );
     }
 
     public function testHiddenSkipLinksHaveNoHref(AcceptanceTester $I): void
@@ -92,9 +102,11 @@ class KeyboardCest
         Assert::assertSame(0, (int)$I->executeJS($isEntry), 'PageUp moves back, was: ' . $I->grabActiveElement());
 
         $I->pressKeyboard(WebDriverKeys::CONTROL, WebDriverKeys::END);
-        Assert::assertTrue((bool)$I->executeJS('return !document.querySelector("[data-stream-content]").contains(document.activeElement)'
+        Assert::assertTrue(
+            (bool)$I->executeJS('return !document.querySelector("[data-stream-content]").contains(document.activeElement)'
             . ' && document.activeElement !== document.body;'),
-            'Ctrl+End leaves the stream, was: ' . $I->grabActiveElement());
+            'Ctrl+End leaves the stream, was: ' . $I->grabActiveElement(),
+        );
     }
 
     public function testFeedKeysMoveBetweenCommentsAndLeaveThemIntoThePost(AcceptanceTester $I): void
@@ -125,9 +137,11 @@ class KeyboardCest
         Assert::assertSame(1, (int)$I->executeJS($index), 'the last comment keeps the focus instead of the next post, was: ' . $I->grabActiveElement());
 
         $I->pressKeyboard(WebDriverKeys::CONTROL, WebDriverKeys::END);
-        Assert::assertTrue((bool)$I->executeJS('return document.querySelector(' . json_encode(self::POST) . ').contains(document.activeElement)'
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.querySelector(' . json_encode(self::POST) . ').contains(document.activeElement)'
             . ' && !document.activeElement.closest(".comment[role=feed]");'),
-            'Ctrl+End leaves the comments but stays in the post, was: ' . $I->grabActiveElement());
+            'Ctrl+End leaves the comments but stays in the post, was: ' . $I->grabActiveElement(),
+        );
     }
 
     public function testDialogReturnsTheFocusToItsTrigger(AcceptanceTester $I): void
@@ -148,8 +162,10 @@ class KeyboardCest
         $I->waitForElementNotVisible('#globalModal', 5);
         $I->waitForJS('return !document.body.classList.contains("modal-open");', 5);
         // The trigger (the Permalink item) sits in the closed dropdown, so its toggle takes the focus
-        Assert::assertTrue((bool)$I->executeJS('return document.activeElement === document.querySelector(' . json_encode(self::POST_MENU_TOGGLE) . ');'),
-            'the focus is back on the menu toggle, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.activeElement === document.querySelector(' . json_encode(self::POST_MENU_TOGGLE) . ');'),
+            'the focus is back on the menu toggle, was: ' . $I->grabActiveElement(),
+        );
     }
 
     public function testDialogKeepsTabInsideAndConfirmFocusesCancel(AcceptanceTester $I): void
@@ -167,8 +183,10 @@ class KeyboardCest
 
         for ($i = 0; $i < 6; $i++) {
             $I->pressKeyboard(WebDriverKeys::TAB);
-            Assert::assertTrue((bool)$I->executeJS('return document.getElementById("globalModal").contains(document.activeElement);'),
-                'Tab ' . ($i + 1) . ' stays in the dialog, was: ' . $I->grabActiveElement());
+            Assert::assertTrue(
+                (bool)$I->executeJS('return document.getElementById("globalModal").contains(document.activeElement);'),
+                'Tab ' . ($i + 1) . ' stays in the dialog, was: ' . $I->grabActiveElement(),
+            );
         }
         $I->pressKeyboard(WebDriverKeys::ESCAPE);
         $I->waitForElementNotVisible('#globalModal', 5);
@@ -318,8 +336,10 @@ class KeyboardCest
         $I->waitForElementNotVisible('#globalModalConfirm', 5);
         $I->waitForJS('return !document.body.classList.contains("modal-open");', 5);
 
-        Assert::assertTrue((bool)$I->executeJS('return document.activeElement.closest("[data-stream-entry]") !== null;'),
-            'the focus is inside another stream entry, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.activeElement.closest("[data-stream-entry]") !== null;'),
+            'the focus is inside another stream entry, was: ' . $I->grabActiveElement(),
+        );
     }
 
     public function testTheCreateFormExpandsOnKeyboardFocus(AcceptanceTester $I): void
@@ -329,14 +349,18 @@ class KeyboardCest
 
         $editor = '#contentFormBody .ProseMirror[contenteditable="true"]';
         $I->waitForElementVisible($editor, 10);
-        Assert::assertFalse((bool)$I->executeJS('return document.getElementById("contentFormBody").classList.contains("contentForm-expanded");'),
-            'the form is collapsed at first');
+        Assert::assertFalse(
+            (bool)$I->executeJS('return document.getElementById("contentFormBody").classList.contains("contentForm-expanded");'),
+            'the form is collapsed at first',
+        );
 
         $this->focus($I, $editor);
         $I->waitForElementVisible('.contentForm-expanded#contentFormBody', 5);
         $I->waitForElementVisible('#contentFormBody .contentForm_options', 5);
-        Assert::assertTrue((bool)$I->executeJS('return document.activeElement === document.querySelector(' . json_encode($editor) . ');'),
-            'the editor keeps the focus, was: ' . $I->grabActiveElement());
+        Assert::assertTrue(
+            (bool)$I->executeJS('return document.activeElement === document.querySelector(' . json_encode($editor) . ');'),
+            'the editor keeps the focus, was: ' . $I->grabActiveElement(),
+        );
     }
 
     private function openSpaceStream(AcceptanceTester $I): void

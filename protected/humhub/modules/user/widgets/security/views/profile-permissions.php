@@ -6,9 +6,9 @@ use humhub\modules\user\widgets\PermisionGridModuleFilter;
 use humhub\modules\user\widgets\PermissionGridEditor;
 use yii\helpers\Url;
 
-/* @var User $user */
-/* @var string[] $groups */
-/* @var string $group */
+/** @var User $user */
+/** @var string[] $groups */
+/** @var string $group */
 ?>
 <div class="clearfix">
     <div class="float-end me-2 mb-2">

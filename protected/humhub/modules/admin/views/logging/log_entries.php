@@ -10,9 +10,9 @@ use humhub\widgets\bootstrap\LinkPager;
 use yii\data\Pagination;
 use yii\log\Logger;
 
-/* @var $this View */
-/* @var $logEntries Log[] */
-/* @var $pagination Pagination */
+/** @var View $this */
+/** @var Log[] $logEntries */
+/** @var Pagination $pagination */
 ?>
 
 <div id="admin-log-entries">

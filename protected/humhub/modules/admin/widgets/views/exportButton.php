@@ -1,12 +1,12 @@
 <?php
 
+use humhub\widgets\bootstrap\Link;
+use humhub\widgets\Icon;
+
 /**
  * @var string $csv
  * @var string $xlsx
  */
-
-use humhub\widgets\bootstrap\Link;
-use humhub\widgets\Icon;
 
 ?>
 <div class="btn-group btn-group-sm">

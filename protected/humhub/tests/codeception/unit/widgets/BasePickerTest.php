@@ -177,7 +177,7 @@ class BasePickerTest extends HumHubDbTestCase
 
     public function testDefaultResultsAcceptTheJsonShape(): void
     {
-        $image = new class () implements \Stringable {
+        $image = new class implements \Stringable {
             public function __toString(): string
             {
                 return '/img.png';

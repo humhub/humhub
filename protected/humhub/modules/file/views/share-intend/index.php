@@ -11,8 +11,8 @@ use humhub\widgets\modal\ModalButton;
 use yii\helpers\Url;
 
 /**
- * @var $this View
- * @var $shareTargets array
+ * @var View $this
+ * @var array $shareTargets
  */
 ?>
 

@@ -6,7 +6,7 @@ use humhub\widgets\form\CaptchaField;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $invite Invite */
+/** @var Invite $invite */
 ?>
 
 <?php Modal::beginDialog([

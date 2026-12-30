@@ -7,7 +7,7 @@
 
 use humhub\modules\marketplace\widgets\MarketplaceLink;
 
-/* @var int $count */
+/** @var int $count */
 ?>
 <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3 mb-0 modules-updates-info">
     <div class="flex-grow-1">

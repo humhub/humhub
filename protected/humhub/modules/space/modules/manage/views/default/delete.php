@@ -8,9 +8,10 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $this View
- * @var $model DeleteForm
- * @var $space Space
+/**
+ * @var View $this
+ * @var DeleteForm $model
+ * @var Space $space
  */
 
 ?>

@@ -9,8 +9,8 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var $this View
- * @var $model DarkModeSettingsForm
+ * @var View $this
+ * @var DarkModeSettingsForm $model
  */
 
 AdminAsset::register($this);

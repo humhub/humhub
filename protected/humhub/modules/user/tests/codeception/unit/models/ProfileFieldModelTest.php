@@ -389,7 +389,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
 
     public function testFieldTypeSettingsMustFitIntoTheConfigColumn(): void
     {
-        /* @var Text $fieldType */
+        /** @var Text $fieldType */
         $fieldType = ProfileField::findOne(['internal_name' => 'firstname'])->getFieldType();
         $fieldType->regexpErrorMessage = 'Letters only';
         $this->assertTrue($fieldType->validate());
@@ -410,7 +410,7 @@ class ProfileFieldModelTest extends HumHubDbTestCase
         // e.g. truncated by the database
         $field->updateAttributes(['field_type_config' => '{"minLength":null,"maxLength":20,"regexpErrorMessage":"aaa']);
 
-        /* @var Text $fieldType */
+        /** @var Text $fieldType */
         $fieldType = ProfileField::findOne($field->id)->getFieldType();
         $this->assertInstanceOf(Text::class, $fieldType);
         $this->assertEquals(255, $fieldType->maxLength);

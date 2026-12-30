@@ -8,9 +8,9 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $this View */
-/* @var $model ChangeOwnerForm */
-/* @var $space Space */
+/** @var View $this */
+/** @var ChangeOwnerForm $model */
+/** @var Space $space */
 ?>
 <?php $this->beginContent('@space/modules/manage/views/layouts/section.php', [
     'title' => Yii::t('SpaceModule.manage', 'Members'),

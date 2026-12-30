@@ -4,7 +4,7 @@ use humhub\modules\user\models\Password;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var Password $model */
+/** @var Password $model */
 ?>
 <?php $form = ActiveForm::begin(['action' => ['/user/security/change-password'], 'acknowledge' => true, 'sudo' => true]) ?>
 

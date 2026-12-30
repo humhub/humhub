@@ -84,11 +84,23 @@ class DataTableTest extends HumHubDbTestCase
         Event::on(UserTable::class, DataTable::EVENT_INIT, function (Event $event): void {
             /** @var DataTable $table */
             $table = $event->sender;
-            $table->addColumn(new ColumnDefinition('language', ColumnDefinition::TYPE_TEXT, 'Language', priority: 3, sortOrder: 350,
-                value: static fn(User $user): array => ['text' => $user->language]));
-            $table->addAction(new RowAction('reset-twofa', 'Reset 2FA', RowAction::KIND_POST,
+            $table->addColumn(new ColumnDefinition(
+                'language',
+                ColumnDefinition::TYPE_TEXT,
+                'Language',
+                priority: 3,
+                sortOrder: 350,
+                value: static fn(User $user): array => ['text' => $user->language],
+            ));
+            $table->addAction(new RowAction(
+                'reset-twofa',
+                'Reset 2FA',
+                RowAction::KIND_POST,
                 static fn(User $user): array => ['/twofa/admin/reset-user', 'id' => $user->id],
-                confirm: 'Sure?', visible: static fn(User $user): bool => $user->id !== 1, sortOrder: 150));
+                confirm: 'Sure?',
+                visible: static fn(User $user): bool => $user->id !== 1,
+                sortOrder: 150,
+            ));
             $table->removeAction('impersonate');
         });
 

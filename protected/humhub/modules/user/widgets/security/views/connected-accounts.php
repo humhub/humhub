@@ -1,13 +1,13 @@
 <?php
 
 use humhub\helpers\Html;
-use humhub\modules\user\authclient\BaseFormAuth;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\bootstrap\Link;
+use yii\authclient\ClientInterface;
 
-/* @var BaseFormAuth[] $authClients */
-/* @var string $currentAuthProviderId */
-/* @var string[] $activeAuthClientIds */
+/** @var ClientInterface[] $authClients */
+/** @var string $currentAuthProviderId */
+/** @var string[] $activeAuthClientIds */
 ?>
 <table class="table table-hover" aria-label="<?= Html::encode(Yii::t('UserModule.base', 'Connected accounts')) ?>">
     <caption class="visually-hidden"><?= Yii::t('UserModule.base', 'Connected accounts') ?></caption>

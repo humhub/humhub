@@ -13,10 +13,10 @@ use yii\helpers\Url;
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
 
-/* @var $this View */
-/* @var $model LoginIdentity */
-/* @var $signUpAllowed bool */
-/* @var $showLoginForm bool */
+/** @var View $this */
+/** @var LoginIdentity $model */
+/** @var bool $signUpAllowed */
+/** @var bool $showLoginForm */
 
 ?>
 

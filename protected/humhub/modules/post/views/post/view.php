@@ -7,10 +7,10 @@ use humhub\modules\content\widgets\stream\StreamEntryWidget;
 use humhub\modules\post\models\Post;
 use humhub\modules\content\assets\StreamAsset;
 
-/* @var $this View */
-/* @var $post Post */
-/* @var $contentContainer ContentContainerActiveRecord */
-/* @var $renderOptions StreamEntryOptions */
+/** @var View $this */
+/** @var Post $post */
+/** @var ContentContainerActiveRecord $contentContainer */
+/** @var StreamEntryOptions $renderOptions */
 
 StreamAsset::register($this);
 ?>

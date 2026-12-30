@@ -12,9 +12,9 @@ use humhub\modules\user\models\User;
 use humhub\widgets\mails\MailButton;
 use humhub\widgets\mails\MailButtonList;
 
-/* @var View $this */
-/* @var string $linkPasswordReset */
-/* @var User $user */
+/** @var View $this */
+/** @var string $linkPasswordReset */
+/** @var User $user */
 ?>
 <tr>
     <td align="center" valign="top" class="fix-box">

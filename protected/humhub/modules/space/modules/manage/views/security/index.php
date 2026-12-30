@@ -6,8 +6,8 @@ use humhub\modules\space\modules\manage\widgets\SecurityTabMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $model Space */
-/* @var $visibilities array */
+/** @var Space $model */
+/** @var array $visibilities */
 ?>
 
 <?php $this->beginContent('@space/modules/manage/views/layouts/section.php', [

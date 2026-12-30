@@ -5,9 +5,9 @@
  * @license https://www.humhub.com/licences
  */
 
-/* @var $results string|null */
-/* @var $totalCount int */
-/* @var $isLast bool */
+/** @var string|null $results */
+/** @var int $totalCount */
+/** @var bool $isLast */
 ?>
 <?php if ($results === '' && $isLast) : ?>
     <div class="row cards" aria-live="polite" aria-atomic="false">

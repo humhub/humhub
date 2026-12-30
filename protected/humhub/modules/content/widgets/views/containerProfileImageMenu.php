@@ -5,16 +5,16 @@ use humhub\modules\file\widgets\Upload;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\modal\ModalButton;
 
-/* @var $this View */
-/* @var $upload Upload */
-/* @var $cropUrl string */
-/* @var $deleteUrl string */
-/* @var $hasImage string */
-/* @var $confirmBody string */
-/* @var $dropZone string */
-/* @var $uploadLabel string the name of the upload button, e.g. "Upload cover image" */
-/* @var $editLabel string the name of the edit button */
-/* @var $deleteLabel string the name of the delete button */
+/** @var View $this */
+/** @var Upload $upload */
+/** @var string $cropUrl */
+/** @var string $deleteUrl */
+/** @var string $hasImage */
+/** @var string $confirmBody */
+/** @var string $dropZone */
+/** @var string $uploadLabel the name of the upload button, e.g. "Upload cover image" */
+/** @var string $editLabel the name of the edit button */
+/** @var string $deleteLabel the name of the delete button */
 
 $dropZone ??= null;
 

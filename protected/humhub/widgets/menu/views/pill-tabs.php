@@ -13,10 +13,10 @@ use humhub\widgets\menu\MenuEntry;
 use humhub\widgets\menu\MenuLink;
 use humhub\widgets\menu\PillTabs;
 
-/* @var $this View */
-/* @var $menu PillTabs */
-/* @var $entries MenuEntry[] */
-/* @var $options array */
+/** @var View $this */
+/** @var PillTabs $menu */
+/** @var MenuEntry[] $entries */
+/** @var array $options */
 ?>
 <?= Html::beginTag('nav', $options) ?>
     <?= Html::beginTag('ul', ['class' => ['nav', 'nav-pills', $menu->variant === PillTabs::VARIANT_SECONDARY ? 'nav-pills-secondary' : null]]) ?>

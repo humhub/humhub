@@ -9,8 +9,8 @@
 use humhub\components\View;
 use humhub\widgets\filter\FilterBlock;
 
-/* @var $this View */
-/* @var $blocks [] */
+/** @var View $this */
+/** @var array $blocks */
 
 ?>
 

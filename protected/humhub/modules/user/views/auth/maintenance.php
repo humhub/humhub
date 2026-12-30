@@ -7,7 +7,7 @@ use yii\helpers\Url;
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Maintenance mode');
 
-/* @var $this \humhub\components\View */
+/** @var \humhub\components\View $this */
 
 $customInfo = trim((string)Yii::$app->settings->get('maintenanceModeInfo', ''));
 

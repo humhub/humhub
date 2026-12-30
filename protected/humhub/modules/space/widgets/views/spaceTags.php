@@ -5,7 +5,7 @@ use humhub\modules\space\models\Space;
 use humhub\widgets\SidebarCard;
 use yii\helpers\Url;
 
-/* @var $space Space */
+/** @var Space $space */
 
 ?>
 <?php if (!empty($space->getTags())) : ?>

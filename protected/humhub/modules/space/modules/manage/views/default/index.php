@@ -11,8 +11,9 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $this View
- * @var $model Space
+/**
+ * @var View $this
+ * @var Space $model
  */
 
 ?>

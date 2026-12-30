@@ -14,9 +14,9 @@ use humhub\widgets\bootstrap\Link;
 use humhub\widgets\MetaSearchProviderWidget;
 use yii\web\View;
 
-/* @var View $this */
-/* @var array $options */
-/* @var MetaSearchProviderInterface[] $providers */
+/** @var View $this */
+/** @var array $options */
+/** @var MetaSearchProviderInterface[] $providers */
 
 SearchAsset::register($this);
 ?>

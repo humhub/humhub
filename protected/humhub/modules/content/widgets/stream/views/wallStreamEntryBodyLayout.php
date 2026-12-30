@@ -5,12 +5,12 @@ use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\topic\models\Topic;
 use humhub\modules\topic\widgets\TopicBadge;
 
-/* @var $this View */
-/* @var $model ContentActiveRecord */
-/* @var $header string */
-/* @var $content string */
-/* @var $footer string */
-/* @var $topics Topic[] */
+/** @var View $this */
+/** @var ContentActiveRecord $model */
+/** @var string $header */
+/** @var string $content */
+/** @var string $footer */
+/** @var Topic[] $topics */
 
 ?>
 

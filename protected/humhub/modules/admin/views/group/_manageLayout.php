@@ -6,9 +6,9 @@ use humhub\modules\user\models\Group;
 use humhub\widgets\bootstrap\Badge;
 use humhub\widgets\ContentCard;
 
-/* @var $this View */
-/* @var $group Group */
-/* @var $content string */
+/** @var View $this */
+/** @var Group $group */
+/** @var string $content */
 ?>
 <?php ContentCard::begin([
     'title' => $group->isNewRecord

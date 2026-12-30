@@ -5,8 +5,8 @@ use humhub\modules\admin\widgets\GroupMemberTable;
 use humhub\modules\user\models\Group;
 use humhub\widgets\bootstrap\Alert;
 
-/* @var $this View */
-/* @var $group Group */
+/** @var View $this */
+/** @var Group $group */
 ?>
 
 <?php $this->beginContent('@admin/views/group/_manageLayout.php', ['group' => $group]) ?>

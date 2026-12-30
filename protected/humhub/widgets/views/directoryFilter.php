@@ -7,8 +7,8 @@
 
 use humhub\helpers\Html;
 
-/* @var $data array */
-/* @var $filterInput string */
+/** @var array $data */
+/** @var string $filterInput */
 ?>
 <div class="<?= $data['wrapperClass'] ?>">
     <?php if (isset($data['title'])) : ?>

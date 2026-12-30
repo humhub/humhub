@@ -9,8 +9,8 @@ use humhub\modules\content\assets\ContentFormAsset;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\widgets\WallCreateContentMenu;
 
-/* @var $contentContainer ContentContainerActiveRecord */
-/* @var $formClass string */
+/** @var ContentContainerActiveRecord $contentContainer */
+/** @var string $formClass */
 
 ContentFormAsset::register($this);
 ?>

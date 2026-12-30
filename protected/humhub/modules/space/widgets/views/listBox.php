@@ -8,9 +8,9 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 use yii\data\Pagination;
 
-/* @var $title string */
-/* @var $spaces Space[] */
-/* @var $pagination Pagination */
+/** @var string $title */
+/** @var Space[] $spaces */
+/** @var Pagination $pagination */
 ?>
 
 

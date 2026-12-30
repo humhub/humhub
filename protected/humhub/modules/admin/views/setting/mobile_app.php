@@ -13,8 +13,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\modal\ModalButton;
 use yii\web\View;
 
-/* @var $this View */
-/* @var $model MobileSettingsForm */
+/** @var View $this */
+/** @var MobileSettingsForm $model */
 ?>
 <?php $this->beginContent('@admin/views/setting/_advancedLayout.php') ?>
 

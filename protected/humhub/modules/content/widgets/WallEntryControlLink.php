@@ -47,7 +47,7 @@ class WallEntryControlLink extends Widget
 
     /**
      *
-     * @var [] link html options
+     * @var array link html options
      */
     public $options = [];
 

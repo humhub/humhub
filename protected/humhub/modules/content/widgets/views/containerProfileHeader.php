@@ -1,23 +1,5 @@
 <?php
 
-/* @var $this \humhub\components\View */
-/* @var $options array */
-/* @var $title string HTML encoded */
-/* @var $subTitle string HTML encoded */
-/* @var $classPrefix string */
-/* @var $canEdit bool */
-/* @var $coverCropUrl string */
-/* @var $imageCropUrl string */
-/* @var $coverDeleteUrl string */
-/* @var $imageDeleteUrl string */
-/* @var $imageUploadUrl string */
-/* @var $coverUploadUrl string */
-/* @var $headerControlView string */
-/* @var $coverUploadName string */
-/* @var $imageUploadName string */
-
-/* @var $container ContentContainerActiveRecord */
-
 /**
  * Note: Inline styles have been retained for legacy theme compatibility (prior to v1.4)
  */
@@ -30,6 +12,23 @@ use humhub\modules\space\models\Space;
 use humhub\widgets\BaseImage;
 use humhub\widgets\bootstrap\Link;
 use humhub\widgets\PageHeader;
+
+/** @var \humhub\components\View $this */
+/** @var array $options */
+/** @var string $title HTML encoded */
+/** @var string $subTitle HTML encoded */
+/** @var string $classPrefix */
+/** @var bool $canEdit */
+/** @var string $coverCropUrl */
+/** @var string $imageCropUrl */
+/** @var string $coverDeleteUrl */
+/** @var string $imageDeleteUrl */
+/** @var string $imageUploadUrl */
+/** @var string $coverUploadUrl */
+/** @var string $headerControlView */
+/** @var string $coverUploadName */
+/** @var string $imageUploadName */
+/** @var ContentContainerActiveRecord $container */
 
 ContainerHeaderAsset::register($this);
 

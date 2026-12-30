@@ -14,9 +14,9 @@ use humhub\widgets\modal\ModalButton;
 use yii\helpers\StringHelper;
 
 /**
- * @var $this View
- * @var $fileList array
- * @var $shareTarget ContentContainerActiveRecord
+ * @var View $this
+ * @var array $fileList
+ * @var ContentContainerActiveRecord $shareTarget
  */
 ?>
 

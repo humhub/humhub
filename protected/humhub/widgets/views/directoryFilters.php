@@ -9,8 +9,8 @@ use humhub\helpers\Html;
 use humhub\widgets\DirectoryFilters;
 use yii\helpers\Url;
 
-/* @var $directoryFilters DirectoryFilters */
-/* @var $options array */
+/** @var DirectoryFilters $directoryFilters */
+/** @var array $options */
 ?>
 
 <?= Html::beginForm(Url::to([$directoryFilters->pageUrl]), 'get', $options); ?>

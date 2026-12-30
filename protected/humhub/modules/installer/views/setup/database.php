@@ -5,8 +5,8 @@ use humhub\modules\installer\forms\DatabaseForm;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var DatabaseForm $model */
-/* @var string $errorMessage */
+/** @var DatabaseForm $model */
+/** @var string $errorMessage */
 ?>
 
 <div id="database-form" class="card content-card">

@@ -1,7 +1,4 @@
 <?php
-/* @var $this \humhub\components\View */
-
-/* @var $container Space */
 
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\FollowButton;
@@ -10,6 +7,9 @@ use humhub\modules\space\widgets\HeaderControlsMenu;
 use humhub\modules\space\widgets\HeaderCounterSet;
 use humhub\modules\space\widgets\InviteButton;
 use humhub\modules\space\widgets\MembershipButton;
+
+/** @var \humhub\components\View $this */
+/** @var Space $container */
 
 ?>
 

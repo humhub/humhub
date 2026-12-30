@@ -22,14 +22,14 @@ class Number extends BaseType
     /**
      * Maximum Int Value
      *
-     * @var type
+     * @var int|string|null
      */
     public $maxValue;
 
     /**
      * Minimum Int Value
      *
-     * @var type
+     * @var int|string|null
      */
     public $minValue;
 

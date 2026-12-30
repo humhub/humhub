@@ -5,10 +5,10 @@ use humhub\helpers\Html;
 use humhub\widgets\menu\LeftNavigation;
 use humhub\widgets\menu\MenuEntry;
 
-/* @var $this View */
-/* @var $menu LeftNavigation */
-/* @var $entries MenuEntry[] */
-/* @var $options [] */
+/** @var View $this */
+/** @var LeftNavigation $menu */
+/** @var MenuEntry[] $entries */
+/** @var array $options */
 ?>
 
 <?= Html::beginTag('nav', $options) ?>

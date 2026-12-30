@@ -10,8 +10,8 @@ use humhub\helpers\Html;
 use humhub\modules\space\models\Space;
 use humhub\widgets\bootstrap\Button;
 
-/* @var $module Module */
-/* @var $space Space */
+/** @var Module $module */
+/** @var Space $space */
 ?>
 
 <div class="container gx-0 overflow-x-hidden">

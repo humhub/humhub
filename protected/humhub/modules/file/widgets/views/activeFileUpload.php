@@ -1,5 +1,7 @@
 <?php
 
+use humhub\widgets\bootstrap\Button;
+
 /**
  * @var \humhub\components\View $this
  * @var string $uploadProgress
@@ -7,8 +9,6 @@
  * @var string $hiddenInput
  * @var string $uploadInput
  */
-
-use humhub\widgets\bootstrap\Button;
 
 ?>
 

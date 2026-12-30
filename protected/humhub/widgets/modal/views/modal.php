@@ -5,17 +5,17 @@ use humhub\widgets\LoaderWidget;
 use humhub\widgets\modal\Modal;
 
 /**
- * @var $this View
- * @var $title string
- * @var $body string
- * @var $footer string
- * @var $size string
- * @var $closable boolean
- * @var $backdrop boolean
- * @var $keyboard boolean
- * @var $show boolean
- * @var $initialLoader boolean
- * @var $options array
+ * @var View $this
+ * @var string $title
+ * @var string $body
+ * @var string $footer
+ * @var string $size
+ * @var boolean $closable
+ * @var boolean $backdrop
+ * @var boolean $keyboard
+ * @var boolean $show
+ * @var boolean $initialLoader
+ * @var array $options
  */
 ?>
 

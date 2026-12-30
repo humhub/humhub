@@ -5,7 +5,7 @@
  * @license https://www.humhub.com/licences
  */
 
-/* @var $buttons array */
+/** @var array $buttons */
 ?>
 
 <table width="100%">

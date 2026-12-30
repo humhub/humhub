@@ -11,11 +11,11 @@ use humhub\modules\post\Module;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var $model PostEditForm */
-/* @var $submitUrl string */
-/* @var $fileHandlers BaseFileHandler[] */
-/* @var $viewContext string */
-/* @var $mentioningUrl string|null */
+/** @var PostEditForm $model */
+/** @var string $submitUrl */
+/** @var BaseFileHandler[] $fileHandlers */
+/** @var string $viewContext */
+/** @var string|null $mentioningUrl */
 
 $titleMode = Yii::$app->getModule('post')->getTitleMode();
 ?>

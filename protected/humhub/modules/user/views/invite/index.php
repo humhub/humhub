@@ -12,10 +12,10 @@ use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
 /**
- * @var $this View
- * @var $model Invite
- * @var $canInviteByEmail bool
- * @var $canInviteByLink bool
+ * @var View $this
+ * @var Invite $model
+ * @var bool $canInviteByEmail
+ * @var bool $canInviteByLink
  */
 ?>
 

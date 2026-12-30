@@ -1,15 +1,15 @@
 <?php
 
-/**
- * @var \humhub\modules\user\models\User $contentContainer
- * @var bool $showProfilePostForm
- */
-
 use humhub\helpers\Html;
 use humhub\modules\activity\widgets\ActivityBox;
 use humhub\modules\dashboard\widgets\DashboardContent;
 use humhub\modules\dashboard\widgets\Sidebar;
 use humhub\widgets\FooterMenu;
+
+/**
+ * @var \humhub\modules\user\models\User $contentContainer
+ * @var bool $showProfilePostForm
+ */
 
 ?>
 

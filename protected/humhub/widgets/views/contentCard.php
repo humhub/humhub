@@ -9,21 +9,21 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
-/* @var $id string */
-/* @var $title string */
-/* @var $titleTag string */
-/* @var $description string */
-/* @var $badges string */
-/* @var $backUrl string|array|null */
-/* @var $backLabel string|null */
-/* @var $buttons string */
-/* @var $actions string */
-/* @var $menu string */
-/* @var $tabs string */
-/* @var $content string */
-/* @var $footer string */
-/* @var $options array */
+/** @var View $this */
+/** @var string $id */
+/** @var string $title */
+/** @var string $titleTag */
+/** @var string $description */
+/** @var string $badges */
+/** @var string|array|null $backUrl */
+/** @var string|null $backLabel */
+/** @var string $buttons */
+/** @var string $actions */
+/** @var string $menu */
+/** @var string $tabs */
+/** @var string $content */
+/** @var string $footer */
+/** @var array $options */
 
 $titleId = $id . '-title';
 Html::addCssClass($options, ['card', 'content-card']);

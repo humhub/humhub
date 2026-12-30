@@ -9,7 +9,7 @@
 use humhub\components\View;
 use humhub\helpers\Html;
 
-/* @var $this View */
+/** @var View $this */
 ?>
 <div class="mb-3">
     <?= Html::textInput(null, null, $options) ?>

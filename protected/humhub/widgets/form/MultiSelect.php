@@ -21,7 +21,7 @@ class MultiSelect extends BasePicker
 
     /**
      * Possible values
-     * @var type
+     * @var array
      */
     public $items = [];
 

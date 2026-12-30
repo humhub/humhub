@@ -5,7 +5,7 @@ use humhub\widgets\bootstrap\Alert;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
-/* @var AccountDelete $model */
+/** @var AccountDelete $model */
 ?>
 <?php $this->beginContent('@user/views/security/_layout.php') ?>
 

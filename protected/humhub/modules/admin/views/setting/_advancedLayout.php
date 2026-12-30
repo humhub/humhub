@@ -5,8 +5,8 @@ use humhub\modules\admin\widgets\AdvancedSettingMenu;
 use humhub\modules\admin\widgets\SettingsMenu;
 use humhub\widgets\ContentCard;
 
-/* @var View $this */
-/* @var string $content */
+/** @var View $this */
+/** @var string $content */
 
 SettingsMenu::markAsActive(['/admin/setting/advanced']);
 ?>

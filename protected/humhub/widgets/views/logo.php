@@ -4,11 +4,11 @@ use humhub\helpers\Html;
 use humhub\widgets\SiteLogo;
 
 /**
- * @var $place string
- * @var $maxWidth int
- * @var $maxHeight int
- * @var $id string
- * @var $class string
+ * @var string $place
+ * @var int $maxWidth
+ * @var int $maxHeight
+ * @var string $id
+ * @var string $class
  */
 
 if (Yii::$app->img->logo->exists()) {

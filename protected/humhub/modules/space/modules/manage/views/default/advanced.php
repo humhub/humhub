@@ -11,9 +11,9 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 use yii\helpers\Url;
 
-/* @var $model AdvancedSettings */
-/* @var $indexModuleSelection array */
-/* @var $space Space */
+/** @var AdvancedSettings $model */
+/** @var array $indexModuleSelection */
+/** @var Space $space */
 ?>
 
 <?php $this->beginContent('@space/modules/manage/views/layouts/section.php', [

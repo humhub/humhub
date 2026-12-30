@@ -5,7 +5,7 @@ use humhub\modules\installer\forms\ConfigBasicForm;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var $model ConfigBasicForm
+ * @var ConfigBasicForm $model
  */
 
 ?>

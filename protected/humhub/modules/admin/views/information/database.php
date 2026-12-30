@@ -12,12 +12,12 @@ use humhub\services\MigrationService;
 use humhub\widgets\bootstrap\Button;
 
 /**
- * @var $this View
- * @var $databaseName string
- * @var $migrationStatus int
- * @var $migrationOutput string
- * @var $rebuildSearchRunning bool
- * @var $canManageSettings bool
+ * @var View $this
+ * @var string $databaseName
+ * @var int $migrationStatus
+ * @var string $migrationOutput
+ * @var bool $rebuildSearchRunning
+ * @var bool $canManageSettings
  */
 
 ?>

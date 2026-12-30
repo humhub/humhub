@@ -9,7 +9,7 @@
 use humhub\helpers\Html;
 use humhub\modules\marketplace\models\Licence;
 
-/* @var $licence Licence */
+/** @var Licence $licence */
 ?>
 <div class="d-flex flex-wrap">
     <div class="pe-3 mb-3">

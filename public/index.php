@@ -12,7 +12,7 @@ $rootPath = dirname(__DIR__);
 $protectedPath = $rootPath . '/protected';
 
 /**
- * @var $loader \Composer\Autoload\ClassLoader
+ * @var \Composer\Autoload\ClassLoader $loader
  */
 $loader = require($protectedPath . '/vendor/autoload.php');
 
