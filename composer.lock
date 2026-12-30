@@ -14590,16 +14590,16 @@
         },
         {
             "name": "mspirkov/yii2-phpstan",
-            "version": "1.1.0",
+            "version": "1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mspirkov/yii2-phpstan.git",
-                "reference": "4528142cbc5e52399e22790d842746f0893bce08"
+                "reference": "45d9bfa3fa211c7e14692e6105a7c52d6ca49f6b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/4528142cbc5e52399e22790d842746f0893bce08",
-                "reference": "4528142cbc5e52399e22790d842746f0893bce08",
+                "url": "https://api.github.com/repos/mspirkov/yii2-phpstan/zipball/45d9bfa3fa211c7e14692e6105a7c52d6ca49f6b",
+                "reference": "45d9bfa3fa211c7e14692e6105a7c52d6ca49f6b",
                 "shasum": ""
             },
             "require": {
@@ -14611,7 +14611,7 @@
                 "mspirkov/yii2-phpstan-rules": "self.version"
             },
             "require-dev": {
-                "ergebnis/phpstan-rules": "^2.20",
+                "ergebnis/phpstan-rules": "^2.21",
                 "friendsofphp/php-cs-fixer": "^3.95",
                 "kubawerlos/php-cs-fixer-custom-fixers": "^3.37",
                 "mspirkov/yii2-db": "^1.0",
@@ -14663,10 +14663,10 @@
             ],
             "support": {
                 "issues": "https://github.com/mspirkov/yii2-phpstan/issues",
-                "source": "https://github.com/mspirkov/yii2-phpstan/tree/1.1.0"
+                "source": "https://github.com/mspirkov/yii2-phpstan/tree/1.1.1"
             },
-            "time": "2026-12-29T07:26:27+00:00",
-            "published-time": "2026-12-29T08:05:24+00:00"
+            "time": "2026-12-30T15:01:32+00:00",
+            "published-time": "2026-12-30T15:01:52+00:00"
         },
         {
             "name": "php-webdriver/webdriver",
