@@ -12,7 +12,7 @@ use yii\db\ActiveRecord;
 
 /**
  * @property int $id
- * @property int $tag_id
+ * @perperty integer $tag_id
  *
  * @since 1.2.2
  * @author buddha

@@ -23,7 +23,6 @@ use yii\db\ActiveQuery;
  * - updated_at
  *
  * @property int $content_id
- * @property int $created_by
  * @property-read Content $content
  */
 abstract class ContentAddonActiveRecord extends ActiveRecord implements

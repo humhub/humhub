@@ -60,7 +60,6 @@ use yii\db\IntegrityException;
  *
  * @property ContentContainerActiveRecord $container
  * @property ContentContainer $contentContainer
- * @property ContentTagAddition|null $addition
  *
  * @package humhub\modules\content\models
  * @since 1.2.2
