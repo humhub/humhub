@@ -58,7 +58,8 @@ class FilePreviewTest extends HumHubDbTestCase
     {
         $file = $this->createFile('notes.txt');
 
-        $props = $this->grabProps(FilePreview::widget(['items' => [$file->guid, 'unknown-guid']]));
+        // @phpstan-ignore mspirkovYii2.widgetPropertiesValidation (skipping the invalid item is what is tested)
+        $props = $this->grabProps(FilePreview::widget(['items' => [$file->guid, 'unknown-guid', null]]));
 
         $this->assertCount(1, $props['items']);
         $this->assertSame($file->guid, $props['items'][0]['key']);
