@@ -212,8 +212,6 @@ class LdapSettings extends Model
 
     /**
      * Loads the saved settings
-     *
-     * @return bool|void
      */
     public function loadSaved(): void
     {

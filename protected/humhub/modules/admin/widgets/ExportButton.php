@@ -51,7 +51,6 @@ class ExportButton extends Widget
 
     /**
      * Executes the widget.
-     * @return void
      */
     public function run(): void
     {

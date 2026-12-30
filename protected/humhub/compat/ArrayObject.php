@@ -142,7 +142,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
      * Appends the value
      *
      * @param mixed $value
-     * @return void
      */
     public function append($value): void
     {
@@ -151,8 +150,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
 
     /**
      * Sort the entries by value
-     *
-     * @return void
      */
     public function asort(): void
     {
@@ -239,8 +236,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
 
     /**
      * Sort the entries by key
-     *
-     * @return void
      */
     public function ksort(): void
     {
@@ -249,8 +244,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
 
     /**
      * Sort an array using a case insensitive "natural order" algorithm
-     *
-     * @return void
      */
     public function natcasesort(): void
     {
@@ -259,8 +252,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
 
     /**
      * Sort entries using a "natural order" algorithm
-     *
-     * @return void
      */
     public function natsort(): void
     {
@@ -300,7 +291,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
      *
      * @param mixed $key
      * @param mixed $value
-     * @return void
      */
     public function offsetSet($key, $value): void
     {
@@ -311,7 +301,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
      * Unsets the value at the specified key
      *
      * @param mixed $key
-     * @return void
      */
     public function offsetUnset($key): void
     {
@@ -332,7 +321,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
      * Sets the behavior flags
      *
      * @param int $flags
-     * @return void
      */
     public function setFlags($flags): void
     {
@@ -343,7 +331,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
      * Sets the iterator classname for the ArrayObject
      *
      * @param string $class
-     * @return void
      */
     public function setIteratorClass($class): void
     {
@@ -369,7 +356,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
      * Sort the entries with a user-defined comparison function and maintain key association
      *
      * @param callable $function
-     * @return void
      */
     public function uasort($function): void
     {
@@ -382,7 +368,6 @@ class ArrayObject implements IteratorAggregate, ArrayAccess, Countable
      * Sort the entries by keys using a user-defined comparison function
      *
      * @param callable $function
-     * @return void
      */
     public function uksort($function): void
     {

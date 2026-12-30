@@ -66,7 +66,6 @@ class OnlineModuleManager extends Component
      * Installs latest compatible module version
      *
      * @param string $moduleId
-     * @return void
      * @throws Exception
      * @throws HttpException
      * @throws InvalidConfigException
@@ -266,7 +265,6 @@ class OnlineModuleManager extends Component
     /**
      * Updates a given module
      *
-     * @return void
      * @throws Exception
      * @throws InvalidConfigException
      * @throws ServerErrorHttpException

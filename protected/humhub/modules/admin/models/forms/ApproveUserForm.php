@@ -338,7 +338,6 @@ class ApproveUserForm extends Model
 
     /**
      * Sets the subject and message attribute texts for user decline
-     * @return void
      */
     public function setSendMessageDefaults(): void
     {
@@ -370,7 +369,6 @@ class ApproveUserForm extends Model
 
     /**
      * Sets the subject and message attribute texts for user approval
-     * @return void
      */
     public function setApprovalDefaults(): void
     {
@@ -407,7 +405,6 @@ class ApproveUserForm extends Model
 
     /**
      * Sets the subject and message attribute texts for user decline
-     * @return void
      */
     public function setDeclineDefaults(): void
     {

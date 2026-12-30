@@ -60,7 +60,6 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @return void
      * @since 1.4
      */
     public static function setNonce(&$options = []): void
@@ -167,7 +166,6 @@ class Html extends \yii\bootstrap5\Html
     }
 
     /**
-     * @return void
      * @since 1.3
      */
     public static function addPjaxPrevention(&$options): void

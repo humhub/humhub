@@ -46,7 +46,6 @@ class Migration extends \yii\db\Migration
     /**
      * Initializes static::$driverName
      *
-     * @return void
      * @since 1.15
      * @noinspection ReturnTypeCanBeDeclaredInspection
      * @see static::$driverName

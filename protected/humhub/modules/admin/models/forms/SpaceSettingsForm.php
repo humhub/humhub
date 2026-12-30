@@ -223,10 +223,7 @@ class SpaceSettingsForm extends Model
         return true;
     }
 
-    /**
-     * @return void
-     */
-    private function updateDefaultSpaces()
+    private function updateDefaultSpaces(): void
     {
         // Remove Old Default Spaces
         if (empty($this->defaultSpaceGuid)) {

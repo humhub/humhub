@@ -180,7 +180,7 @@ class InstallationStateTest extends HumHubDbTestCase
         try {
             Yii::$app->set('cache', ['class' => DummyCache::class]);
             Yii::$app->set('settings', new class (['moduleId' => 'base']) extends SettingsManager {
-                protected function loadValues()
+                protected function loadValues(): void
                 {
                     throw new \yii\db\Exception('SQLSTATE[HY000] [1040] Too many connections');
                 }

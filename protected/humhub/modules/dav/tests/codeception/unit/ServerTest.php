@@ -88,7 +88,7 @@ class ServerTest extends HumHubDbTestCase
                 return 'other';
             }
 
-            public function getChildren()
+            public function getChildren(): array
             {
                 throw new RuntimeException('SQLSTATE[42S02]: secret table name');
             }
