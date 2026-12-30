@@ -10,11 +10,11 @@ declare(strict_types=1);
 
 namespace humhub\modules\friendship\tests\codeception\fixtures;
 
-use humhub\modules\friendship\models\FriendShip;
+use humhub\modules\friendship\models\Friendship;
 use yii\test\ActiveFixture;
 
 class FriendshipFixture extends ActiveFixture
 {
-    public $modelClass = FriendShip::class;
+    public $modelClass = Friendship::class;
     public $dataFile = '@modules/friendship/tests/codeception/fixtures/data/friendship.php';
 }

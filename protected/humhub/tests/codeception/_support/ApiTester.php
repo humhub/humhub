@@ -233,10 +233,9 @@ class ApiTester extends BaseTester
     }
 
     /**
-     * Get users definitions by usernames or ids
+     * See the users definitions by usernames or ids
      *
      * @param array $users Usernames or Ids
-     * @return array
      */
     public function seeUserDefinitions($users)
     {
