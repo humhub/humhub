@@ -21,8 +21,6 @@ parameters:
             - protected/humhub/compat/ArrayObject.php
             - protected/humhub/messages/*
             - protected/humhub/*/messages/*
-            - protected/humhub/views/*
-            - protected/humhub/*/views/*
             - protected/humhub/tests/codeception/unit/libs/UUIDTest.php
 
     ignoreErrors:

@@ -32,4 +32,3 @@ use humhub\widgets\bootstrap\Button;
 <?= $uploadProgress ?>
 <?= $hiddenInput ?>
 <?= $uploadInput ?>
-

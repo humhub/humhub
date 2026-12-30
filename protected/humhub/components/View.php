@@ -23,9 +23,9 @@ use yii\helpers\Json;
 /**
  * @property Theme $theme the Theme component
  * @property ViewMeta $meta The View Meta Service
+ * @property string $pageTitle
  * @property-write mixed $viewContext
  * @property-read string $sidebar
- * @property-read string $pageTitle
  *
  * @inheritdoc
  */
