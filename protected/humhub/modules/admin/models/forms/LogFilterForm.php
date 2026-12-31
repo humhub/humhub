@@ -220,9 +220,6 @@ class LogFilterForm extends Model
         return $this->pagination;
     }
 
-    /**
-     * @return array
-     */
     public function getLevelSelection(): array
     {
         $levelsArr = Log::find()->select('level')->distinct()->asArray()->all();
@@ -263,9 +260,6 @@ class LogFilterForm extends Model
         };
     }
 
-    /**
-     * @return array
-     */
     public function getCategorySelection(): array
     {
         $categoryArr = Log::find()->select('category')->distinct()->asArray()->all();

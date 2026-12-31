@@ -86,7 +86,6 @@ class DateTime extends BaseType
      * Returns the Field Rules, to validate users input
      *
      * @param type $rules
-     * @return array
      */
     public function getFieldRules($rules = []): array
     {

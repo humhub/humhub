@@ -17,8 +17,6 @@ class CURLHelper
 {
     /**
      * Returns CURL Default Options
-     *
-     * @return array
      */
     public static function getOptions(): array
     {

@@ -101,7 +101,6 @@ class CropProfileImage extends Model
     }
 
     /**
-     * @return array
      * @since 1.4
      */
     public function getPluginOptions(): array

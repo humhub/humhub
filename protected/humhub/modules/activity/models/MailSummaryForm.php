@@ -125,8 +125,6 @@ class MailSummaryForm extends Model
 
     /**
      * Returns an array of all possible activities for the checkboxLis
-     *
-     * @return array
      */
     public function getActivitiesArray(): array
     {
