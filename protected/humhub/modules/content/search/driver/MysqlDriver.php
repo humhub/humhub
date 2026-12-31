@@ -35,6 +35,18 @@ class MysqlDriver extends AbstractDriver
      */
     public int $minAndTermLength = 3;
 
+    /**
+     * Words which InnoDB doesn't index by default (see INFORMATION_SCHEMA.INNODB_FT_DEFAULT_STOPWORD),
+     * they are handled as "Or Terms" because a required word which is not indexed never matches
+     *
+     * @since 1.19.7
+     */
+    private const STOP_WORDS = [
+        'a', 'about', 'an', 'are', 'as', 'at', 'be', 'by', 'com', 'de', 'en', 'for', 'from', 'how', 'i', 'in', 'is',
+        'it', 'la', 'of', 'on', 'or', 'that', 'the', 'this', 'to', 'was', 'what', 'when', 'where', 'who', 'will',
+        'with', 'und', 'www',
+    ];
+
     public function purge(): void
     {
         ContentFulltext::deleteAll();
@@ -147,7 +159,7 @@ class MysqlDriver extends AbstractDriver
         $againstQuery = '';
 
         foreach ($query->terms as $term) {
-            if (strlen(rtrim($term, '*')) >= $this->minAndTermLength) {
+            if ($this->isAndTerm($term)) {
                 $againstQuery .= '+';// Search with "AND" condition
             }
             $againstQuery .= $this->prepareTerm($term) . ' ';
@@ -161,6 +173,18 @@ class MysqlDriver extends AbstractDriver
             implode(', ', $matchFields),
             Yii::$app->db->quoteValue(trim($againstQuery)),
         );
+    }
+
+    /**
+     * Check if the term must be found, i.e. if it is long enough and not a stop word
+     */
+    private function isAndTerm(string $term): bool
+    {
+        // Ignore the wildcard and punctuation around the word, e.g. `how?`
+        $word = preg_replace('/^[^\p{L}\p{M}\d]+|[^\p{L}\p{M}\d]+$/u', '', $term);
+
+        return mb_strlen((string) $word) >= $this->minAndTermLength
+            && !in_array(mb_strtolower((string) $word), self::STOP_WORDS, true);
     }
 
     protected function prepareTerm(string $term): string
