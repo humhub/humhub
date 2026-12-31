@@ -55,6 +55,19 @@ class ContentContainerTagTest extends HumHubDbTestCase
         $this->assertEquals(3, ContentContainerTag::findByContainer($space2)->count());
     }
 
+    public function testTagsWithDifferentCaseOrAccents()
+    {
+        ContentContainerTagRelation::updateByContainer(Space::findOne(1), ['Musica', 'Città']);
+
+        $space2 = Space::findOne(2);
+        ContentContainerTagRelation::updateByContainer($space2, ['musica', 'citta', 'New']);
+        $this->assertEqualsCanonicalizing(['Musica', 'Città', 'New'], $space2->getTags());
+
+        // The same tag twice
+        ContentContainerTagRelation::updateByContainer($space2, ['Other', 'other']);
+        $this->assertEquals(['Other'], $space2->getTags());
+    }
+
     public function testGetTags()
     {
         $space = Space::findOne(1);
