@@ -5,7 +5,7 @@ HumHub follows [PSR-12](https://www.php-fig.org/psr/psr-12/) (extending [PSR-1](
 The configuration is checked into the repository:
 
 - [`.php-cs-fixer.php`](../../.php-cs-fixer.php) — PHP-CS-Fixer ruleset (extends `@PER-CS`)
-- [`rector.php`](../../rector.php) — Rector rules used for refactoring sweeps
+- [`rector.php`](../../rector.php) — Rector rules, checked in CI
 - [`phpstan.neon`](../../phpstan.neon) - PHPStan static analysis
 - [`.editorconfig`](../../.editorconfig) — indentation, line endings, trailing whitespace
 
@@ -26,6 +26,14 @@ composer phpstan
 ```
 
 There is no baseline: fix reported errors instead of ignoring them.
+
+CI also runs Rector in `--dry-run` mode and fails when it would change code. Run it locally with:
+
+```sh
+composer rector -- --dry-run
+```
+
+Without `--dry-run`, Rector applies the changes. If a Rector rule and PHPStan disagree on some code, skip the rule for those paths in `rector.php` instead of changing the code back and forth.
 
 ## Strict types
 
