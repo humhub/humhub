@@ -14,6 +14,7 @@ HumHub Changelog
 - Fix #9007: User and Space list modals now display 10 items per page by default
 - Fix #9009: The `alt` text of user and Space images, file previews and the logo was HTML-encoded twice (e.g. `&amp;amp;` for `&`)
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
+- Fix #0000: A stream entry which could not be rendered ended the stream, so older entries were not loaded
 
 1.19.6 (December 17, 2026)
 --------------------------

@@ -342,6 +342,8 @@ abstract class Stream extends Action
             $streamEntry = $this->getStreamEntryResult($content, $this->streamEntryOptions);
             if ($streamEntry) {
                 $response->addEntry($streamEntry);
+            } else {
+                $response->skipEntry($content->id);
             }
         }
     }
