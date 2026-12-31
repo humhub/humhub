@@ -124,6 +124,7 @@ jobs:
 
             - name: Load LDAP test data
               run: |
+                sudo apt-get update -q
                 sudo apt-get install -y ldap-utils -q
                 echo "Waiting for OpenLDAP..."
                 for i in $(seq 1 30); do
