@@ -9,6 +9,7 @@
 namespace humhub\modules\ui\form\widgets;
 
 use humhub\helpers\Html;
+use humhub\libs\DateHelper;
 use IntlDateFormatter;
 use Yii;
 use yii\helpers\FormatConverter;
@@ -174,6 +175,23 @@ class DatePicker extends BaseDatePicker
         });');
 
         JuiAsset::register($this->getView());
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function renderWidget()
+    {
+        if (!$this->inline && $this->hasModel() && $this->model->hasErrors(Html::getAttributeName($this->attribute))) {
+            $value = (string) Html::getAttributeValue($this->model, $this->attribute);
+            if (!DateHelper::isInDbFormat($value, true) && !DateHelper::isInDbFormat($value)) {
+                // Show the rejected input unchanged: the formatter would guess its meaning,
+                // e.g. turn `03/02/1990` (3 February) into 2 March, which is valid on the next submit
+                return Html::activeTextInput($this->model, $this->attribute, $this->options);
+            }
+        }
+
+        return parent::renderWidget();
     }
 
     /**

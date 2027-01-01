@@ -77,6 +77,30 @@ class DatePickerTest extends HumHubDbTestCase
         $this->assertSame($custom, $options['monthNamesShort']);
     }
 
+    public function testRejectedInputIsShownUnchanged()
+    {
+        Yii::$app->setLanguage('en-GB');
+        Yii::$app->formatter->locale = 'en-GB';
+        $validator = new DbDateValidator(['format' => 'medium', 'convertToFormat' => 'Y-m-d']);
+
+        // 3 February, the formatter would read it as 2 March
+        $model = new DynamicModel(['birthday' => '03/02/1990']);
+        $validator->validateAttribute($model, 'birthday');
+        $this->assertTrue($model->hasErrors('birthday'));
+        $this->assertStringContainsString(
+            'value="03/02/1990"',
+            DatePicker::widget(['model' => $model, 'attribute' => 'birthday', 'dateFormat' => 'medium']),
+        );
+
+        // A stored date is still formatted, also when it has an error of another validator
+        $model = new DynamicModel(['birthday' => '1990-02-03']);
+        $model->addError('birthday', 'Another error');
+        $this->assertStringContainsString(
+            'value="3 Feb 1990"',
+            DatePicker::widget(['model' => $model, 'attribute' => 'birthday', 'dateFormat' => 'medium']),
+        );
+    }
+
     /**
      * Renders the widget and returns the options object passed to `jQuery(...).datepicker(...)`.
      */

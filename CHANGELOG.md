@@ -21,6 +21,7 @@ HumHub Changelog
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
 - Fix #9057: The confirmation link in the plain text e-mail did not work for new e-mail addresses with special characters like `+`
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
+- Fix #0000: A date typed in another format (e.g. `03/02/1990` as birthday) was changed to a different date when the form was shown again with the error
 - Fix #9049: Users with attributes which are not valid anymore could not be disabled or enabled
 - Fix #9048: Content search and filters failed when content of a removed module still existed
 - Fix #9047: Activity box skipped activities while scrolling when activities were grouped
