@@ -162,4 +162,15 @@ class ContentContainerTagTest extends HumHubDbTestCase
         return $this->createTestTag($name, User::class, $user);
     }
 
+    public function testManyLongTags()
+    {
+        $tags = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $tags[] = 'Tag ' . $i . ' ' . str_repeat('x', 80);
+        }
+
+        ContentContainerTagRelation::updateByContainer(Space::findOne(1), $tags);
+
+        $this->assertEqualsCanonicalizing($tags, Space::findOne(1)->getTags());
+    }
 }
