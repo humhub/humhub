@@ -16,7 +16,7 @@ HumHub Changelog
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
-- Fix #0000: The time zone was not detected at the registration and in the installer for browsers which report a legacy name (e.g. `Asia/Calcutta`, `Europe/Kiev`)
+- Fix #9056: The time zone was not detected at the registration and in the installer for browsers which report a legacy name (e.g. `Asia/Calcutta`, `Europe/Kiev`)
 
 1.19.6 (December 17, 2026)
 --------------------------
