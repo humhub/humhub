@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace tests\codeception\unit\modules\space;
 
 use humhub\modules\content\models\Content;
@@ -12,7 +14,7 @@ class ChangeContentVisibilityJobTest extends HumHubDbTestCase
 {
     private const DATE = '2020-02-18 10:00:00';
 
-    public function testChangeVisibilityKeepsDates()
+    public function testChangeVisibilityKeepsDates(): void
     {
         $this->becomeUser('Admin');
         $space = Space::findOne(['id' => 3]);
