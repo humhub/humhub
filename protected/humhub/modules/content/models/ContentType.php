@@ -11,6 +11,7 @@ namespace humhub\modules\content\models;
 
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentContainerActiveRecord;
+use Throwable;
 use Yii;
 use yii\base\Model;
 use yii\db\Query;
@@ -86,7 +87,15 @@ class ContentType extends Model
         $result = [];
 
         foreach ($query->orderBy('object_model')->all() as $item) {
-            $result[] = new static(['typeClass' => $item['object_model']]);
+            try {
+                $result[] = new static(['typeClass' => $item['object_model']]);
+            } catch (Throwable $e) {
+                // E.g. orphaned content of a module whose files are not available anymore
+                Yii::warning(
+                    'Content type "' . $item['object_model'] . '" was skipped: ' . $e->getMessage(),
+                    'content',
+                );
+            }
         }
 
         return static::$cache[$containerId] = $result;

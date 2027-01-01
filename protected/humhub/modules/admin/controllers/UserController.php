@@ -376,7 +376,9 @@ class UserController extends Controller
         $this->checkUserAccess($user);
 
         $user->status = User::STATUS_ENABLED;
-        $user->save();
+        if (!$user->save(false)) {
+            $this->view->error(Yii::t('AdminModule.user', 'Could not enable the user!'));
+        }
 
         return $this->redirect(['list']);
     }
@@ -390,7 +392,10 @@ class UserController extends Controller
         $this->checkUserAccess($user);
 
         $user->status = User::STATUS_DEACTIVATED;
-        $user->save();
+        // Must also work for users with attributes which are not valid anymore
+        if (!$user->save(false)) {
+            $this->view->error(Yii::t('AdminModule.user', 'Could not disable the user!'));
+        }
 
         return $this->redirect(['list']);
     }
