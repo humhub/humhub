@@ -138,17 +138,42 @@ class StreamQueryTest extends HumHubDbTestCase
      */
     public function testFromUpdatedAtWithEqualDate(): void
     {
-        $this->createPost('Test1', '2020-02-18 10:00:00');
+        $p1 = $this->createPost('Test1', '2020-02-18 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-18 10:00:00');
-        $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
+        $this->createPost('Test4', '2020-02-18 10:00:00');
         $p3 = $this->createPost('Test3', '2020-02-16 10:00:00');
 
         $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->from($p2->content->id)->all();
-        // Result should include p3 and p4 whereas p1,p2,p4 have the same sort date but p1 was created prior to p2
+        // Result should include p1 and p3 whereas p1,p2,p4 have the same sort date but p4 was created after p2
         $this->assertCount(2, $result);
 
-        $this->assertEquals($p4->message, $result[0]->getModel()->message);
+        $this->assertEquals($p1->message, $result[0]->getModel()->message);
         $this->assertEquals($p3->message, $result[1]->getModel()->message);
+    }
+
+    /**
+     * Tests that paging through a stream sorted by Stream::SORT_UPDATED_AT returns every content exactly once,
+     * also when all entries have the same stream sort date.
+     * @throws Exception
+     */
+    public function testPagingUpdatedAtWithEqualDate()
+    {
+        $expectedIds = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $expectedIds[] = $this->createPost('Test' . $i, '2020-02-18 10:00:00')->content->id;
+        }
+
+        $loadedIds = [];
+        $lastContentId = null;
+        // One page more than required, to be sure that the end of the stream is reached
+        for ($page = 1; $page <= 5; $page++) {
+            $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->from($lastContentId)->limit(3)->all();
+            foreach ($result as $content) {
+                $loadedIds[] = $lastContentId = $content->id;
+            }
+        }
+
+        $this->assertEquals(array_reverse($expectedIds), $loadedIds);
     }
 
     /**
@@ -212,16 +237,16 @@ class StreamQueryTest extends HumHubDbTestCase
      */
     public function testToUpdatedAtWithEqualDate(): void
     {
-        $p1 = $this->createPost('Test1', '2020-02-18 10:00:00');
+        $this->createPost('Test1', '2020-02-18 10:00:00');
         $p2 = $this->createPost('Test2', '2020-02-18 10:00:00');
-        $this->createPost('Test4', '2020-02-18 10:00:00');
+        $p4 = $this->createPost('Test4', '2020-02-18 10:00:00');
         $this->createPost('Test3', '2020-02-16 10:00:00');
 
         $result = (new StreamQuery())->sort(Stream::SORT_UPDATED_AT)->to($p2->content->id)->all();
-        // Result should include p3 and p4 whereas p1,p2,p4 have the same sort date but p1 was created prior to p2
+        // Result should include p4 only whereas p1,p2,p4 have the same sort date but p1 was created prior to p2
         $this->assertCount(1, $result);
 
-        $this->assertEquals($p1->message, $result[0]->getModel()->message);
+        $this->assertEquals($p4->message, $result[0]->getModel()->message);
     }
 
     /**
