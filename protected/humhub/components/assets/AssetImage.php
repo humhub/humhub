@@ -246,7 +246,6 @@ class AssetImage extends Component implements \Stringable
 
     public function setByFile(string $tempFileName): void
     {
-        $this->delete();
         ImageHelper::checkMaxDimensions($tempFileName);
         $image = Image::getImagine()->open($tempFileName);
         ImageHelper::fixJpegOrientation($image, $tempFileName);
@@ -254,7 +253,11 @@ class AssetImage extends Component implements \Stringable
         // Reduced before the only write: a request that dies while reducing (e.g. memory limit) stores nothing,
         // instead of leaving the full-size upload, which every later request would decode again
         $image = $this->applyOptions($image, $this->masterOptions);
-        $this->fs->write($this->file, $image->get($this->getFileFormat()), $this->filesystemOptions);
+        $content = $image->get($this->getFileFormat());
+
+        // Not before the new image is ready, otherwise a file which cannot be processed would remove the current image
+        $this->delete();
+        $this->fs->write($this->file, $content, $this->filesystemOptions);
 
         $this->fileExists = true;
         $this->setCachedExists(true);

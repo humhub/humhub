@@ -60,6 +60,28 @@ class AssetImageProcessingTest extends HumHubDbTestCase
         $this->assertSame([100, 50], $this->getStoredSize($image));
     }
 
+    public function testCurrentImageIsKeptWhenUploadCannotBeProcessed()
+    {
+        $image = $this->createAssetImage();
+        $this->useRecordingFilesystem($image);
+        $image->setByFile($this->createTempImage(400, 200));
+
+        $file = $this->createTempImage(300, 300);
+        file_put_contents($file, 'not an image');
+
+        try {
+            $image->setByFile($file);
+            $this->fail('The file must be rejected');
+        } catch (\Imagine\Exception\Exception|\yii\base\Exception) {
+        }
+
+        $this->assertSame([400, 200], $this->getStoredSize($image));
+
+        // A valid image still replaces it
+        $image->setByFile($this->createTempImage(100, 50));
+        $this->assertSame([100, 50], $this->getStoredSize($image));
+    }
+
     public function testUploadWithoutMasterOptionsIsStoredUnchanged()
     {
         $image = $this->createAssetImage();
