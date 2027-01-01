@@ -236,4 +236,23 @@ class UserModelTest extends HumHubDbTestCase
         Yii::$app->user->setIdentity($user);
         $this->assertTrue($user->isCurrentUser());
     }
+
+    public function testLegacyTimeZoneOfTheBrowserIsReplacedByItsCurrentName()
+    {
+        $timeZones = [
+            'Asia/Calcutta' => 'Asia/Kolkata',
+            'Europe/Kiev' => 'Europe/Kyiv',
+            'America/Buenos_Aires' => 'America/Argentina/Buenos_Aires',
+            'Europe/Berlin' => 'Europe/Berlin',
+        ];
+        foreach ($timeZones as $reported => $expected) {
+            $user = new User(['time_zone' => $reported]);
+            $user->validate(['time_zone']);
+            $this->assertSame($expected, $user->getAttribute('time_zone'));
+        }
+
+        $user = new User(['time_zone' => 'Unknown/Zone']);
+        $user->validate(['time_zone']);
+        $this->assertNull($user->getAttribute('time_zone'));
+    }
 }

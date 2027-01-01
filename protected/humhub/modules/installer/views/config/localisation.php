@@ -6,9 +6,11 @@
  */
 
 use humhub\helpers\Html;
+use humhub\libs\TimezoneHelper;
 use humhub\modules\installer\forms\LocalisationForm;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
+use yii\helpers\Json;
 
 /* @var LocalisationForm $model */
 ?>
@@ -39,5 +41,8 @@ use humhub\widgets\form\ActiveForm;
     </div>
 </div>
 <script <?= Html::nonce() ?>>
-    $('#localisationform-timezone').val(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    // Some browsers still report the legacy name of renamed time zones
+    const legacyTimeZones = <?= Json::htmlEncode(TimezoneHelper::LEGACY_IDENTIFIERS) ?>;
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    $('#localisationform-timezone').val(legacyTimeZones[timeZone] || timeZone);
 </script>

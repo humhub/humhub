@@ -10,6 +10,7 @@ namespace humhub\modules\user\models;
 
 use DateTimeZone;
 use humhub\components\behaviors\GUID;
+use humhub\libs\TimezoneHelper;
 use humhub\libs\UUIDValidator;
 use humhub\modules\admin\Module as AdminModule;
 use humhub\modules\admin\permissions\ManageAllContent;
@@ -252,9 +253,14 @@ class User extends ContentContainerActiveRecord implements IdentityInterface
      */
     public function validateTimeZone($attribute, $params)
     {
-        if (!in_array($this->$attribute, DateTimeZone::listIdentifiers())) {
-            $this->$attribute = null;
+        $identifiers = DateTimeZone::listIdentifiers();
+        if (in_array($this->$attribute, $identifiers)) {
+            return;
         }
+
+        // Some browsers still report the legacy name of renamed time zones
+        $timeZone = TimezoneHelper::getCurrentIdentifier((string) $this->$attribute);
+        $this->$attribute = in_array($timeZone, $identifiers) ? $timeZone : null;
     }
 
     /**
