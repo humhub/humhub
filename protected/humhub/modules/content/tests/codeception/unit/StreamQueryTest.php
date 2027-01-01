@@ -156,7 +156,7 @@ class StreamQueryTest extends HumHubDbTestCase
      * also when all entries have the same stream sort date.
      * @throws Exception
      */
-    public function testPagingUpdatedAtWithEqualDate()
+    public function testPagingUpdatedAtWithEqualDate(): void
     {
         $expectedIds = [];
         for ($i = 1; $i <= 10; $i++) {
