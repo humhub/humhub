@@ -134,6 +134,7 @@ humhub.module('live.poll', function (module, require, $) {
             this.setDelay(delay);
         }
 
+        this.nextPollTime = Date.now() + this.getDelay();
         this.timeout = setTimeout(this.call, this.getDelay());
     };
 
@@ -150,8 +151,9 @@ humhub.module('live.poll', function (module, require, $) {
     PollClient.prototype.stopIdle = function () {
         this.setDelay(this.options.minInterval);
 
-        // Make sure we do not have to wait too long after idle end.
-        if (new Date() - this.lastTs > this.options.minInterval) {
+        // Make sure we do not have to wait too long after idle end. The timeout is only ever shortened here,
+        // otherwise an active user would postpone the next request again and again.
+        if (this.nextPollTime - Date.now() > this.getDelay()) {
             this.resetPollTimeout();
         }
     };
@@ -200,6 +202,7 @@ humhub.module('live.poll', function (module, require, $) {
     PollClient.prototype.handleUpdate = function (response) {
         if (this.lastTs >= response.queryTime) {
             // We already have a more recent update
+            this.resetPollTimeout();
             return;
         }
 
@@ -283,6 +286,8 @@ humhub.module('live.poll', function (module, require, $) {
             this.resetPollTimeout(this.options.maxInterval);
             module.log.info('Poll request blocked due to offline status');
         } else {
+            // Keep polling, the next request may succeed
+            this.resetPollTimeout(this.options.maxInterval);
             module.log.error(e);
         }
     };
