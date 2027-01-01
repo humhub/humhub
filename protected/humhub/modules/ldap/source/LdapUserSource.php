@@ -422,7 +422,10 @@ class LdapUserSource extends BaseUserSource
 
             $ids = [];
 
-            foreach ($service->getAllUserEntries() as $entry) {
+            $entries = $service->getAllUserEntries();
+            $searchError = $service->getUserSearchError();
+
+            foreach ($entries as $entry) {
                 $dn = $entry['dn'] ?? '?';
 
                 // Single AuthClient instance, attributes overwritten per
@@ -456,6 +459,15 @@ class LdapUserSource extends BaseUserSource
                 if (isset($attributes['id'])) {
                     $ids[] = $attributes['id'];
                 }
+            }
+
+            if ($searchError !== null) {
+                // Users missing in an incomplete list may still exist in LDAP
+                Yii::error(
+                    'LDAP user search was not completed successfully, no users were enabled or disabled: ' . $searchError,
+                    'ldap',
+                );
+                return;
             }
 
             $this->syncUserStatuses($ids);

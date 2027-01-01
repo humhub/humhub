@@ -20,9 +20,10 @@ class ActivityBoxController extends ContentContainerController
         $query = static::getQuery($this->contentContainer?->contentContainerRecord)
             ->limit($this->activityLoadLimit);
 
-        $lastActivityId = (int)Yii::$app->request->getQueryParam('lastActivityId');
-        if (!empty($lastActivityId)) {
-            $query->andWhere(['<', Activity::tableName() . '.id', $lastActivityId]);
+        // The activities are sorted by the grouping key, the id of a grouped activity can be lower
+        $lastGroupingKey = (int)Yii::$app->request->getQueryParam('lastGroupingKey');
+        if (!empty($lastGroupingKey)) {
+            $query->andWhere(['<', Activity::tableName() . '.grouping_key', $lastGroupingKey]);
         }
 
         $activities = array_map(ActivityBox::renderActivity(...), $query->all());
