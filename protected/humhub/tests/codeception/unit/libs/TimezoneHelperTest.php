@@ -48,6 +48,13 @@ class TimezoneHelperTest extends HumHubDbTestCase
         $this->assertLogRegexCount(1, '/Europe\/Kiew.*UTC/', Logger::LEVEL_ERROR);
     }
 
+    public function testGetCurrentIdentifier()
+    {
+        $this->assertSame('Asia/Kolkata', TimezoneHelper::getCurrentIdentifier('Asia/Calcutta'));
+        $this->assertSame('Europe/Berlin', TimezoneHelper::getCurrentIdentifier('Europe/Berlin'));
+        $this->assertSame('Unknown/Zone', TimezoneHelper::getCurrentIdentifier('Unknown/Zone'));
+    }
+
     public function testLegacyIdentifiersMapToEquivalentCurrentZones()
     {
         $current = DateTimeZone::listIdentifiers();

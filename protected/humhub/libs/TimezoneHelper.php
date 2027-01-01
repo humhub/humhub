@@ -29,7 +29,15 @@ class TimezoneHelper
      */
     public const LEGACY_IDENTIFIERS = [
         'Africa/Asmera' => 'Africa/Asmara',
+        'America/Buenos_Aires' => 'America/Argentina/Buenos_Aires',
+        'America/Catamarca' => 'America/Argentina/Catamarca',
+        'America/Coral_Harbour' => 'America/Atikokan',
+        'America/Cordoba' => 'America/Argentina/Cordoba',
         'America/Godthab' => 'America/Nuuk',
+        'America/Indianapolis' => 'America/Indiana/Indianapolis',
+        'America/Jujuy' => 'America/Argentina/Jujuy',
+        'America/Louisville' => 'America/Kentucky/Louisville',
+        'America/Mendoza' => 'America/Argentina/Mendoza',
         'America/Nipigon' => 'America/Toronto',
         'America/Pangnirtung' => 'America/Iqaluit',
         'America/Rainy_River' => 'America/Winnipeg',
@@ -49,6 +57,8 @@ class TimezoneHelper
         'Europe/Uzhgorod' => 'Europe/Kyiv',
         'Europe/Zaporozhye' => 'Europe/Kyiv',
         'Pacific/Enderbury' => 'Pacific/Kanton',
+        'Pacific/Ponape' => 'Pacific/Pohnpei',
+        'Pacific/Truk' => 'Pacific/Chuuk',
     ];
 
     /**
@@ -65,6 +75,19 @@ class TimezoneHelper
         }
 
         return $timeZone !== null && isset($identifiers[$timeZone]);
+    }
+
+    /**
+     * Returns the current name of a renamed time zone, e.g. `Asia/Kolkata` for `Asia/Calcutta` which is still
+     * reported by some browsers. Any other identifier is returned unchanged.
+     *
+     * @since 1.19.7
+     */
+    public static function getCurrentIdentifier(string $timeZone): string
+    {
+        $current = self::LEGACY_IDENTIFIERS[$timeZone] ?? null;
+
+        return self::isValid($current) ? $current : $timeZone;
     }
 
     /**
