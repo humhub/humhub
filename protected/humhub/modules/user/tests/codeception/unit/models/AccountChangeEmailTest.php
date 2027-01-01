@@ -28,4 +28,18 @@ class AccountChangeEmailTest extends HumHubDbTestCase
         $this->assertStringContainsString('http://localhost/', $text);
         $this->assertStringNotContainsString('forged-host.example', $text);
     }
+
+    public function testConfirmationLinkKeepsSpecialCharactersOfTheEmail()
+    {
+        static::becomeUser('User1');
+
+        $model = new AccountChangeEmail(['newEmail' => 'user1+new&test@example.com']);
+        $this->assertTrue($model->validate(['newEmail']));
+        $this->assertTrue($model->sendChangeEmail());
+
+        $text = $this->getYiiModule()->grabLastSentEmail()->getTextBody();
+        $this->assertSame(1, preg_match('/https?:\/\/\S+/', (string) $text, $matches));
+        parse_str((string) parse_url($matches[0], PHP_URL_QUERY), $params);
+        $this->assertSame('user1+new&test@example.com', $params['email'] ?? null);
+    }
 }

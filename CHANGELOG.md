@@ -19,6 +19,7 @@ HumHub Changelog
 - Fix #9056: The time zone was not detected at the registration and in the installer for browsers which report a legacy name (e.g. `Asia/Calcutta`, `Europe/Kiev`)
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
+- Fix #9057: The confirmation link in the plain text e-mail did not work for new e-mail addresses with special characters like `+`
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
 - Fix #9049: Users with attributes which are not valid anymore could not be disabled or enabled
 - Fix #9048: Content search and filters failed when content of a removed module still existed
