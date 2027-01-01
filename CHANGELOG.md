@@ -19,7 +19,7 @@ HumHub Changelog
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
 - Fix #9049: Users with attributes which are not valid anymore could not be disabled or enabled
-- Fix #0000: Tags of users and Spaces were lost on saving when they differed only in case or accents from an existing tag
+- Fix #9062: Tags of users and Spaces were lost on saving when they differed only in case or accents from an existing tag
 - Fix #9048: Content search and filters failed when content of a removed module still existed
 - Fix #9047: Activity box skipped activities while scrolling when activities were grouped
 - Fix #9050: LDAP sync disabled users when the LDAP search was not completed, e.g. because of a missing base DN or a size limit of the server
