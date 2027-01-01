@@ -486,17 +486,23 @@ class LdapUserSource extends BaseUserSource
             $foundInLdap = $ldapId !== null && in_array($ldapId, $ldapIds, true);
 
             if ($foundInLdap && $user->status === User::STATUS_DEACTIVATED) {
-                $this->enableUser($user);
-                Yii::info(
-                    'Enabled user: ' . $user->username . ' (' . $user->id . ') - Found in LDAP!',
-                    'ldap',
-                );
+                if ($this->enableUser($user)) {
+                    Yii::info(
+                        'Enabled user: ' . $user->username . ' (' . $user->id . ') - Found in LDAP!',
+                        'ldap',
+                    );
+                } else {
+                    Yii::error('Could not enable user: ' . $user->username . ' (' . $user->id . ')', 'ldap');
+                }
             } elseif (!$foundInLdap && $user->status === User::STATUS_ENABLED) {
-                $this->deleteUser($user);
-                Yii::warning(
-                    'Disabled user: ' . $user->username . ' (' . $user->id . ') - Not found in LDAP!',
-                    'ldap',
-                );
+                if ($this->deleteUser($user)) {
+                    Yii::warning(
+                        'Disabled user: ' . $user->username . ' (' . $user->id . ') - Not found in LDAP!',
+                        'ldap',
+                    );
+                } else {
+                    Yii::error('Could not disable user: ' . $user->username . ' (' . $user->id . ')', 'ldap');
+                }
             }
         }
     }
