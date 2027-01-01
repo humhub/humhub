@@ -8,7 +8,9 @@
 
 namespace humhub\modules\space\modules\manage\jobs;
 
+use humhub\modules\activity\services\ActivityManager;
 use humhub\modules\content\models\Content;
+use humhub\modules\content\services\ContentSearchService;
 use humhub\modules\queue\LongRunningActiveJob;
 
 class ChangeContentVisibilityJob extends LongRunningActiveJob
@@ -25,8 +27,12 @@ class ChangeContentVisibilityJob extends LongRunningActiveJob
             ->each();
 
         foreach ($contents as $content) {
-            $content->visibility = $this->visibility;
-            $content->save(false);
+            // Don't use `save()` here: it would mark each content as updated
+            // and move it to the top of a stream sorted by last update
+            if ($content->updateAttributes(['visibility' => $this->visibility])) {
+                ActivityManager::afterContentChange($content);
+                (new ContentSearchService($content))->update();
+            }
         }
     }
 }
