@@ -56,7 +56,7 @@ humhub.module('activity', function (module, require, $) {
 
     ActivityBox.prototype.loadMore = function () {
         const endIndicator = this.getEndIndicator();
-        const lastActivity = endIndicator.prev('[data-activity-id]');
+        const lastActivity = endIndicator.prev('[data-activity-grouping-key]');
 
         if (lastActivity.length === 0) {
             return;
@@ -65,7 +65,7 @@ humhub.module('activity', function (module, require, $) {
         endIndicator.data('isLoading', true);
         loader.append(endIndicator);
 
-        const data = {lastActivityId: lastActivity.data('activity-id')};
+        const data = {lastGroupingKey: lastActivity.data('activity-grouping-key')};
 
         client.get(this.$.data('box-url'), {data}).then(function (response) {
             for (const id in response.activities) {
