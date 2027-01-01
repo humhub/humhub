@@ -164,13 +164,16 @@ abstract class BaseUserSource extends Component implements UserSourceInterface
     public function deleteUser(User $user): bool
     {
         $user->status = User::STATUS_DEACTIVATED;
-        return $user->save();
+
+        // Must also work for users with attributes which are not valid anymore
+        return $user->save(false);
     }
 
     public function enableUser(User $user): bool
     {
         $user->status = User::STATUS_ENABLED;
-        return $user->save();
+
+        return $user->save(false);
     }
 
     /**

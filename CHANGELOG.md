@@ -3,9 +3,12 @@ HumHub Changelog
 
 1.19.7 (Unreleased)
 -------------------
+- Fix #9045: The list of users who like a content or comment, and the names in its tooltip, no longer show users the viewer may not see (e.g. a hidden profile or a disabled account); their likes are still counted
+- Fix #9046: OEmbed requests only use HTTP and HTTPS and follow at most 5 redirects, also when no proxy is configured
 - Fix #9024: Status messages shown after a redirect are now escaped for the inline script they are output in
 - Fix #8973: Docker images were not built for a release whose target is a commit instead of a branch; the notification now sends the branch that contains the tag
 - Fix #8981: Update from 1.17 or older: the colors of a custom LESS theme were reset to the defaults and its folder was not renamed to `.bs3.old`
+- Fix #9053: A confirmed e-mail address was reported as changed but not saved if another attribute of the user was not valid anymore
 - Fix #8697: A request that changed nothing in the session overwrote what a parallel request stored in it (e.g. the user name of the two-step login)
 - Fix #8987: Text profile fields with a Link Prefix now generate working links, including `tel:` links for phone numbers
 - Fix: Flaky profile and banner image upload acceptance tests waited a fixed time for the uploaded image instead of until it appeared
@@ -16,7 +19,10 @@ HumHub Changelog
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
-- Fix #9053: A confirmed e-mail address was reported as changed but not saved if another attribute of the user was not valid anymore
+- Fix #9049: Users with attributes which are not valid anymore could not be disabled or enabled
+- Fix #9048: Content search and filters failed when content of a removed module still existed
+- Fix #9047: Activity box skipped activities while scrolling when activities were grouped
+- Fix #9050: LDAP sync disabled users when the LDAP search was not completed, e.g. because of a missing base DN or a size limit of the server
 
 1.19.6 (December 17, 2026)
 --------------------------
