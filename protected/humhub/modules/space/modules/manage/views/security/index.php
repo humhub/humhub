@@ -49,13 +49,3 @@ use humhub\widgets\form\ActiveForm;
         <?php ActiveForm::end(); ?>
     </div>
 </div>
-
-<script <?= Html::nonce() ?>>
-    $('#space-visibility').on('change', function () {
-        if (this.value == 0) {
-            $('#space-join_policy, #space-default_content_visibility').val('0').prop('disabled', true);
-        } else {
-            $('#space-join_policy, #space-default_content_visibility').val('0').prop('disabled', false);
-        }
-    });
-</script>
