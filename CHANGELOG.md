@@ -15,7 +15,7 @@ HumHub Changelog
 - Fix #9009: The `alt` text of user and Space images, file previews and the logo was HTML-encoded twice (e.g. `&amp;amp;` for `&`)
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
-- Fix #9043: Activity box skipped activities while scrolling when activities were grouped
+- Fix #9047: Activity box skipped activities while scrolling when activities were grouped
 
 1.19.6 (December 17, 2026)
 --------------------------
