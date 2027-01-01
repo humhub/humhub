@@ -19,7 +19,7 @@ use humhub\widgets\form\ActiveForm;
 <?php $form = ActiveForm::begin(['acknowledge' => true]) ?>
 
 <?php if ($model->isAttributeRequired('currentPassword')): ?>
-    <?= $form->field($model, 'currentPassword')->passwordInput(['maxlength' => 45, 'autocomplete' => 'new-password']) ?>
+    <?= $form->field($model, 'currentPassword')->passwordInput(['autocomplete' => 'new-password']) ?>
 <?php endif ?>
 
 <?= $form->field($model, 'newEmail')->input('email', ['maxlength' => 150, 'autocomplete' => 'email']) ?>

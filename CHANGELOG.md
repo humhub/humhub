@@ -16,6 +16,7 @@ HumHub Changelog
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
+- Fix #0000: Passwords longer than 45 characters were silently cut in the forms to change the password, and the user could not sign in with them afterwards
 
 1.19.6 (December 17, 2026)
 --------------------------
