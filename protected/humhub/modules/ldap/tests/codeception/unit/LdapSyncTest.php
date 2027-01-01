@@ -3,6 +3,7 @@
 namespace tests\codeception\unit;
 
 use humhub\modules\ldap\authclient\LdapAuth;
+use humhub\modules\ldap\connection\LdapClient;
 use humhub\modules\ldap\connection\LdapConnectionConfig;
 use humhub\modules\ldap\connection\LdapConnectionRegistry;
 use humhub\modules\ldap\Module;
@@ -13,6 +14,7 @@ use humhub\modules\user\models\User;
 use humhub\modules\user\source\UserSourceCollection;
 use tests\codeception\_support\HumHubDbTestCase;
 use Yii;
+use yii\log\Logger;
 
 /**
  * Integration tests for the LDAP user-sync feature ({@see LdapUserSource::syncUsers()}).
@@ -178,6 +180,62 @@ class LdapSyncTest extends HumHubDbTestCase
     }
 
     // ---------------------------------------------------------------------------
+    // Sync keeps the user statuses when the LDAP search was not completed
+    // ---------------------------------------------------------------------------
+
+    public function testSyncKeepsUsersEnabledWhenBaseDnIsMissing(): void
+    {
+        foreach ([0, 1, 1000] as $pageSize) {
+            $this->syncAllUsers();
+
+            $this->ldapConfig->pageSize = $pageSize;
+            $this->ldapConfig->baseDn = 'ou=missing,' . $this->ldapConfig->baseDn;
+            $this->installConnection();
+
+            $this->assertSyncKeepsStatuses('No such object (32)');
+        }
+    }
+
+    public function testSyncKeepsUsersEnabledWhenSizeLimitIsExceeded(): void
+    {
+        foreach ([0, 1, 1000] as $pageSize) {
+            $this->syncAllUsers();
+
+            $this->ldapConfig->pageSize = $pageSize;
+            $this->installConnection();
+            // The server stops each search after one entry and returns "Size limit exceeded"
+            $this->installLdapClient(new class extends LdapClient {
+                public function search(string $dn, string $filter, array $attributes, bool $onlyAttributes = false, int $size = 0, int $time = 0, int $deref = LDAP_DEREF_NEVER, ?array $controls = null): mixed
+                {
+                    return parent::search($dn, $filter, $attributes, $onlyAttributes, 1, $time, $deref, $controls);
+                }
+            });
+
+            $this->assertSyncKeepsStatuses('Size limit exceeded (4)');
+        }
+    }
+
+    public function testSyncKeepsUsersEnabledWhenOnlyTheFirstPageFails(): void
+    {
+        $this->syncAllUsers();
+
+        $this->ldapConfig->pageSize = 1;
+        $this->installConnection();
+        $client = new class extends LdapClient {
+            public int $pages = 0;
+
+            public function errNo(): ?int
+            {
+                return ++$this->pages === 1 ? 4 : parent::errNo();
+            }
+        };
+        $this->installLdapClient($client);
+
+        $this->assertSyncKeepsStatuses('Size limit exceeded (4)');
+        $this->assertGreaterThan(1, $client->pages);
+    }
+
+    // ---------------------------------------------------------------------------
     // Sync re-enables previously disabled users that returned to LDAP
     // ---------------------------------------------------------------------------
 
@@ -221,6 +279,47 @@ class LdapSyncTest extends HumHubDbTestCase
     // ---------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------
+
+    /**
+     * Syncs with a complete search, so that all LDAP users exist and are enabled.
+     */
+    private function syncAllUsers(): void
+    {
+        $this->ldapConfig = $this->createTestConfig(true);
+        $this->installConnection();
+        $this->ldapUserSource->syncUsers();
+
+        $this->assertGreaterThanOrEqual(2, $this->countEnabledLdapUsers());
+    }
+
+    private function installLdapClient(LdapClient $client): void
+    {
+        $connection = $this->ldapUserSource->getLdapService()->connection;
+        $connection->setLdapConnection($client);
+        $connection->connect();
+    }
+
+    private function assertSyncKeepsStatuses(string $expectedError): void
+    {
+        $enabledCount = $this->countEnabledLdapUsers();
+
+        self::logInitialize();
+        self::logFlush();
+        $this->ldapUserSource->syncUsers();
+
+        $this->assertSame($enabledCount, $this->countEnabledLdapUsers());
+        self::assertLogCount(
+            1,
+            'LDAP user search was not completed successfully, no users were enabled or disabled: ' . $expectedError,
+            Logger::LEVEL_ERROR,
+            ['ldap'],
+        );
+    }
+
+    private function countEnabledLdapUsers(): int
+    {
+        return (int) User::find()->where(['user_source' => 'ldap', 'status' => User::STATUS_ENABLED])->count();
+    }
 
     private function countLdapUsers(): int
     {
