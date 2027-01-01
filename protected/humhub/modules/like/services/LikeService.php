@@ -205,9 +205,13 @@ class LikeService
         return $this->_count;
     }
 
+    /**
+     * Returns the users who liked the target, limited to the users the current user may see,
+     * e.g. without hidden profiles or disabled accounts.
+     */
     public function getUserQuery(): ActiveQueryUser
     {
-        $query = User::find();
+        $query = User::find()->visible();
         $query->leftJoin('like', 'like.created_by=user.id');
         $this->addScopeQueryCondition($query);
         $query->orderBy('like.created_at DESC');
@@ -222,9 +226,13 @@ class LikeService
                 ->limit($maxUser)
                 ->all();
 
-            if (count($otherUsers) === 0) {
+            // Likes of users the current user may not see are only counted, not named
+            $shownLikeCount = count($otherUsers) + ($this->hasLiked() ? 1 : 0);
+            $moreLikeCount = max(0, $this->getCount() - $shownLikeCount);
+
+            if ($moreLikeCount === 0 && count($otherUsers) === 0) {
                 $this->_titleText = $this->hasLiked() ? Yii::t('LikeModule.base', 'You like this.') : '';
-            } elseif (count($otherUsers) === 1 && !$this->hasLiked()) {
+            } elseif ($moreLikeCount === 0 && count($otherUsers) === 1 && !$this->hasLiked()) {
                 $this->_titleText = Yii::t(
                     'LikeModule.base',
                     '{displayName} likes this.',
@@ -235,13 +243,10 @@ class LikeService
                 foreach ($otherUsers as $user) {
                     $title .= $user->displayName . "\n";
                 }
-                $shownLikeCount = count($otherUsers) + ($this->hasLiked() ? 1 : 0);
-                if ($this->getCount() > $shownLikeCount) {
-                    $title .= Yii::t(
-                        'LikeModule.base',
-                        'and {count} more like this.',
-                        ['{count}' => $this->getCount() - $shownLikeCount],
-                    );
+                if ($moreLikeCount > 0) {
+                    $title .= $title === ''
+                        ? Yii::t('LikeModule.base', '{n,plural,=1{# user likes this.} other{# users like this.}}', ['n' => $moreLikeCount])
+                        : Yii::t('LikeModule.base', 'and {count} more like this.', ['{count}' => $moreLikeCount]);
                 }
                 $this->_titleText = $title;
             }
