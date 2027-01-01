@@ -169,11 +169,12 @@ class SearchFilters extends DirectoryFilters
 
     protected function getSpacesFromRequest(): array
     {
-        $spaces = Yii::$app->request->get('space');
+        // The form submits the filter as `contentContainer`, `space` is kept for existing links
+        $spaces = Yii::$app->request->get('contentContainer') ?: Yii::$app->request->get('space');
         if (!is_array($spaces) || empty($spaces)) {
             return [];
         }
 
-        return Space::find()->where(['IN', 'guid', $spaces])->all();
+        return Space::find()->visible()->andWhere(['IN', 'space.guid', $spaces])->all();
     }
 }
