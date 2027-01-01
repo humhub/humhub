@@ -552,14 +552,14 @@ class StreamQuery extends Model
          * Setup Sorting
          */
         if ($this->sort == Stream::SORT_UPDATED_AT) {
-            $this->_query->orderBy('content.stream_sort_date DESC');
+            $this->_query->orderBy('content.stream_sort_date DESC,content.id DESC');
             if (!empty($this->from)) {
                 $this->_query->andWhere(
                     ['or',
                         "content.stream_sort_date < (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)",
                         ['and',
                             "content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:from)",
-                            "content.id > :from",
+                            "content.id < :from",
                         ],
                     ],
                     [':from' => $this->from],
@@ -570,7 +570,7 @@ class StreamQuery extends Model
                         "content.stream_sort_date > (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)",
                         ['and',
                             "content.stream_sort_date = (SELECT stream_sort_date FROM content wd WHERE wd.id=:to)",
-                            "content.id < :to",
+                            "content.id > :to",
                         ],
                     ],
                     [':to' => $this->to],
