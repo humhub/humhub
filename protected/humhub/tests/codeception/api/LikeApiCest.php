@@ -10,7 +10,9 @@ namespace humhub\tests\codeception\api;
 
 use ApiTester;
 use humhub\models\RecordMap;
+use humhub\modules\like\models\Like;
 use humhub\modules\post\models\Post;
+use humhub\modules\user\models\User;
 use PHPUnit\Framework\Assert;
 use Yii;
 
@@ -195,6 +197,32 @@ class LikeApiCest
         $I->sendGet("like/$recordId/users?pageSize=9999");
         $I->seeResponseCodeIs(200);
         Assert::assertLessThanOrEqual(100, (int)$I->grabDataFromResponseByJsonPath('$.pageSize')[0]);
+    }
+
+    public function testUserListHidesUsersWithHiddenProfile(ApiTester $I): void
+    {
+        $I->wantTo('see only users I may see in the list of users who liked a record');
+
+        $post = Post::findOne(['id' => 10]);
+        $recordId = RecordMap::getId($post);
+        foreach ([3, 4] as $userId) {
+            Yii::$app->db->createCommand()->insert(Like::tableName(), [
+                'content_id' => $post->content->id,
+                'content_addon_record_id' => null,
+                'created_at' => date('Y-m-d H:i:s'),
+                'created_by' => $userId,
+            ])->execute();
+        }
+        User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['id' => 3]);
+
+        $I->amLoggedInAs(2);
+        $I->sendGet("like/$recordId/users");
+        $I->seeResponseCodeIs(200);
+        Assert::assertSame([4], $I->grabDataFromResponseByJsonPath('$.results[*].id'));
+
+        // The like of the hidden user is still counted
+        $I->sendGet("like/$recordId");
+        $I->seeResponseContainsJson(['total' => 2]);
     }
 
     public function testLikingUnviewableContentIsRejected(ApiTester $I): void

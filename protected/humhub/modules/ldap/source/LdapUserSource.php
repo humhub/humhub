@@ -422,7 +422,10 @@ class LdapUserSource extends BaseUserSource
 
             $ids = [];
 
-            foreach ($service->getAllUserEntries() as $entry) {
+            $entries = $service->getAllUserEntries();
+            $searchError = $service->getUserSearchError();
+
+            foreach ($entries as $entry) {
                 $dn = $entry['dn'] ?? '?';
 
                 // Single AuthClient instance, attributes overwritten per
@@ -458,6 +461,15 @@ class LdapUserSource extends BaseUserSource
                 }
             }
 
+            if ($searchError !== null) {
+                // Users missing in an incomplete list may still exist in LDAP
+                Yii::error(
+                    'LDAP user search was not completed successfully, no users were enabled or disabled: ' . $searchError,
+                    'ldap',
+                );
+                return;
+            }
+
             $this->syncUserStatuses($ids);
         } catch (Exception $ex) {
             Yii::error('An error occurred while LDAP user sync: ' . $ex->getMessage(), 'ldap');
@@ -486,17 +498,23 @@ class LdapUserSource extends BaseUserSource
             $foundInLdap = $ldapId !== null && in_array($ldapId, $ldapIds, true);
 
             if ($foundInLdap && $user->status === User::STATUS_DEACTIVATED) {
-                $this->enableUser($user);
-                Yii::info(
-                    'Enabled user: ' . $user->username . ' (' . $user->id . ') - Found in LDAP!',
-                    'ldap',
-                );
+                if ($this->enableUser($user)) {
+                    Yii::info(
+                        'Enabled user: ' . $user->username . ' (' . $user->id . ') - Found in LDAP!',
+                        'ldap',
+                    );
+                } else {
+                    Yii::error('Could not enable user: ' . $user->username . ' (' . $user->id . ')', 'ldap');
+                }
             } elseif (!$foundInLdap && $user->status === User::STATUS_ENABLED) {
-                $this->deleteUser($user);
-                Yii::warning(
-                    'Disabled user: ' . $user->username . ' (' . $user->id . ') - Not found in LDAP!',
-                    'ldap',
-                );
+                if ($this->deleteUser($user)) {
+                    Yii::warning(
+                        'Disabled user: ' . $user->username . ' (' . $user->id . ') - Not found in LDAP!',
+                        'ldap',
+                    );
+                } else {
+                    Yii::error('Could not disable user: ' . $user->username . ' (' . $user->id . ')', 'ldap');
+                }
             }
         }
     }
