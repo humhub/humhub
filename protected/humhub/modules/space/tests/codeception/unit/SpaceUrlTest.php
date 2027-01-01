@@ -78,4 +78,21 @@ class SpaceUrlTest extends HumHubDbTestCase
 
         return $result === false ? null : $result[1]['cguid'];
     }
+
+    public function testHomepageKeepsItsRouteWhenTheUrlIsChanged()
+    {
+        $this->becomeUser('Admin');
+        $space = Space::findOne(['id' => 1]);
+        $space->updateAttributes(['url' => 'wiki']);
+
+        $settings = $space->getAdvancedSettings();
+        $settings->url = 'docs';
+        $settings->defaultStreamSort = 'c';
+        $settings->indexUrl = '/s/wiki/wiki/page/view?id=1';
+        $settings->indexGuestUrl = '/index.php/s/wiki';
+        $this->assertTrue($settings->save());
+
+        $this->assertEquals('/s/docs/wiki/page/view?id=1', $space->getSettings()->get('indexUrl'));
+        $this->assertEquals('/index.php/s/docs', $space->getSettings()->get('indexGuestUrl'));
+    }
 }

@@ -169,28 +169,17 @@ class AdvancedSettings extends Model
 
         $this->space->url = $this->url;
 
-        if ($this->space->isAttributeChanged('url')) {
-            if ($this->indexUrl && $oldUrl = $this->space->getOldAttribute('url')) {
-                $this->indexUrl = str_replace(
-                    $oldUrl,
-                    $this->space->url,
-                    $this->indexUrl,
-                );
-            }
-            if ($this->indexGuestUrl && $oldUrl = $this->space->getOldAttribute('url')) {
-                $this->indexGuestUrl = str_replace(
-                    $oldUrl,
-                    $this->space->url,
-                    $this->indexGuestUrl,
-                );
-            }
-        }
+        $oldUrl = $this->space->isAttributeChanged('url') ? (string)$this->space->getOldAttribute('url') : '';
 
         if (Yii::$app->user->can(ManageSpaces::class)) {
             $this->space->sort_order = $this->sortOrder;
         }
 
         $this->space->save();
+
+        // After saving, because a Space without a URL gets a new one
+        $this->indexUrl = $this->replaceSpaceUrl($this->indexUrl, $oldUrl);
+        $this->indexGuestUrl = $this->replaceSpaceUrl($this->indexGuestUrl, $oldUrl);
 
         if (!empty($this->indexUrl)) {
             $settings->set('indexUrl', $this->indexUrl);
@@ -213,5 +202,27 @@ class AdvancedSettings extends Model
         $settings->set('topicSidebarSortOrder', (int)$this->topicSidebarSortOrder);
 
         return true;
+    }
+
+    /**
+     * Replaces the URL name of the Space in a homepage URL, e.g. `/s/old-name/wiki/page/view?id=1`
+     *
+     * Other parts of the URL can contain the same text, e.g. the module id, and must not be changed.
+     */
+    private function replaceSpaceUrl(?string $indexUrl, string $oldUrl): ?string
+    {
+        if (empty($indexUrl) || $oldUrl === '') {
+            return $indexUrl;
+        }
+
+        // A Space without a URL name is identified by its GUID
+        $newUrl = is_string($this->space->url) && $this->space->url !== '' ? $this->space->url : $this->space->guid;
+
+        return preg_replace_callback(
+            '~/s/' . preg_quote($oldUrl, '~') . '(?=[/?#]|$)~',
+            fn() => '/s/' . $newUrl,
+            $indexUrl,
+            1,
+        );
     }
 }
