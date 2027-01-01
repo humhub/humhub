@@ -127,6 +127,24 @@ class UserSourceServiceTest extends HumHubDbTestCase
     }
 
     // ---------------------------------------------------------------------------
+    // deleteUser / enableUser
+    // ---------------------------------------------------------------------------
+
+    public function testDisableAndEnableUserWithInvalidAttributes(): void
+    {
+        // E.g. a language which was removed from the allowed languages later
+        User::updateAll(['language' => 'xx'], ['id' => 2]);
+        $user = User::findOne(['id' => 2]);
+        $this->assertFalse($user->validate());
+
+        $this->assertTrue(UserSourceService::getForUser($user)->deleteUser());
+        $this->assertSame(User::STATUS_DEACTIVATED, User::findOne(['id' => 2])->status);
+
+        $this->assertTrue(UserSourceService::getForUser($user)->getUserSource()->enableUser($user));
+        $this->assertSame(User::STATUS_ENABLED, User::findOne(['id' => 2])->status);
+    }
+
+    // ---------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------
 
