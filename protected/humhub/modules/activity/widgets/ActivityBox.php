@@ -43,6 +43,7 @@ class ActivityBox extends Widget
         return Html::tag('div', $entry, [
             'class' => 'activity-entry',
             'data-activity-id' => $activity->id,
+            'data-activity-grouping-key' => $activity->grouping_key,
         ]);
     }
 
