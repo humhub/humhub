@@ -15,6 +15,7 @@ HumHub Changelog
 - Fix #9009: The `alt` text of user and Space images, file previews and the logo was HTML-encoded twice (e.g. `&amp;amp;` for `&`)
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
+- Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
 - Fix #9050: LDAP sync disabled users when the LDAP search was not completed, e.g. because of a missing base DN or a size limit of the server
 
 1.19.6 (December 17, 2026)
