@@ -2,6 +2,7 @@
 
 namespace humhub\modules\ldap\services;
 
+use humhub\modules\ldap\connection\LdapClient;
 use humhub\modules\ldap\connection\LdapConnectionConfig;
 use humhub\modules\ldap\helpers\LdapHelper;
 use humhub\modules\ldap\Module;
@@ -20,6 +21,8 @@ use Yii;
 class LdapService
 {
     public Connection $connection;
+
+    private ?string $userSearchError = null;
 
     public function __construct(public readonly LdapConnectionConfig $config)
     {
@@ -43,7 +46,7 @@ class LdapService
                     ? LDAP_OPT_X_TLS_NEVER
                     : LDAP_OPT_X_TLS_DEMAND,
             ],
-        ]);
+        ], new LdapClient());
         $this->connection->connect();
     }
 
@@ -87,6 +90,8 @@ class LdapService
      * Returns all LDAP user entries (cleaned, without DN suppression).
      * Caller is responsible for normalisation into HumHub user attribute maps.
      *
+     * The list can be empty or incomplete, see {@see getUserSearchError()}.
+     *
      * @return array<array{dn: string, ...}> raw entries, one per user
      */
     public function getAllUserEntries(): array
@@ -96,8 +101,16 @@ class LdapService
             ->rawFilter(LdapHelper::normalizeFilter($this->config->userFilter))
             ->select($this->getQueriedAttributes());
 
+        $ldap = $this->connection->getLdapConnection();
+        if ($ldap instanceof LdapClient) {
+            $ldap->resetSearchError();
+        }
+
+        $entities = $this->fetchAll($query);
+        $this->userSearchError = $ldap instanceof LdapClient ? $ldap->getSearchError() : null;
+
         $entries = [];
-        foreach ($this->fetchAll($query) as $entity) {
+        foreach ($entities as $entity) {
             $dn = strtolower((string)$entity['dn']);
             foreach ($this->config->ignoredDNs as $ignoredDN) {
                 if (!empty($ignoredDN) && str_starts_with($dn, strtolower($ignoredDN))) {
@@ -109,6 +122,17 @@ class LdapService
         }
 
         return $entries;
+    }
+
+    /**
+     * Returns the error of the last {@see getAllUserEntries()} call if its search was not completed
+     * successfully on every page, e.g. because of a missing base DN or a size limit of the server.
+     *
+     * @since 1.19.7
+     */
+    public function getUserSearchError(): ?string
+    {
+        return $this->userSearchError;
     }
 
     public function getEntry(string $dn, ?array $attributes = null): ?array
