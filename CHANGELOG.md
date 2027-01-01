@@ -16,7 +16,7 @@ HumHub Changelog
 - Fix #9010: Disabling a module failed when a content container record pointed to a deleted user or space
 - Fix #9040: Stream sorted by last update skipped content with the same sort date when loading more entries
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
-- Fix #0000: A confirmed e-mail address was reported as changed but not saved if another attribute of the user was not valid anymore
+- Fix #9053: A confirmed e-mail address was reported as changed but not saved if another attribute of the user was not valid anymore
 
 1.19.6 (December 17, 2026)
 --------------------------
