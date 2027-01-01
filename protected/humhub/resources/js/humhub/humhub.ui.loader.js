@@ -68,6 +68,16 @@ humhub.module('ui.loader', function (module, require, $) {
 
     var reset = function (node) {
         var $node = (node instanceof $) ? node : $(node);
+
+        // The loader of a submit button is set with a delay, do not set it after the button has been reset
+        $node.each(function () {
+            var timeout = $(this).data('loaderTimeout');
+            if (timeout) {
+                clearTimeout(timeout);
+                $(this).removeData('loaderTimeout').removeClass('disabled');
+            }
+        });
+
         var $loader = $node.find(LOADER_SELECTOR).length;
         if (!$loader) {
             return;
@@ -177,10 +187,12 @@ humhub.module('ui.loader', function (module, require, $) {
 
         // Somehow the form submission is disturbed sometimes if we do not set a timeout.
         if ($node.is('[type="submit"]')) {
-            setTimeout(function () {
+            clearTimeout($node.data('loaderTimeout'));
+            $node.data('loaderTimeout', setTimeout(function () {
+                $node.removeData('loaderTimeout');
                 $node.data('htmlOld', $node.html());
                 $node.html($loader);
-            }, 10);
+            }, 10));
         } else {
             $node.data('htmlOld', $node.html());
             $node.html($loader);

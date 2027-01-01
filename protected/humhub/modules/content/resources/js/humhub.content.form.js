@@ -112,6 +112,7 @@ humhub.module('content.form', function (module, require, $) {
                 that.handleError(response);
             }
         }).catch(function (e) {
+            that.$.find('.nav-pills, .fileinput-button').show();
             module.log.error(e, true);
         }).finally(function () {
             evt.finish();
