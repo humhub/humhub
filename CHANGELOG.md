@@ -14,6 +14,7 @@ HumHub Changelog
 - Fix #9054: Changing the visibility of a Space between the two public options still reset its join policy and default content visibility
 - Fix: Flaky profile and banner image upload acceptance tests waited a fixed time for the uploaded image instead of until it appeared
 - Fix #8992: No image preview for photos with a padded ICC profile (e.g. Samsung Galaxy) with libpng 1.6.47 or later; with Imagick before 3.8.1 their upload failed
+- Fix #9061: A stream entry which could not be rendered ended the stream, so older entries were not loaded
 - Fix #9003: "Duplicate entry" error when two processes mapped the same record in `record_map` at the same time
 - Fix #9007: User and Space list modals now display 10 items per page by default
 - Fix #9009: The `alt` text of user and Space images, file previews and the logo was HTML-encoded twice (e.g. `&amp;amp;` for `&`)

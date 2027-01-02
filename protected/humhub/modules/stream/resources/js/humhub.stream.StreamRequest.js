@@ -158,7 +158,9 @@ humhub.module('stream.StreamRequest', function (module, require, $) {
     };
 
     StreamRequest.prototype.isLastEntryResponse = function () {
-        return !this.isSingleEntryRequest() && !this.isUpdateRequest() && object.isEmpty(this.response.content);
+        // A response without any content is not the last one if all of its entries were skipped by the server
+        return !this.isSingleEntryRequest() && !this.isUpdateRequest() && object.isEmpty(this.response.content)
+            && this.response.isLast !== false;
     };
 
     StreamRequest.prototype.getResultHtml = function () {

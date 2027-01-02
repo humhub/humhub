@@ -37,6 +37,11 @@ class StreamResponse
     private $lastContentId;
 
     /**
+     * @var int number of contents which were fetched but could not be rendered
+     */
+    private int $skippedCount = 0;
+
+    /**
      * @var string
      */
     public $error;
@@ -97,6 +102,18 @@ class StreamResponse
 
 
     /**
+     * Registers a fetched content which is not part of the response, e.g. because its rendering failed.
+     * Without this, the response would be mistaken for the last one and the stream would continue with the wrong content.
+     *
+     * @since 1.19.7
+     */
+    public function skipEntry(int $contentId): void
+    {
+        $this->skippedCount++;
+        $this->lastContentId = $contentId;
+    }
+
+    /**
      * Returns the stream response array.
      * @return array
      * @throws Exception
@@ -106,7 +123,7 @@ class StreamResponse
         $this->result['content'] = $this->entries;
         $this->result['contentOrder'] = $this->entryOrder;
         $this->result['lastContentId'] = $this->lastContentId;
-        $this->isLast(count($this->entries) < $this->streamQuery->limit);
+        $this->isLast(count($this->entries) + $this->skippedCount < $this->streamQuery->limit);
 
         if ($this->streamQuery instanceof StreamSuppressQuery && !$this->streamQuery->isSingleContentQuery()) {
             $this->result['contentSuppressions'] = $this->streamQuery->getSuppressions();
