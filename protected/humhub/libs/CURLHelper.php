@@ -17,10 +17,8 @@ class CURLHelper
 {
     /**
      * Returns CURL Default Options
-     *
-     * @return array
      */
-    public static function getOptions()
+    public static function getOptions(): array
     {
         $options = [
             CURLOPT_SSL_VERIFYPEER => (Yii::$app->params['curl']['validateSsl']) ? true : false,

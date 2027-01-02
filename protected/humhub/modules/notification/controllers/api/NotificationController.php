@@ -102,7 +102,7 @@ class NotificationController extends BaseController
      * notifications - ids of other users' notifications are ignored -, with `categories[]` those
      * of the given categories (same semantics as in {@see actionIndex()}), without both every one.
      */
-    public function actionMarkAsSeen()
+    public function actionMarkAsSeen(): array
     {
         $user = Yii::$app->user->getIdentity();
         $ids = Yii::$app->request->post('ids');

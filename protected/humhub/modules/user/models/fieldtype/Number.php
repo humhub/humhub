@@ -89,9 +89,8 @@ class Number extends BaseType
      * Returns the Field Rules, to validate users input
      *
      * @param type $rules
-     * @return type
      */
-    public function getFieldRules($rules = [])
+    public function getFieldRules($rules = []): array
     {
 
         $rules[] = [$this->profileField->internal_name, 'integer'];

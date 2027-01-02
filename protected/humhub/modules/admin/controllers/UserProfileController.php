@@ -43,7 +43,7 @@ class UserProfileController extends Controller
     /**
      * @inheritdoc
      */
-    protected function getAccessRules()
+    protected function getAccessRules(): array
     {
         return [
             ['permissions' => ManageUsers::class],

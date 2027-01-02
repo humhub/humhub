@@ -31,7 +31,7 @@ class ModuleEnabled extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['module_id'], 'required'],
@@ -42,7 +42,7 @@ class ModuleEnabled extends \yii\db\ActiveRecord
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'module_id' => 'Module ID',

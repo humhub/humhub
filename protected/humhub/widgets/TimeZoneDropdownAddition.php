@@ -32,7 +32,7 @@ class TimeZoneDropdownAddition extends JsInputWidget
      * @var array cached timeZone item array
      * @see TimezoneHelper::generateList()
      */
-    private $timeZoneItems;
+    private ?array $timeZoneItems = null;
 
     /**
      * @inheritdoc

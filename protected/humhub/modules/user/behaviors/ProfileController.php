@@ -36,7 +36,7 @@ class ProfileController extends Behavior
     /**
      * @inheritdoc
      */
-    public function events()
+    public function events(): array
     {
         return [
             Controller::EVENT_BEFORE_ACTION => 'beforeAction',

@@ -26,7 +26,7 @@ class UseCaseForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['useCase'], 'required'],
@@ -36,7 +36,7 @@ class UseCaseForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'useCase' => Yii::t('InstallerModule.base', 'I want to use HumHub for:'),

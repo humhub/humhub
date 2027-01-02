@@ -19,7 +19,7 @@ class OEmbedProviderForm extends Model
     /**
      * Declares the validation rules.
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['name', 'pattern', 'endpoint'], 'string'],
@@ -37,7 +37,7 @@ class OEmbedProviderForm extends Model
      * If not declared here, an attribute would have a label that is
      * the same as its name with the first letter in upper case.
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'name' => Yii::t('AdminModule.settings', 'Provider Name'),

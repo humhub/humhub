@@ -52,7 +52,7 @@ class Licence extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['licenceKey', 'safe'],
@@ -63,7 +63,7 @@ class Licence extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'licenceKey' => Yii::t('MarketplaceModule.base', 'License key'),

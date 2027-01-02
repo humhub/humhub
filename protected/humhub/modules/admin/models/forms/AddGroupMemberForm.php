@@ -36,7 +36,7 @@ class AddGroupMemberForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['userGuids', 'groupId'], 'required'],
@@ -46,7 +46,7 @@ class AddGroupMemberForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'userGuids' => 'Add Members',

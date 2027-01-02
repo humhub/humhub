@@ -35,7 +35,7 @@ class ContentContainerPermission extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['permission_id', 'contentcontainer_id', 'group_id', 'module_id'], 'required'],

@@ -97,10 +97,9 @@ class TimezoneHelper
      * @staticvar array $regions
      * @param bool $includeUTC whether or not to include UTC timeZone
      * @param bool $withOffset whether or not to add offset information
-     * @return array
      * @throws \Exception
      */
-    public static function generateList($includeUTC = false, $withOffset = true)
+    public static function generateList($includeUTC = false, $withOffset = true): array
     {
         $regions = [
             DateTimeZone::AFRICA,

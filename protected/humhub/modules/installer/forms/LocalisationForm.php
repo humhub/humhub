@@ -34,7 +34,7 @@ class LocalisationForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['language'], $this->hasLanguages() ? 'required' : 'safe'],
@@ -47,7 +47,7 @@ class LocalisationForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'language' => Yii::t('InstallerModule.base', 'Default Language'),

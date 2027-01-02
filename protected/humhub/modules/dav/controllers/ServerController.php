@@ -44,7 +44,7 @@ class ServerController extends Controller
     /**
      * @inheritdoc
      */
-    public function behaviors()
+    public function behaviors(): array
     {
         return [
             // Runs once the user is known, see beforeAction().

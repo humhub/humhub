@@ -63,7 +63,7 @@ class DatabaseForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['hostname', 'username', 'database'], 'required'],
@@ -102,7 +102,7 @@ class DatabaseForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'hostname' => Yii::t('InstallerModule.base', 'Hostname'),
@@ -117,7 +117,7 @@ class DatabaseForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeHints()
+    public function attributeHints(): array
     {
         return [
             'hostname' => Yii::t(

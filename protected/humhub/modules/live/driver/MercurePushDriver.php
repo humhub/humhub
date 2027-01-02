@@ -147,7 +147,7 @@ class MercurePushDriver extends BaseDriver
     /**
      * @inheritdoc
      */
-    public function getJsConfig()
+    public function getJsConfig(): array
     {
         Yii::$app->view->registerAssetBundle(LiveMercureAsset::class);
 

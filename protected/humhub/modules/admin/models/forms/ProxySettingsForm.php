@@ -33,7 +33,7 @@ class ProxySettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['enabled', 'server', 'user', 'password', 'noproxy'], 'string', 'max' => 255],
@@ -44,7 +44,7 @@ class ProxySettingsForm extends Model
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'enabled' => Yii::t('AdminModule.settings', 'Enabled'),
