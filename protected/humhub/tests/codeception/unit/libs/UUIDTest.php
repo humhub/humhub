@@ -37,10 +37,6 @@ class UUIDTest extends HumHubDbTestCase
 
     private static object $toString;
 
-    /**
-     * @noinspection PhpHierarchyChecksInspection
-     * @noinspection PhpUndefinedClassInspection
-     */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -54,9 +50,13 @@ class UUIDTest extends HumHubDbTestCase
             }
         };
 
-        class_alias(static::$toString::class, __NAMESPACE__ . '\ToString');
+        static::$stringable = new class implements Stringable {
+            public string $uuid = '';
 
-        static::$stringable = new class extends ToString implements Stringable {
+            public function __toString(): string
+            {
+                return $this->uuid;
+            }
         };
     }
 
