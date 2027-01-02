@@ -23,6 +23,7 @@ HumHub Changelog
 - Fix #9057: The confirmation link in the plain text e-mail did not work for new e-mail addresses with special characters like `+`
 - Fix #9041: Making a Space private marked all its content as updated and changed the order of streams sorted by last update
 - Fix #9049: Users with attributes which are not valid anymore could not be disabled or enabled
+- Fix #9062: Tags of users and Spaces were lost on saving when they differed only in case or accents from an existing tag
 - Fix #9048: Content search and filters failed when content of a removed module still existed
 - Fix #9047: Activity box skipped activities while scrolling when activities were grouped
 - Fix #9063: Changing the URL of a Space broke its homepage setting if the URL name was also part of the page's route, e.g. a module id

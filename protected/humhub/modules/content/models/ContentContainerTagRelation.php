@@ -69,30 +69,30 @@ class ContentContainerTagRelation extends ActiveRecord
 
         $newTags = array_unique($newTags);
 
-        $existingTags = ContentContainerTag::find()
-            ->select(['id', 'name'])
-            ->where(['IN', 'name', $newTags])
-            ->andWhere(['contentcontainer_class' => $contentContainer->contentContainerRecord->class])
-            ->all();
+        $containerClass = $contentContainer->contentContainerRecord->class;
+        $tagIds = [];
 
-        $existingTagsArray = [];
-        /* @var $existingTag ContentContainerTag */
-        foreach ($existingTags as $existingTag) {
-            $existingTagsArray[$existingTag->name] = $existingTag->id;
-        }
+        foreach ($newTags as $newTagName) {
+            // Let the database compare the names, because its collation can ignore the case and accents
+            $tag = ContentContainerTag::findOne(['name' => $newTagName, 'contentcontainer_class' => $containerClass]);
 
-        foreach ($newTags as $updatedTag) {
+            if ($tag === null) {
+                $tag = new ContentContainerTag();
+                $tag->name = $newTagName;
+                $tag->contentcontainer_class = $containerClass;
+                if (!$tag->save()) {
+                    continue;
+                }
+            }
+
+            if (in_array($tag->id, $tagIds)) {
+                continue;
+            }
+            $tagIds[] = $tag->id;
+
             $newTagRelation = new ContentContainerTagRelation();
             $newTagRelation->contentcontainer_id = $contentContainer->contentcontainer_id;
-            if (isset($existingTagsArray[$updatedTag])) {
-                $newTagRelation->tag_id = $existingTagsArray[$updatedTag];
-            } else {
-                $newTag = new ContentContainerTag();
-                $newTag->name = $updatedTag;
-                $newTag->contentcontainer_class = $contentContainer->contentContainerRecord->class;
-                $newTag->save();
-                $newTagRelation->tag_id = $newTag->id;
-            }
+            $newTagRelation->tag_id = $tag->id;
             $newTagRelation->save();
         }
 
