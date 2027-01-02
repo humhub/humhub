@@ -21,6 +21,10 @@ use yii\validators\Validator;
  * Description of ActiveRecord
  *
  * @property FileManager $fileManager
+ * @property string|Expression|null $created_at only if the table has the column
+ * @property int|null $created_by only if the table has the column
+ * @property string|Expression|null $updated_at only if the table has the column
+ * @property int|null $updated_by only if the table has the column
  * @property User $createdBy
  * @property User $updatedBy
  * @author luke

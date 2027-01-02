@@ -201,12 +201,6 @@ trait BootstrapVariationsTrait
         return (string)$this;
     }
 
-    public function setLabel(string $label): static
-    {
-        $this->label = $label;
-        return $this;
-    }
-
     public function visible($isVisible = true): static
     {
         $this->_visible = $isVisible;

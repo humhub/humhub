@@ -436,7 +436,7 @@ class Membership extends ActiveRecord
      * Find and cache Membership by space and user
      *
      * @param Space|int $space
-     * @param User|int $user
+     * @param User|int|null $user the current user if null
      */
     public static function findMembership($space, $user): ?self
     {

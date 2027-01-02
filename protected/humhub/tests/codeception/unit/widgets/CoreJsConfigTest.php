@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace humhub\tests\codeception\unit\widgets;
 
+use humhub\components\View;
 use humhub\modules\file\validators\FileValidator;
 use humhub\widgets\CoreJsConfig;
 use tests\codeception\_support\HumHubDbTestCase;
@@ -33,6 +34,9 @@ class CoreJsConfigTest extends HumHubDbTestCase
      */
     private function jsConfig(): array
     {
-        return (fn() => $this->jsConfig)->call(Yii::$app->view);
+        /** @var View $view */
+        $view = Yii::$app->view;
+
+        return (fn() => $this->jsConfig)->call($view);
     }
 }

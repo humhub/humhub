@@ -41,7 +41,6 @@ class Alert extends \yii\bootstrap5\Alert implements \Stringable
         left as private;
         right as private;
         tooltip as private;
-        setLabel as private;
     }
 
     public bool $useBeginEndMethod = false;
