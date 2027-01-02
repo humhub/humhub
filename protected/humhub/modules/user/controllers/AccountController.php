@@ -405,7 +405,11 @@ class AccountController extends BaseAccountController
         }
 
         $user->email = $email;
-        $user->save();
+        // Other attributes may not be valid anymore (e.g. a too short username), they must not prevent the change
+        if (!$user->validate(['email']) || !$user->save(false)) {
+            throw new HttpException(500, $user->getFirstError('email')
+                ?? Yii::t('base', 'An unexpected error occurred. If this keeps happening, please contact a site administrator.'));
+        }
 
         return $this->render('changeEmailValidate', ['newEmail' => $email]);
     }
