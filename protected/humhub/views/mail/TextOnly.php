@@ -1,6 +1,9 @@
 <?php
 
-use humhub\helpers\MailStyleHelper; ?>
+use humhub\helpers\MailStyleHelper;
+
+/** @var string $message */
+?>
 
 <tr>
     <td align="center" valign="top" class="fix-box">

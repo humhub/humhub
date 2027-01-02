@@ -90,6 +90,7 @@ class SubtitlesController extends Controller
 
         $name = $request->getBodyParam('name');
         $content = $request->getBodyParam('content');
+        $existed = false;
 
         if (!is_string($name) || !self::isSubtitles($name)) {
             $errors = ['name' => [Yii::t('FileModule.base', "A variant of this name can't be written.")]];

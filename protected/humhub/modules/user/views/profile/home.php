@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\content\widgets\WallCreateContentFormContainer;
 use humhub\modules\friendship\widgets\FriendsPanel;
 use humhub\modules\user\models\User;
@@ -9,6 +10,7 @@ use humhub\modules\user\widgets\UserFollower;
 use humhub\modules\user\widgets\UserSpaces;
 use humhub\modules\user\widgets\UserTags;
 
+/** @var View $this */
 /** @var User $user */
 /** @var bool $isSingleContentRequest */
 ?>

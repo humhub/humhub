@@ -307,6 +307,7 @@ class UserController extends Controller
 
         if ($form->submitted('save') && $form->validate()) {
             if (isset($form->models['Password'])) {
+                $password = $form->models['Password'];
                 if (!empty($password->newPassword)) {
                     $password->setPassword($password->newPassword);
                 } elseif ($user->canEditAdminFields()) {

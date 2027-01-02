@@ -6,6 +6,15 @@
  */
 
 use humhub\helpers\MailStyleHelper;
+use humhub\modules\content\interfaces\ContentOwner;
+use humhub\modules\space\models\Space;
+use humhub\modules\user\models\User;
+
+/** @var User $originator */
+/** @var User $receiver */
+/** @var string|ContentOwner $comment */
+/** @var string $date */
+/** @var Space|null $space */
 
 ?>
 <table width="100%" style="background-color:<?= MailStyleHelper::getBackgroundColorSecondary() ?>;border-radius:4px" border="0" cellspacing="0" cellpadding="0" align="left">

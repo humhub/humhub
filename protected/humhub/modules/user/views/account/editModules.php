@@ -1,9 +1,11 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\content\components\ContentContainerModule;
 use humhub\modules\content\widgets\ContainerModule;
 use humhub\modules\user\models\User;
 
+/** @var View $this */
 /** @var User $user */
 /** @var ContentContainerModule[] $modules */
 ?>

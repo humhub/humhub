@@ -20,6 +20,7 @@ use yii\helpers\Url;
 use yii\i18n\Formatter;
 
 /**
+ * @property SettingsManager $settings
  * @property-read InstallationState $installationState
  * @property-read GateManager $gateManager
  * @property-read RateLimiter $rateLimiter

@@ -73,7 +73,7 @@ class UserGroupAccessValidator extends ActionAccessValidator
             return false;
         }
 
-        throw new InvalidArgumentException('Invalid userGroup rule provided for action ' . $this->action);
+        throw new InvalidArgumentException('Invalid userGroup rule provided for action ' . $this->access->action);
     }
 
     /**

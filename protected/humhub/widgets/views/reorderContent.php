@@ -3,11 +3,12 @@
 /**
  * This is a javascript widget view containing the javascript, that adds the sort by drag an drop logic to the defined elements.
  *
- * @uses $containerClassName;
- * @uses $sortableItemClassName;
- * @uses $url;
- * @uses $additionalAjaxParams;
  * @author Sebastian Stumpf
+ *
+ * @var string $containerClassName
+ * @var string $sortableItemClassName
+ * @var string $url
+ * @var array $additionalAjaxParams
  */
 ?>
 

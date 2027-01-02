@@ -1,8 +1,11 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\user\components\MaintenanceModeGate;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\SiteLogo;
+
+/** @var View $this */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Password changed!');
 

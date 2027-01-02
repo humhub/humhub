@@ -103,7 +103,7 @@ class ContentContainerPermissionManager extends PermissionManager
      * Returns the default state stored in DB per container type.
      * This method returns null in case the default state for this permission or group is not stored in DB yet.
      *
-     * @param int $groupId
+     * @param string $groupId
      * @return int|null
      * @since 1.8
      */

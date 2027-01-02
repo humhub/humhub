@@ -15,7 +15,7 @@ use humhub\widgets\Icon;
  *
  * @var string|array $url
  * @var string|null $label e.g. "Back to overview"; "Back" without
- * @var string $class extra classes, e.g. `page-header-back`
+ * @var string|null $class extra classes, e.g. `page-header-back`
  */
 $label ??= Yii::t('base', 'Back');
 ?>

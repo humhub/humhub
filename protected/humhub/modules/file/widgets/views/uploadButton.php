@@ -5,6 +5,7 @@ use humhub\widgets\Icon;
 
 /** @var string $label */
 /** @var string $input */
+/** @var array $options */
 
 ?>
 

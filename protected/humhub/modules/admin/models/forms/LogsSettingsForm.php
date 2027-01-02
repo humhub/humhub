@@ -45,7 +45,7 @@ class LogsSettingsForm extends Model
     public function rules()
     {
         return [
-            ['logsDateLimit', 'in', 'range' => array_keys($this->options)],
+            ['logsDateLimit', 'in', 'range' => array_keys($this->getOptions())],
         ];
     }
 

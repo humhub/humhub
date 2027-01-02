@@ -28,7 +28,7 @@ class PermissionAccessValidator extends ActionAccessValidator
             return $this->verifyPermission($rule[$this->name], $rule);
         }
 
-        throw new InvalidArgumentException('Invalid permission rule provided for action ' . $this->action);
+        throw new InvalidArgumentException('Invalid permission rule provided for action ' . $this->access->action);
     }
 
     /**

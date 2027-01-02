@@ -65,6 +65,12 @@ class Button extends \yii\bootstrap5\Button
             ->sm();
     }
 
+    public function setLabel(string $label): static
+    {
+        $this->label = $label;
+        return $this;
+    }
+
     public function loader(bool|string $loader = true): static
     {
         $this->loader = $loader;

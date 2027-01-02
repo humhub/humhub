@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\admin\assets\AdminSpaceAsset;
 use humhub\modules\admin\models\forms\SpaceSettingsForm;
 use humhub\modules\content\models\Content;
@@ -10,6 +11,7 @@ use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 
+/** @var View $this */
 /** @var SpaceSettingsForm $model */
 /** @var array $joinPolicyOptions */
 /** @var array $visibilityOptions */

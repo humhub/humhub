@@ -1,5 +1,5 @@
 parameters:
-    level: 0
+    level: 1
 
     # lowest supported version, same result on any local PHP version
     phpVersion: 80200
@@ -32,3 +32,8 @@ parameters:
             identifier: class.notFound
             message: '#humhub\\modules\\fcmPush\\Module#'
             path: protected/humhub/libs/SelfTest.php
+        # defined in the _bootstrap.php of Codeception
+        -
+            identifier: constant.notFound
+            message: '#^Constant YII_TEST_ENTRY_URL not found#'
+            path: protected/humhub/tests/codeception/config/functional.php

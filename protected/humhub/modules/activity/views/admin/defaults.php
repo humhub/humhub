@@ -6,12 +6,14 @@
  * @license https://www.humhub.com/licences
  */
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\activity\models\MailSummaryForm;
 use humhub\modules\notification\components\NotificationPrivacy;
 use humhub\widgets\bootstrap\Alert;
 use humhub\widgets\ContentCard;
 
+/** @var View $this */
 /** @var MailSummaryForm $model */
 /** @var NotificationPrivacy $privacy */
 /** @var bool $privacyFixed */

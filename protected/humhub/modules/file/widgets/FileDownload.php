@@ -25,7 +25,9 @@ class FileDownload extends Button
         }
 
         if ($showSize) {
-            $this->text .= static::getFileSizeString($file);
+            $label = $this->encodeLabel ? Html::encode($this->label) : $this->label;
+            $this->label = $label . static::getFileSizeString($file);
+            $this->encodeLabel = false;
         }
 
         $this->link(static::getUrl($file, $download, $scheme));

@@ -1,10 +1,12 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\content\widgets\ContainerTagPicker;
 use humhub\modules\user\models\User;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var User $user */
 ?>
 

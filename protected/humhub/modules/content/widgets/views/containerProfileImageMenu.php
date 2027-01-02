@@ -10,11 +10,11 @@ use humhub\widgets\modal\ModalButton;
 /** @var string $cropUrl */
 /** @var string $deleteUrl */
 /** @var string $hasImage */
-/** @var string $confirmBody */
-/** @var string $dropZone */
-/** @var string $uploadLabel the name of the upload button, e.g. "Upload cover image" */
-/** @var string $editLabel the name of the edit button */
-/** @var string $deleteLabel the name of the delete button */
+/** @var string|null $confirmBody */
+/** @var string|null $dropZone */
+/** @var string|null $uploadLabel the name of the upload button, e.g. "Upload cover image" */
+/** @var string|null $editLabel the name of the edit button */
+/** @var string|null $deleteLabel the name of the delete button */
 
 $dropZone ??= null;
 

@@ -111,6 +111,12 @@ class Badge extends Widget
         ]);
     }
 
+    public function setLabel(string $label): static
+    {
+        $this->label = $label;
+        return $this;
+    }
+
     /**
      * The neutral badge: a fact, or a state that was chosen (Disabled, Sales, Core)
      * @since 1.20

@@ -1,10 +1,12 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\admin\models\forms\StatisticSettingsForm;
 use humhub\widgets\form\CodeMirrorInputWidget;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var StatisticSettingsForm $model */
 
 ?>

@@ -1,8 +1,10 @@
 <?php
 
 use humhub\compat\HForm;
+use humhub\components\View;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var HForm $hForm */
 ?>
 

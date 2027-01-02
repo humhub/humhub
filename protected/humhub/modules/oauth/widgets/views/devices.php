@@ -1,9 +1,11 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\user\helpers\UserAgentHelper;
 
+/** @var View $this */
 /** @var Grant[] $grants */
 ?>
 <ul class="list-group mb-3">

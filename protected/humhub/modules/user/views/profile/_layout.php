@@ -1,9 +1,13 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\user\widgets\ProfileHeader;
 use humhub\modules\user\widgets\ProfileMenu;
 use humhub\widgets\FooterMenu;
+
+/** @var View $this */
+/** @var string $content */
 
 $user = $this->context->contentContainer;
 

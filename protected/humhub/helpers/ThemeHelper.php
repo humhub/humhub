@@ -207,7 +207,7 @@ class ThemeHelper
      * Returns a Theme by given name
      *
      * @param string $name of the theme
-     * @return Theme
+     * @return Theme|null
      */
     public static function getThemeByName($name)
     {

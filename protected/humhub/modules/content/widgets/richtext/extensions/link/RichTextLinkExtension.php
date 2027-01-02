@@ -143,7 +143,7 @@ class RichTextLinkExtension extends RichTextContentExtension
     }
 
     /**
-     * @param string $extension the extension to parse, if not set all extensions are included
+     * @param string|null $extension the extension to parse, if not set all extensions are included
      * @return string the regex pattern for a given extension or all extension if no specific extension string is given
      */
     public static function getLinkExtensionPattern($extension = '[a-zA-Z-_]+'): string

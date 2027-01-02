@@ -5,6 +5,7 @@ use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 use yii\web\View;
 
+/** @var View $this */
 /** @var string $name */
 /** @var OEmbedProviderForm $model */
 

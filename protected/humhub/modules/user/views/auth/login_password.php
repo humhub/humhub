@@ -9,6 +9,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\LanguageChooser;
 use humhub\widgets\SiteLogo;
 
+/** @var View $this */
+
 $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
 
 /** @var View $this */

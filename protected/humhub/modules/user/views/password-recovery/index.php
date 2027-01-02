@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\user\models\forms\AccountRecoverPassword;
 use humhub\widgets\bootstrap\Button;
@@ -7,6 +8,8 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\CaptchaField;
 use humhub\widgets\LanguageChooser;
 use humhub\widgets\SiteLogo;
+
+/** @var View $this */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Password recovery');
 

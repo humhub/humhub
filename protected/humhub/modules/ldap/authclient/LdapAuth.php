@@ -140,7 +140,7 @@ class LdapAuth extends BaseFormClient
         foreach ($normalized as $name => $value) {
             if (isset(Yii::$app->params['ldap']['dateFields'][$name]) && $value != '') {
                 $dateFormat = Yii::$app->params['ldap']['dateFields'][$name];
-                $date = DateTime::createFromFormat($dateFormat, $value ?? '');
+                $date = DateTime::createFromFormat($dateFormat, $value);
 
                 $normalized[$name] = $date !== false ? $date->format('Y-m-d') : '';
             }

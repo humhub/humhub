@@ -1136,6 +1136,8 @@ class ModuleManagerTest extends HumHubDbTestCase
     {
         $isEnabled ??= in_array($this->moduleId, $this->moduleManager->myEnabledModules(), true);
         $isCore = $this->config['isCoreModule'] ?? false;
+        $urlManager = null;
+        $rules = [];
 
         if ($isEnabled) {
             // check url-manager

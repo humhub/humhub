@@ -2,6 +2,8 @@
 
 use humhub\widgets\Icon;
 
+/** @var array $checks */
+
 ?>
 <div class="installer">
     <div class="prerequisites-list">

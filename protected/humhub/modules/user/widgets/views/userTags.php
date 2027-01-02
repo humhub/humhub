@@ -1,8 +1,11 @@
 <?php
 
 use humhub\helpers\Html;
+use humhub\modules\user\models\User;
 use humhub\widgets\SidebarCard;
 use yii\helpers\Url;
+
+/** @var User $user */
 
 ?>
 <?php if ($user->hasTags()) : ?>

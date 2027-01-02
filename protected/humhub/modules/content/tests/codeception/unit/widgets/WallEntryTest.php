@@ -27,7 +27,7 @@ class WallEntryTest extends WallStreamEntryWidget
      */
     public function run(): string
     {
-        return '<div>Wallentry:' . $this->contentObject->message . '</div>';
+        return '<div>Wallentry:' . $this->model->message . '</div>';
     }
 
     /**

@@ -9,6 +9,7 @@ use humhub\widgets\form\ActiveForm;
 use yii\helpers\Url;
 use yii\web\View;
 
+/** @var View $this */
 /** @var array $providers */
 /** @var OEmbedSettingsForm $settings */
 

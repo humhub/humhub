@@ -12,7 +12,6 @@ namespace humhub\modules\content\widgets;
 use humhub\helpers\Html;
 use humhub\modules\content\models\ContentTag;
 use humhub\widgets\form\JsInputWidget;
-use Yii;
 
 class ContentTagDropDown extends JsInputWidget
 {
@@ -40,10 +39,6 @@ class ContentTagDropDown extends JsInputWidget
             if ($this->type === true) {
                 $this->type = null;
             }
-        }
-
-        if (!$this->none && !$this->noneLabel) {
-            $this->noneLabel = Yii::t('ContentModule.base', 'None');
         }
     }
 

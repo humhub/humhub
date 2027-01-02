@@ -7,6 +7,10 @@ use humhub\modules\space\widgets\Image;
 use humhub\widgets\bootstrap\Badge;
 
 /** @var Space $space */
+/** @var int $updateCount */
+/** @var bool $visible */
+/** @var string $badge */
+/** @var string $data */
 
 ?>
 

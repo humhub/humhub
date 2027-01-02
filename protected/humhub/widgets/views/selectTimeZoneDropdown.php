@@ -2,6 +2,16 @@
 
 use humhub\helpers\Html;
 use humhub\widgets\bootstrap\Link;
+use yii\base\Model;
+
+/** @var string $id */
+/** @var Model|null $model */
+/** @var string|null $attribute */
+/** @var string|null $name */
+/** @var string|null $value */
+/** @var string $toggleClass */
+/** @var string $currentTimeZoneLabel */
+/** @var array|null $timeZoneItems */
 
 ?>
 <?= Link::withAction($currentTimeZoneLabel, 'ui.form.elements.toggleTimeZoneInput')->cssClass($toggleClass)->cssClass('timeZoneToggle') ?>

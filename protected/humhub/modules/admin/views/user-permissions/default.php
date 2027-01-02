@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\admin\assets\AdminAsset;
 use humhub\modules\content\components\ContentContainerDefaultPermissionManager;
@@ -8,6 +9,7 @@ use humhub\modules\user\widgets\PermisionGridModuleFilter;
 use humhub\modules\user\widgets\PermissionGridEditor;
 use yii\helpers\Url;
 
+/** @var View $this */
 /** @var ContentContainerDefaultPermissionManager $defaultPermissionManager */
 /** @var array $groups */
 /** @var string $groupId */
