@@ -17,38 +17,61 @@ class UrlOembedHttpClient implements UrlOembedClient
     ];
 
     /**
+     * @var int maximum number of redirects followed when fetching an OEmbed URL
+     * @since 1.19.7
+     */
+    public int $maxRedirects = 5;
+
+    /**
      * @inheritdoc
      */
     public function fetchUrl($url)
     {
         $curl = curl_init($url);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($curl, CURLOPT_TIMEOUT, 15);
-        curl_setopt($curl, CURLOPT_USERAGENT, $this->getUserAgent());
-
-        // Not available when open_basedir is set.
-        if (!function_exists('ini_get') || !ini_get('open_basedir')) {
-            curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
-        }
-
-        if (Yii::$app->settings->get('proxyEnabled')) {
-            curl_setopt($curl, CURLOPT_PROXY, Yii::$app->settings->get('proxyServer'));
-            curl_setopt($curl, CURLOPT_PROXYPORT, Yii::$app->settings->get('proxyPort'));
-            curl_setopt($curl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
-            curl_setopt($curl, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
-            if (defined('CURLOPT_PROXYUSERNAME')) {
-                curl_setopt($curl, CURLOPT_PROXYUSERNAME, Yii::$app->settings->get('proxyUser'));
-            }
-            if (defined('CURLOPT_PROXYPASSWORD')) {
-                curl_setopt($curl, CURLOPT_PROXYPASSWORD, Yii::$app->settings->get('proxyPassword'));
-            }
-            if (defined('CURLOPT_NOPROXY')) {
-                curl_setopt($curl, CURLOPT_NOPROXY, Yii::$app->settings->get('proxyNoproxy'));
-            }
-        }
+        curl_setopt_array($curl, $this->getCurlOptions());
         $return = curl_exec($curl);
 
         return $this->parseJson($return);
+    }
+
+    /**
+     * Returns the cURL options for fetching an OEmbed URL.
+     *
+     * Only HTTP and HTTPS are allowed, also for the targets of redirects, whether a proxy is used or not.
+     *
+     * @since 1.19.7
+     */
+    protected function getCurlOptions(): array
+    {
+        $options = [
+            CURLOPT_RETURNTRANSFER => 1,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_USERAGENT => $this->getUserAgent(),
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+        ];
+
+        // Not available when open_basedir is set.
+        if (!function_exists('ini_get') || !ini_get('open_basedir')) {
+            $options[CURLOPT_FOLLOWLOCATION] = true;
+            $options[CURLOPT_MAXREDIRS] = $this->maxRedirects;
+        }
+
+        if (Yii::$app->settings->get('proxyEnabled')) {
+            $options[CURLOPT_PROXY] = Yii::$app->settings->get('proxyServer');
+            $options[CURLOPT_PROXYPORT] = Yii::$app->settings->get('proxyPort');
+            if (defined('CURLOPT_PROXYUSERNAME')) {
+                $options[CURLOPT_PROXYUSERNAME] = Yii::$app->settings->get('proxyUser');
+            }
+            if (defined('CURLOPT_PROXYPASSWORD')) {
+                $options[CURLOPT_PROXYPASSWORD] = Yii::$app->settings->get('proxyPassword');
+            }
+            if (defined('CURLOPT_NOPROXY')) {
+                $options[CURLOPT_NOPROXY] = Yii::$app->settings->get('proxyNoproxy');
+            }
+        }
+
+        return $options;
     }
 
     /**

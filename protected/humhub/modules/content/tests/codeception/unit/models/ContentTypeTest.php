@@ -13,10 +13,12 @@ namespace tests\codeception\unit\modules\content;
 
 use humhub\modules\content\models\Content;
 use humhub\modules\content\models\ContentType;
+use humhub\modules\content\search\SearchRequest;
 use humhub\modules\content\tests\codeception\unit\TestContent;
 use humhub\modules\post\models\Post;
 use humhub\modules\user\models\User;
 use modules\content\tests\codeception\_support\ContentModelTest;
+use yii\log\Logger;
 
 class ContentTypeTest extends ContentModelTest
 {
@@ -95,5 +97,41 @@ class ContentTypeTest extends ContentModelTest
         $this->assertEquals($testContent->getContentName(), $select[TestContent::class]);
         $this->assertEquals(Post::class, array_keys($select)[1]);
         $this->assertEquals($testPost->getContentName(), $select[Post::class]);
+    }
+
+    public function testSkipContentTypeOfRemovedModule(): void
+    {
+        $user = User::findOne(['id' => 1]);
+
+        $post = new Post($user, ['message' => 'TestPost']);
+        $this->assertTrue($post->save());
+
+        $orphaned = new Post($user, ['message' => 'Orphaned']);
+        $this->assertTrue($orphaned->save());
+        Content::updateAll(
+            ['object_model' => 'humhub\\modules\\removed\\models\\Entry'],
+            ['id' => $orphaned->content->id],
+        );
+
+        static::logInitialize();
+
+        foreach ([$user, null] as $container) {
+            ContentType::flush();
+            $contentTypes = ContentType::getContentTypes($container);
+            $this->assertCount(1, $contentTypes);
+            $this->assertEquals(Post::class, $contentTypes[0]->typeClass);
+        }
+
+        static::assertLogRegexCount(
+            2,
+            '/^Content type "humhub\\\\modules\\\\removed\\\\models\\\\Entry" was skipped: /',
+            Logger::LEVEL_WARNING,
+            ['content'],
+        );
+
+        // The search filters are built from the content types
+        ContentType::flush();
+        $request = new SearchRequest(['keyword' => 'TestPost']);
+        $this->assertTrue($request->validate());
     }
 }

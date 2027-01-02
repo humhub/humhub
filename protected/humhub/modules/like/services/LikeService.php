@@ -375,9 +375,13 @@ class LikeService
         return $this->_count;
     }
 
+    /**
+     * Returns the users who liked the target, limited to the users the current user may see,
+     * e.g. without hidden profiles or disabled accounts.
+     */
     public function getUserQuery(): ActiveQueryUser
     {
-        $query = User::find();
+        $query = User::find()->visible();
         $query->leftJoin('like', 'like.created_by=user.id');
         $this->addScopeQueryCondition($query);
         // `like.id DESC` is a tiebreaker for likes sharing the same `created_at` (its

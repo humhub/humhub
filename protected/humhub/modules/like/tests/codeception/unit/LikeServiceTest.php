@@ -154,4 +154,56 @@ class LikeServiceTest extends HumHubDbTestCase
     {
         return array_values(array_filter($locks, fn(string $lock): bool => str_starts_with($lock, 'like.')));
     }
+
+    public function testUserListOnlyContainsVisibleUsers(): void
+    {
+        $post = Post::findOne(['id' => 1]);
+        foreach (['User1', 'User2', 'User3'] as $username) {
+            $this->becomeUser($username);
+            $this->assertTrue((new LikeService($post))->like());
+        }
+
+        User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['username' => 'User2']);
+        User::updateAll(['status' => User::STATUS_DISABLED], ['username' => 'User3']);
+
+        $this->becomeUser('User1');
+        $service = new LikeService($post);
+
+        $usernames = array_map(fn(User $user) => $user->username, $service->getUserQuery()->all());
+        $this->assertEquals(['User1'], $usernames);
+        // The counter still counts all likes, the likes of the users who are not shown are only counted
+        $this->assertSame(3, $service->getCount());
+    }
+
+    public function testGuestOnlySeesUsersVisibleToEveryone(): void
+    {
+        $post = Post::findOne(['id' => 1]);
+        foreach (['User1', 'User2'] as $username) {
+            $this->becomeUser($username);
+            $this->assertTrue((new LikeService($post))->like());
+        }
+        User::updateAll(['visibility' => User::VISIBILITY_ALL], ['username' => 'User1']);
+        User::updateAll(['visibility' => User::VISIBILITY_REGISTERED_ONLY], ['username' => 'User2']);
+
+        $this->logout();
+        $usernames = array_map(fn(User $user) => $user->username, (new LikeService($post))->getUserQuery()->all());
+        $this->assertEquals(['User1'], $usernames);
+
+        $this->becomeUser('User3');
+        $usernames = array_map(fn(User $user) => $user->username, (new LikeService($post))->getUserQuery()->all());
+        sort($usernames);
+        $this->assertEquals(['User1', 'User2'], $usernames);
+    }
+
+    public function testUserListShowsHiddenUsersToUserManagers(): void
+    {
+        $post = Post::findOne(['id' => 1]);
+        $this->becomeUser('User2');
+        $this->assertTrue((new LikeService($post))->like());
+        User::updateAll(['visibility' => User::VISIBILITY_HIDDEN], ['username' => 'User2']);
+
+        $this->becomeUser('Admin');
+        $usernames = array_map(fn(User $user) => $user->username, (new LikeService($post))->getUserQuery()->all());
+        $this->assertEquals(['User2'], $usernames);
+    }
 }
