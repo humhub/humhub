@@ -13,13 +13,13 @@ use humhub\widgets\form\ActiveForm;
 <?php $form = ActiveForm::begin(['acknowledge' => true]); ?>
 
 <?php if ($model->isAttributeSafe('currentPassword')): ?>
-    <?= $form->field($model, 'currentPassword')->passwordInput(['maxlength' => 45, 'autocomplete' => 'current-password']) ?>
+    <?= $form->field($model, 'currentPassword')->passwordInput(['autocomplete' => 'current-password']) ?>
     <hr>
 <?php endif ?>
 
-<?= $form->field($model, 'newPassword')->passwordInput(['maxlength' => 45, 'autocomplete' => 'new-password']) ?>
+<?= $form->field($model, 'newPassword')->passwordInput(['autocomplete' => 'new-password']) ?>
 
-<?= $form->field($model, 'newPasswordConfirm')->passwordInput(['maxlength' => 45, 'autocomplete' => 'new-password']); ?>
+<?= $form->field($model, 'newPasswordConfirm')->passwordInput(['autocomplete' => 'new-password']); ?>
 
 <?= Button::save()->submit() ?>
 

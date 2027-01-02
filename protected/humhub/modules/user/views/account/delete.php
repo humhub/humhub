@@ -18,7 +18,6 @@ use humhub\widgets\form\ActiveForm;
 
 <?php if ($model->isAttributeRequired('currentPassword')): ?>
     <?= $form->field($model, 'currentPassword')->passwordInput([
-        'maxlength' => 45,
         'placeholder' => Yii::t('UserModule.account', 'Enter your password to continue'),
         'autocomplete' => 'current-password',
     ]) ?>

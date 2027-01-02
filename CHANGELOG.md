@@ -6,6 +6,7 @@ HumHub Changelog
 - Fix #9045: The list of users who like a content or comment, and the names in its tooltip, no longer show users the viewer may not see (e.g. a hidden profile or a disabled account); their likes are still counted
 - Fix #9046: OEmbed requests only use HTTP and HTTPS and follow at most 5 redirects, also when no proxy is configured
 - Fix #9024: Status messages shown after a redirect are now escaped for the inline script they are output in
+- Fix #9052: Passwords longer than 45 characters were silently cut in the forms to change the password, and the user could not sign in with them afterwards
 - Fix #8973: Docker images were not built for a release whose target is a commit instead of a branch; the notification now sends the branch that contains the tag
 - Fix #9060: Searching for content found nothing when the keywords contained a common word (e.g. "the", "how", "for") or a short word with accents or non-Latin letters
 - Fix #8981: Update from 1.17 or older: the colors of a custom LESS theme were reset to the defaults and its folder was not renamed to `.bs3.old`

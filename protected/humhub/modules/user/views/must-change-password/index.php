@@ -24,12 +24,12 @@ $this->pageTitle = Yii::t('UserModule.auth', 'Change password');
             <p><?= Yii::t('UserModule.auth', 'Due to security reasons you are required to change your password in order to access the platform.'); ?></p>
 
             <?php if ($model->isAttributeSafe('currentPassword')): ?>
-                <?= $form->field($model, 'currentPassword')->passwordInput(['maxlength' => 45]); ?>
+                <?= $form->field($model, 'currentPassword')->passwordInput(); ?>
                 <hr>
             <?php endif; ?>
 
-            <?= $form->field($model, 'newPassword')->passwordInput(['maxlength' => 45]); ?>
-            <?= $form->field($model, 'newPasswordConfirm')->passwordInput(['maxlength' => 45]); ?>
+            <?= $form->field($model, 'newPassword')->passwordInput(); ?>
+            <?= $form->field($model, 'newPasswordConfirm')->passwordInput(); ?>
 
             <?= Button::light(Yii::t('UserModule.auth', 'Log out'))->link(Url::toRoute('/user/auth/logout'), false)->options(['data-method' => 'POST']) ?>
             <?= Button::primary(Yii::t('UserModule.auth', 'Confirm'))->submit() ?>
