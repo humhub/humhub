@@ -121,6 +121,29 @@ class MysqlDriverTest extends AbstractDriverTestSuite
         $this->assertCount(0, $this->getSearchResultByKeyword('humhub@test.com')->results);
     }
 
+    public function testKeywordsWithNotIndexedWords()
+    {
+        $this->becomeUser('Admin');
+        $space = Space::findOne(['id' => 1]);
+        (new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'How to feed the zebra']))->save();
+        (new Post($space, Content::VISIBILITY_PUBLIC, ['message' => 'The giraffe']))->save();
+
+        // Stop words
+        $this->assertCount(1, $this->getSearchResultByKeyword('zebra')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword('zebra the')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword('How to feed the zebra?')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword('zebra how?')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword('zebra +THE')->results);
+
+        // Words with less than 3 characters but more than 2 bytes
+        $this->assertCount(1, $this->getSearchResultByKeyword('zebra öl')->results);
+        $this->assertCount(1, $this->getSearchResultByKeyword('zebra да')->results);
+
+        // All other words are still required
+        $this->assertCount(0, $this->getSearchResultByKeyword('zebra giraffe')->results);
+        $this->assertCount(0, $this->getSearchResultByKeyword('the zebra unicorn')->results);
+    }
+
     public function testFilterTopics()
     {
         parent::testFilterTopics();
