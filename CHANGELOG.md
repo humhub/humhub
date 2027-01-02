@@ -3,6 +3,7 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9069: Dev: PHPStan also analyzes the message files, `compat/ArrayObject.php` and `UUIDTest`
 - Enh #9038: Dev: PHPStan also analyzes the views
 - Enh #9039: Dev: PHPStan also analyzes the tests
 - Enh #9037: Code: fixed the syntax and types of `@var` annotations, placed below the imports in views

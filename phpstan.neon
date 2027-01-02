@@ -17,11 +17,6 @@ parameters:
             - protected/humhub/*/_support/*Tester.php
             # IDE helper, only read for the types of Yii::$app
             - protected/humhub/config/__autocomplete.php
-            # TODO: Fix the non-ignorable errors of these files, then remove them
-            - protected/humhub/compat/ArrayObject.php
-            - protected/humhub/messages/*
-            - protected/humhub/*/messages/*
-            - protected/humhub/tests/codeception/unit/libs/UUIDTest.php
 
     ignoreErrors:
         # Yii components are created this way
