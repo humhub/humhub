@@ -41,6 +41,7 @@ use yii\db\Query;
 use yii\helpers\ArrayHelper;
 use yii\helpers\FileHelper;
 use yii\log\Dispatcher;
+use yii\log\Logger as YiiLogger;
 
 /**
  * Humhub Test Helper Functions
@@ -632,13 +633,8 @@ trait HumHubHelperTrait
         // create a new dispatcher target to store the log entries
         self::$logTarget = Yii::createObject([
             'class' => ArrayTarget::class,
-            'levels' => [
-                'error',
-                'warning',
-                'info',
-                'trace', // aka debug
-                // 'profile',
-            ],
+            // Without `YiiLogger::LEVEL_PROFILE`
+            'levels' => YiiLogger::LEVEL_ERROR | YiiLogger::LEVEL_WARNING | YiiLogger::LEVEL_INFO | YiiLogger::LEVEL_TRACE,
             'except' => [],
             'logVars' => [],
         ]);

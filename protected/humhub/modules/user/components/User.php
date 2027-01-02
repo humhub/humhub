@@ -312,6 +312,7 @@ class User extends \yii\web\User
 
     /**
      * @inheritdoc
+     * @param UserModel|null $identity
      */
     public function switchIdentity($identity, $duration = 0)
     {

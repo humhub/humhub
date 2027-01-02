@@ -146,7 +146,7 @@ class GroupsChangesTest extends HumHubDbTestCase
         $groupUser = new GroupUser([
             'group_id' => $group->id,
             'user_id' => 2, // User1
-            'is_group_manager' => true,
+            'is_group_manager' => 1,
         ]);
         $this->assertTrue($groupUser->save());
 

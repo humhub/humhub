@@ -1,14 +1,14 @@
 <?php
 
+use humhub\modules\admin\models\forms\AddTopicForm;
 use humhub\modules\topic\models\forms\TopicSettingsForm;
-use humhub\modules\topic\models\Topic;
 use humhub\modules\topic\widgets\TopicTable;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
 /**
- * @var Topic $addModel
+ * @var AddTopicForm $addModel
  * @var bool $suggestGlobalConversion
  * @var TopicSettingsForm $topicSettings
  */

@@ -44,7 +44,7 @@ class UploadInput extends JsWidget
     /**
      * Active Model can be set to attach files to this model.
      *
-     * @var \yii\db\ActiveRecord
+     * @var Model|null
      */
     public $model;
 

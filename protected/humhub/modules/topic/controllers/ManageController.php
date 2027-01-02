@@ -78,7 +78,7 @@ class ManageController extends ContentContainerController
             $topicSettings = new TopicSettingsForm(['contentContainer' => $this->contentContainer]);
             if ($topicSettings->load(Yii::$app->request->post()) && $topicSettings->save()) {
                 $this->view->saved();
-                $this->redirect('manage');
+                return $this->redirect('manage');
             }
         }
 

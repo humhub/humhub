@@ -37,7 +37,7 @@ use yii\db\StaleObjectException;
  * @property int $space_id
  * @property string $name
  * @property string $description
- * @property int $parent_group_id
+ * @property int|null $parent_group_id
  * @property string $created_at
  * @property int $created_by
  * @property int $sort_order
@@ -460,7 +460,7 @@ class Group extends ActiveRecord
 
     /**
      * Removes a user from the group.
-     * @param User|string $user userId or user model
+     * @param User|int $user userId or user model
      * @return bool
      * @throws Throwable
      * @throws StaleObjectException

@@ -1,14 +1,14 @@
 <?php
 
-use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\friendship\widgets\FriendshipButton;
+use humhub\modules\user\models\User;
 use humhub\modules\user\widgets\HeaderControlsMenu;
 use humhub\modules\user\widgets\ProfileEditButton;
 use humhub\modules\user\widgets\ProfileHeaderControls;
 use humhub\modules\user\widgets\ProfileHeaderCounterSet;
 use humhub\modules\user\widgets\UserFollowButton;
 
-/** @var ContentContainerActiveRecord $container */
+/** @var User $container */
 
 $controls = [[ProfileEditButton::class, ['user' => $container]]];
 if (!FriendshipButton::isVisibleForUser($container)) {

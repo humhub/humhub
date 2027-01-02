@@ -13,8 +13,9 @@ namespace humhub\tests\codeception\unit\components\access;
 use humhub\components\access\ControllerAccess;
 use humhub\components\access\StrictAccess;
 use tests\codeception\_support\HumHubDbTestCase;
+use Yii;
 
-class TestControllerAccess extends HumHubDbTestCase
+class ControllerAccessTest extends HumHubDbTestCase
 {
     public $fixtureConfig = ['default'];
 
@@ -390,7 +391,9 @@ class TestControllerAccess extends HumHubDbTestCase
 
     public function testCustomOwnerRule(): void
     {
-        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $this, 'rules' => [
+        $owner = new TestOwnerController('test', Yii::$app);
+
+        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $owner, 'rules' => [
             ['validateTestRule', 'return' => false],
         ]]);
 
@@ -398,7 +401,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertEquals(404, $controllerAccess->code);
         $this->assertEquals('Not you again!', $controllerAccess->reason);
 
-        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $this, 'rules' => [
+        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $owner, 'rules' => [
             ['validateTestRule', 'return' => true],
         ]]);
 
@@ -407,21 +410,11 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertEquals(null, $controllerAccess->reason);
     }
 
-    public function validateTestRule($rule, $access)
-    {
-        $this->assertEquals($access->owner, $this);
-        if (!$rule['return']) {
-            $access->code = 404;
-            $access->reason = 'Not you again!';
-            return false;
-        }
-
-        return true;
-    }
-
     public function testCustomClassRule(): void
     {
-        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $this, 'rules' => [
+        $owner = new TestOwnerController('test', Yii::$app);
+
+        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $owner, 'rules' => [
             [TestActionValidator::class, 'return' => false],
         ]]);
 
@@ -429,7 +422,7 @@ class TestControllerAccess extends HumHubDbTestCase
         $this->assertEquals(404, $controllerAccess->code);
         $this->assertEquals('Not you again!', $controllerAccess->reason);
 
-        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $this, 'rules' => [
+        $controllerAccess = new ControllerAccess(['action' => 'testAction', 'owner' => $owner, 'rules' => [
             [TestActionValidator::class, 'return' => true],
         ]]);
 

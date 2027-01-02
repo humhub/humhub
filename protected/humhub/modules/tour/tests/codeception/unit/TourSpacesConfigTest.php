@@ -65,7 +65,7 @@ class TourSpacesConfigTest extends HumHubDbTestCase
                 $space = $candidate;
             }
         }
-        $this->assertNotNull($space, 'Start URL does not point to a space');
+        $this->assertInstanceOf(Space::class, $space, 'Start URL does not point to a space');
         $this->assertNotEquals(Space::VISIBILITY_NONE, $space->visibility);
         $this->assertEquals(Space::STATUS_ENABLED, $space->status);
     }

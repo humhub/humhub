@@ -111,6 +111,7 @@
         "codeception/phpunit-wrapper": ">6.0.15 <6.1.0 | ^6.6.1 | ^7.7.1 | ^8.1.1 | ^9.0",
         "codeception/verify": "^3.0",
         "friendsofphp/php-cs-fixer": "^3.49",
+        "mspirkov/yii2-phpstan": "^1.1",
         "phpcompatibility/php-compatibility": "^9.0",
         "phpstan/phpstan": "^2.4",
         "rector/rector": "^2.9",

@@ -150,7 +150,7 @@ class UserEditForm extends User
     {
         $groups ??= Yii::$app->user->isAdmin()
             ? Group::find()->all()
-            : Group::findAll(['is_admin_group' => false]);
+            : Group::findAll(['is_admin_group' => 0]);
 
         $result = [];
         foreach ($groups as $group) {

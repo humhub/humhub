@@ -5,6 +5,7 @@ namespace humhub\widgets\form;
 use humhub\helpers\Html;
 use Stringable;
 use Yii;
+use yii\base\Model;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 use yii\helpers\ArrayHelper;
@@ -182,7 +183,7 @@ abstract class BasePicker extends JsInputWidget
     /**
      * Model instance.
      *
-     * @var ActiveRecord
+     * @var Model|null
      */
     public $model;
 

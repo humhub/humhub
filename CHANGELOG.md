@@ -3,6 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #8633: Dev: PHPStan validates Yii2 specifics with the extension `mspirkov/yii2-phpstan`
+- Fix #8633: Return the redirect after saving the topic settings instead of also rendering the page
 - Enh #9038: Dev: PHPStan also analyzes the views
 - Enh #9039: Dev: PHPStan also analyzes the tests
 - Enh #9037: Code: fixed the syntax and types of `@var` annotations, placed below the imports in views

@@ -62,7 +62,7 @@ class ModuleIsEnabledTest extends HumHubDbTestCase
         $this->assertTrue($module->getIsEnabled());
 
         // Change the DB state directly, bypassing all cache invalidation
-        (new QueueExclusive(['id' => 'module.' . self::MODULE_ID . '.disable', 'job_message_id' => 1]))->save(false);
+        (new QueueExclusive(['id' => 'module.' . self::MODULE_ID . '.disable', 'job_message_id' => '1']))->save(false);
         $this->assertTrue($module->getIsEnabled(), 'The cached result must be used');
 
         Yii::$app->moduleManager->flushCache();

@@ -50,13 +50,13 @@ use yii\db\IntegrityException;
  * An instance of this class will automatically be created by calling `$tag->addition`
  *
  * @property int $id
- * @property string name
- * @property string module_id
- * @property int contentcontainer_id
- * @property string type
- * @property int parent_id
- * @property string color
- * @property int sort_order
+ * @property string $name
+ * @property string $module_id
+ * @property int|null $contentcontainer_id
+ * @property string|null $type
+ * @property int|null $parent_id
+ * @property string|null $color
+ * @property int|null $sort_order
  *
  * @property ContentContainerActiveRecord $container
  * @property ContentContainer $contentContainer
@@ -142,8 +142,8 @@ class ContentTag extends ActiveRecord
         return [
             [['name', '!module_id'], 'required'],
             [['name'], 'trim'],
-            [['name', '!module_id', '!type'], 'string', 'max' => '100'],
-            ['color', 'string', 'max' => '7'],
+            [['name', '!module_id', '!type'], 'string', 'max' => 100],
+            ['color', 'string', 'max' => 7],
             [['!parent_id', 'sort_order'], 'integer'],
             [['name'], 'validateUnique'],
         ];

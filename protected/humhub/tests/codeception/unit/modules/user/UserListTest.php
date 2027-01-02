@@ -131,6 +131,14 @@ class UserListTest extends HumHubDbTestCase
     }
 
     /**
+     * For the columns {@see filterField()} creates, which the model does not declare
+     */
+    private function updateProfileColumns(int $userId, array $columns): void
+    {
+        Yii::$app->db->createCommand()->update(Profile::tableName(), $columns, ['user_id' => $userId])->execute();
+    }
+
+    /**
      * A directory filter field over a profile column — one of the installation's own columns,
      * or one this creates for a checkbox list, which needs an "Other:" column beside it.
      *
@@ -338,9 +346,9 @@ class UserListTest extends HumHubDbTestCase
     {
         $this->becomeUser('User3');
         self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript", 'allowOther' => 1]);
-        Profile::updateAll(['test_skills' => "php\njs"], ['user_id' => 2]);
-        Profile::updateAll(['test_skills' => 'js'], ['user_id' => 3]);
-        Profile::updateAll(['test_skills' => 'other', 'test_skills_other_selection' => 'Go'], ['user_id' => 4]);
+        $this->updateProfileColumns(2, ['test_skills' => "php\njs"]);
+        $this->updateProfileColumns(3, ['test_skills' => 'js']);
+        $this->updateProfileColumns(4, ['test_skills' => 'other', 'test_skills_other_selection' => 'Go']);
 
         $this->assertSame([2], $this->ids(['fields' => ['test_skills' => 'php']]));
         $this->assertSame([2, 3], $this->sorted($this->ids(['fields' => ['test_skills' => 'js']])), 'any line of the stored options');
@@ -673,8 +681,8 @@ class UserListTest extends HumHubDbTestCase
     {
         $this->becomeUser('User3');
         $field = self::filterField('test_skills', CheckboxList::class, ['options' => "php=>PHP\njs=>JavaScript", 'allowOther' => 1]);
-        Profile::updateAll(['test_skills' => 'other', 'test_skills_other_selection' => 'Go'], ['user_id' => 4]);
-        Profile::updateAll(['test_skills' => 'other', 'test_skills_other_selection' => 'Rust'], ['user_id' => 5]);
+        $this->updateProfileColumns(4, ['test_skills' => 'other', 'test_skills_other_selection' => 'Go']);
+        $this->updateProfileColumns(5, ['test_skills' => 'other', 'test_skills_other_selection' => 'Rust']);
 
         $this->assertSame(
             [['id' => 'php', 'name' => 'PHP'], ['id' => 'js', 'name' => 'JavaScript'], ['id' => 'Go', 'name' => 'Go', 'count' => 1]],

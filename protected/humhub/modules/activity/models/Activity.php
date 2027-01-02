@@ -19,7 +19,7 @@ use yii\db\ActiveQuery;
  * @property int|null $contentcontainer_id
  * @property int $content_id
  * @property int $content_addon_record_id
- * @property string $grouping_key
+ * @property int|null $grouping_key
  * @property int $created_by
  * @property string $created_at
  *

@@ -95,7 +95,7 @@ class RichTextToEmailHtmlConverter extends RichTextToHtmlConverter
 
         $token = '';
         if ($linkBlock->getFileId() !== null) {
-            $file = File::findOne(['id' => $linkBlock->getFileId()]);
+            $file = File::findOne(['id' => (int)$linkBlock->getFileId()]);
             if ($file !== null) {
                 $token = DownloadAction::generateDownloadToken($file, $receiver);
             }

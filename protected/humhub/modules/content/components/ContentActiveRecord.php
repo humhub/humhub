@@ -65,6 +65,7 @@ use yii\db\StaleObjectException;
  *
  * Note: If the underlying Content record cannot be saved or validated an Exception will thrown.
  *
+ * @property int $id
  * @property Content $content
  * @mixin Followable
  * @property User $createdBy

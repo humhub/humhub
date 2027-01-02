@@ -40,8 +40,8 @@ class ContentContainerTag extends ActiveRecord
     {
         return [
             [['name', 'contentcontainer_class'], 'required'],
-            [['name'], 'string', 'max' => '100'],
-            [['contentcontainer_class'], 'string', 'max' => '60'],
+            [['name'], 'string', 'max' => 100],
+            [['contentcontainer_class'], 'string', 'max' => 60],
             [['name'], 'validateUniqueName'],
         ];
     }
