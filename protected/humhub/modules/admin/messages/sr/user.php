@@ -197,6 +197,8 @@ Kind Regards
     'Changing the e-mail address, username or password, deleting the account and creating an access token always ask for the password, unless the user confirmed it or signed in within this time.' => '',
     'Convert' => '',
     'Convert Profile Topics' => '',
+    'Could not disable the user!' => '',
+    'Could not enable the user!' => '',
     'Could not send the message to the user!' => '',
     'Could not send the message to {count} of {total} users.' => '',
     'Created' => '',

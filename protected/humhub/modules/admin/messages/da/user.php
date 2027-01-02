@@ -226,6 +226,8 @@ Med venlig hilsen
     'Add members' => '',
     'Allow individual topics on profile content' => '',
     'Changing the e-mail address, username or password, deleting the account and creating an access token always ask for the password, unless the user confirmed it or signed in within this time.' => '',
+    'Could not disable the user!' => '',
+    'Could not enable the user!' => '',
     'Could not send the message to {count} of {total} users.' => '',
     'Created' => '',
     'Decline & delete user: {displayName}' => '',

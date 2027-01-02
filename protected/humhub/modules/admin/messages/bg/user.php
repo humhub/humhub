@@ -145,6 +145,8 @@ return [
     'Convert Profile Topics' => '',
     'Could not approve the user!' => '',
     'Could not decline the user!' => '',
+    'Could not disable the user!' => '',
+    'Could not enable the user!' => '',
     'Could not send the message to the user!' => '',
     'Could not send the message to {count} of {total} users.' => '',
     'Created' => '',

@@ -268,6 +268,8 @@ Mit freundlichen Grüßen
     '{from}–{to} of {total} members' => '{from}–{to} von {total} Mitgliedern',
     '{from}–{to} of {total} registrations' => '{from}–{to} von {total} Registrierungen',
     '{from}–{to} of {total} users' => '{from}–{to} von {total} Benutzern',
+    'Could not disable the user!' => '',
+    'Could not enable the user!' => '',
     'Private Spaces and private content are hidden while you impersonate this user.' => '',
     'You cannot manage the selected group!' => '',
 ];
