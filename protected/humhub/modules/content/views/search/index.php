@@ -6,11 +6,14 @@
  */
 
 use humhub\assets\CardsAsset;
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\content\widgets\SearchFilters;
 use humhub\widgets\ContentCard;
 use humhub\widgets\PageHeader;
 use yii\helpers\Url;
+
+/** @var View $this */
 
 CardsAsset::register($this);
 ?>

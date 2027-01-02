@@ -19,6 +19,11 @@ use yii\helpers\Url;
 /** @var string $wallEntryWidget */
 /** @var \humhub\modules\user\models\User $user */
 /** @var \humhub\modules\user\models\User $showContentContainer */
+/** @var string $createdAt */
+/** @var string|null $updatedAt */
+/** @var string $content */
+/** @var bool $renderAddons */
+/** @var array $addonOptions */
 ?>
 
 

@@ -5,10 +5,12 @@
  * @license https://www.humhub.com/licences
  */
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\interfaces\MetaSearchProviderInterface;
 use humhub\widgets\bootstrap\Button;
 
+/** @var View $this */
 /** @var array $options */
 /** @var MetaSearchProviderInterface $provider */
 ?>

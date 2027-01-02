@@ -2,7 +2,10 @@
 
 use humhub\helpers\Html;
 use humhub\modules\installer\controllers\ConfigController;
+use humhub\modules\installer\forms\UseCaseForm;
 use humhub\widgets\form\ActiveForm;
+
+/** @var UseCaseForm $model */
 
 ?>
 <div id="name-form" class="card content-card">

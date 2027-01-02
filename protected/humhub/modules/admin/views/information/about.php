@@ -4,6 +4,9 @@ use humhub\helpers\Html;
 use humhub\modules\marketplace\widgets\AboutVersion;
 
 /** @var array $dockerImage */
+/** @var string $latestVersion */
+/** @var bool $isNewVersionAvailable */
+/** @var bool $isUpToDate */
 ?>
 
 <div class="alert alert-secondary pb-0">

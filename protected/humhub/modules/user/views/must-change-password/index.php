@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\user\models\Password;
 use humhub\widgets\bootstrap\Button;
@@ -7,6 +8,7 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\SiteLogo;
 use yii\helpers\Url;
 
+/** @var View $this */
 /** @var Password $model */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Change password');

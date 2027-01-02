@@ -1,7 +1,14 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\friendship\widgets\FriendshipButton;
+use humhub\modules\user\models\User;
 use humhub\widgets\GridView;
+use yii\data\ActiveDataProvider;
+
+/** @var View $this */
+/** @var User $user */
+/** @var ActiveDataProvider $dataProvider */
 
 ?>
 <?php $this->beginContent('@friendship/views/manage/_layout.php', ['user' => $user]) ?>

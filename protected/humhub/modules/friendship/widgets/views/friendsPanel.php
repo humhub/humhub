@@ -1,7 +1,13 @@
 <?php
 
 use humhub\helpers\Html;
+use humhub\modules\user\models\User;
 use humhub\widgets\SidebarCard;
+
+/** @var User[] $friends */
+/** @var int $totalCount */
+/** @var int $limit */
+/** @var User $user */
 
 ?>
 <?php if (count($friends) > 0) { ?>

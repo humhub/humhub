@@ -1,10 +1,12 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\user\models\forms\AccountDelete;
 use humhub\widgets\bootstrap\Alert;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var AccountDelete $model */
 ?>
 <?php $this->beginContent('@user/views/security/_layout.php') ?>

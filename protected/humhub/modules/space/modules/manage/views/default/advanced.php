@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\admin\models\forms\SpaceSettingsForm;
 use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\space\models\AdvancedSettings;
@@ -11,6 +12,7 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 use yii\helpers\Url;
 
+/** @var View $this */
 /** @var AdvancedSettings $model */
 /** @var array $indexModuleSelection */
 /** @var Space $space */

@@ -1,9 +1,11 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\user\models\forms\AccountSettings;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var AccountSettings $model */
 
 $editable = $model->canChangeUsername() || $model->canChangeEmail() || $model->isTourAvailable();

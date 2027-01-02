@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\content\assets\ContainerHeaderAsset;
 use humhub\modules\content\controllers\ContainerImageController;
@@ -10,6 +11,7 @@ use humhub\modules\user\models\User;
 use humhub\widgets\modal\Modal;
 use humhub\widgets\modal\ModalButton;
 
+/** @var View $this */
 /** @var User $user */
 
 ContainerHeaderAsset::register($this);

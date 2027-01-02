@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\admin\permissions\ManageSpaces;
 use humhub\modules\space\models\Space;
@@ -12,6 +13,7 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\SortOrderField;
 use yii\helpers\Url;
 
+/** @var View $this */
 /** @var bool $showDeleteButton */
 /** @var EditGroupForm $group */
 /** @var bool $canManage */

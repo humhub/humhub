@@ -1,9 +1,9 @@
 <?php
 
 use humhub\assets\AppAsset;
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\widgets\FooterMenu;
-use yii\web\View;
 
 /** @var View $this */
 /** @var string $content */

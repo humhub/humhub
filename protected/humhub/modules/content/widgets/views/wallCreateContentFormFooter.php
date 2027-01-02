@@ -23,7 +23,7 @@ use humhub\widgets\bootstrap\Link;
 /** @var string $submitButtonText */
 /** @var BaseFileHandler[] $fileHandlers */
 /** @var bool $canSwitchVisibility */
-/** @var bool $isPublicByDefault */
+/** @var bool|null $isPublicByDefault */
 /** @var ContentContainerActiveRecord $contentContainer */
 /** @var array $fileList */
 /** @var bool $isModal */

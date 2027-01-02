@@ -1,6 +1,9 @@
 <?php
 
+use humhub\modules\space\models\Space;
 use humhub\widgets\modal\ModalButton;
+
+/** @var Space $space */
 
 ?>
 

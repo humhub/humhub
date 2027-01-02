@@ -1,9 +1,12 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\widgets\LanguageChooser;
 use humhub\widgets\SiteLogo;
 use yii\helpers\Url;
+
+/** @var View $this */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Maintenance mode');
 

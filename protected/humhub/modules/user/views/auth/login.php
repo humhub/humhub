@@ -11,6 +11,8 @@ use humhub\widgets\LanguageChooser;
 use humhub\widgets\SiteLogo;
 use yii\helpers\Url;
 
+/** @var View $this */
+
 $this->pageTitle = Yii::t('UserModule.auth', 'Sign In');
 
 /** @var View $this */

@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\admin\assets\AdminUserAsset;
 use humhub\modules\admin\models\forms\AuthenticationSettingsForm;
@@ -8,6 +9,7 @@ use humhub\modules\user\models\User;
 use humhub\modules\user\Module;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var AuthenticationSettingsForm $model */
 
 AdminUserAsset::register($this);

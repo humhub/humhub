@@ -1,8 +1,12 @@
 <?php
 
+use humhub\components\View;
 use humhub\widgets\bootstrap\Button;
 use humhub\widgets\SiteLogo;
 use yii\helpers\Url;
+
+/** @var View $this */
+/** @var bool $needApproval */
 
 $this->pageTitle = Yii::t('UserModule.auth', 'Create Account');
 ?>

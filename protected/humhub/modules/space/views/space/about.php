@@ -1,11 +1,13 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\content\widgets\richtext\RichText;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\AboutPageSidebar;
 use humhub\modules\user\widgets\Image;
 use humhub\widgets\Icon;
 
+/** @var View $this */
 /**
  * @var Space $space
  * @var array $userGroups

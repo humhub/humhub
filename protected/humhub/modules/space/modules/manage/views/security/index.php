@@ -1,11 +1,13 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\space\models\Space;
 use humhub\modules\space\modules\manage\widgets\SecurityTabMenu;
 use humhub\widgets\ContentCard;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var Space $model */
 /** @var array $visibilities */
 ?>

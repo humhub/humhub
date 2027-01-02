@@ -1,7 +1,12 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
+use humhub\modules\space\models\Space;
 use humhub\modules\space\widgets\Image;
+
+/** @var View $this */
+/** @var Space[] $ownSpaces */
 
 ?>
 <?php $this->beginContent('@user/views/security/_layout.php') ?>

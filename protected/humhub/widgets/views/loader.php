@@ -7,7 +7,7 @@
 
 /**
  * @var string $id
- * @var bool $show
+ * @var bool|null $show
  * @var string $cssClass
  * @var ?string $text
  */

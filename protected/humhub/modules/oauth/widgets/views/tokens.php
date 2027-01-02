@@ -1,9 +1,11 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\oauth\models\Grant;
 use humhub\modules\oauth\services\PersonalAccessTokenService;
 
+/** @var View $this */
 /** @var Grant[] $grants */
 /** @var array<int, string[]> $scopeLabels */
 /** @var bool $limitReached */

@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\content\assets\ContentFormAsset;
 use humhub\modules\content\components\ContentContainerActiveRecord;
 use humhub\modules\content\widgets\WallCreateContentForm;
@@ -8,6 +9,7 @@ use humhub\modules\space\models\Space;
 use yii\helpers\Url;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var WallCreateContentForm $wallCreateContentForm */
 /** @var int $defaultVisibility */
 /** @var ContentContainerActiveRecord $contentContainer */

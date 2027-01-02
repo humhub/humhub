@@ -1,5 +1,6 @@
 <?php
 
+use humhub\components\View;
 use humhub\helpers\Html;
 use humhub\modules\user\models\Invite;
 use humhub\modules\user\widgets\AuthChoice;
@@ -7,6 +8,7 @@ use humhub\widgets\form\ActiveForm;
 use humhub\widgets\form\CaptchaField;
 use humhub\widgets\SiteLogo;
 
+/** @var View $this */
 /**
  * @var Invite $invite
  * @var bool $showAuthClients

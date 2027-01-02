@@ -4,6 +4,8 @@ use humhub\helpers\Html;
 use humhub\modules\admin\widgets\PrerequisitesList;
 use humhub\widgets\Icon;
 
+/** @var bool $hasError */
+
 ?>
 <div class="card content-card">
 

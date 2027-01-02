@@ -7,8 +7,10 @@
  */
 
 use humhub\components\table\ColumnDefinition;
+use humhub\components\View;
 use humhub\helpers\Html;
 
+/** @var View $this */
 /**
  * The placeholder of a data table island ({@see \humhub\widgets\DataTableWidget}): the card with
  * skeleton rows, in the markup and column widths of `DataTable.vue`'s own skeleton, so the page

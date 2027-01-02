@@ -1,8 +1,10 @@
 <?php
 
+use humhub\components\View;
 use humhub\modules\user\models\forms\AccessibilitySettings;
 use humhub\widgets\form\ActiveForm;
 
+/** @var View $this */
 /** @var AccessibilitySettings $model */
 ?>
 <?php $this->beginContent('@user/views/appearance/_layout.php') ?>

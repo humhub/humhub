@@ -14,7 +14,7 @@ use humhub\widgets\modal\Modal;
  * @var boolean $backdrop
  * @var boolean $keyboard
  * @var boolean $show
- * @var boolean $initialLoader
+ * @var boolean|null $initialLoader
  * @var array $options
  */
 ?>

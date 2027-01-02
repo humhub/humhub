@@ -11,6 +11,8 @@ use humhub\widgets\menu\MenuLink;
 use humhub\widgets\SidebarCard;
 use yii\helpers\Url;
 
+/** @var View $this */
+
 TourAsset::register($this);
 
 /**
