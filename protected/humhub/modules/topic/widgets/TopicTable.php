@@ -38,7 +38,7 @@ class TopicTable extends DataTableWidget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->tableId = $this->container instanceof ContentContainerActiveRecord ? 'container-topics' : 'admin-topics';

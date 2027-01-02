@@ -398,7 +398,7 @@ class Space extends ContentContainerActiveRecord
     /**
      * Archive this Space
      */
-    public function archive()
+    public function archive(): void
     {
         $this->status = self::STATUS_ARCHIVED;
         $this->save(false); // disable validation to force archiving even if some fields are not valid such as too long description, as the archive button is not part of the space settings form and validation errors are not displayed
@@ -407,7 +407,7 @@ class Space extends ContentContainerActiveRecord
     /**
      * Unarchive this Space
      */
-    public function unarchive()
+    public function unarchive(): void
     {
         $this->status = self::STATUS_ENABLED;
         $this->save();

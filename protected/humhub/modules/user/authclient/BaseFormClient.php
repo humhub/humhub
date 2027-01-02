@@ -124,7 +124,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      *
      * @since 1.8
      */
-    public function countFailedLoginAttempts()
+    public function countFailedLoginAttempts(): void
     {
         if ($this->getUserByLogin()) {
             $this->getUserByLogin()->getSettings()->set('failedLoginAttemptsCount', $this->getFailedLoginAttemptsCount() + 1);
@@ -138,7 +138,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      *
      * @since 1.8
      */
-    public function resetFailedLoginAttempts()
+    public function resetFailedLoginAttempts(): void
     {
         if ($this->getUserByLogin()) {
             $this->getUserByLogin()->getSettings()->delete('failedLoginAttemptsCount');
@@ -151,7 +151,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      *
      * @since 1.8
      */
-    public function delayLoginAfterFailedAttempt()
+    public function delayLoginAfterFailedAttempt(): void
     {
         if (!$this->getUserByLogin()) {
             return;
@@ -176,7 +176,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
      *
      * @since 1.8
      */
-    public function reportAboutFailedLoginAttempts()
+    public function reportAboutFailedLoginAttempts(): void
     {
         if (!$this->getUserByLogin()) {
             return;
@@ -192,7 +192,7 @@ class BaseFormClient extends \yii\authclient\BaseClient implements PasswordAuth
     /**
      * Action after successful login action
      */
-    public function onSuccessLogin()
+    public function onSuccessLogin(): void
     {
         $this->reportAboutFailedLoginAttempts();
         $this->resetFailedLoginAttempts();

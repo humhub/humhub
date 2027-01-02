@@ -24,7 +24,7 @@ class YiiCaptchaInput extends Captcha
      */
     public ?string $showOnFocusElement = null;
 
-    public function init()
+    public function init(): void
     {
         $this->options['placeholder'] = Yii::t('base', 'Enter security code above');
         parent::init();

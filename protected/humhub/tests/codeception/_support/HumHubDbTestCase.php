@@ -172,7 +172,7 @@ class HumHubDbTestCase extends Unit
         ];
     }
 
-    public static function allowGuestAccess(bool $allow = true)
+    public static function allowGuestAccess(bool $allow = true): void
     {
         Yii::$app
             ->getModule('user')
@@ -180,7 +180,7 @@ class HumHubDbTestCase extends Unit
             ->set('auth.allowGuestAccess', (int)$allow);
     }
 
-    public static function setProfileField($field, $value, $user)
+    public static function setProfileField($field, $value, $user): void
     {
         if (is_int($user)) {
             $user = User::findOne($user);
@@ -194,24 +194,24 @@ class HumHubDbTestCase extends Unit
         $user->profile->save();
     }
 
-    public static function becomeFriendWith($username)
+    public static function becomeFriendWith($username): void
     {
         $user = User::findOne(['username' => $username]);
         Friendship::add($user, Yii::$app->user->identity);
         Friendship::add(Yii::$app->user->identity, $user);
     }
 
-    public static function follow($username)
+    public static function follow($username): void
     {
         User::findOne(['username' => $username])->follow();
     }
 
-    public static function enableFriendships($enable = true)
+    public static function enableFriendships($enable = true): void
     {
         Yii::$app->getModule('friendship')->settings->set('enable', $enable);
     }
 
-    public static function setGroupPermission($groupId, $permission, $state = BasePermission::STATE_ALLOW)
+    public static function setGroupPermission($groupId, $permission, $state = BasePermission::STATE_ALLOW): void
     {
         $permissionManger = new PermissionManager();
         $permissionManger->setGroupState($groupId, $permission, $state);
@@ -223,7 +223,7 @@ class HumHubDbTestCase extends Unit
         $groupId,
         $permission,
         $state = BasePermission::STATE_ALLOW,
-    ) {
+    ): void {
         $permissionManger = new ContentContainerPermissionManager(['contentContainer' => $contentContainer]);
         $permissionManger->setGroupState($groupId, $permission, $state);
         $contentContainer->permissionManager->clear();
@@ -236,7 +236,7 @@ class HumHubDbTestCase extends Unit
         return $user;
     }
 
-    public static function logout()
+    public static function logout(): void
     {
         Yii::$app->user->logout();
     }

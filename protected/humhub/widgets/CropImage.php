@@ -41,7 +41,7 @@ class CropImage extends Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 

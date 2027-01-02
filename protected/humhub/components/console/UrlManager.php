@@ -19,7 +19,7 @@ class UrlManager extends \humhub\components\UrlManager
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $urlParts = parse_url((string) $this->getConfiguredBaseUrl());
 

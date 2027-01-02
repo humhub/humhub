@@ -71,7 +71,7 @@ class ViewMeta extends BaseObject
     /**
      * Called by View to register Tags before rendering
      */
-    public function registerMetaTags()
+    public function registerMetaTags(): void
     {
         $this->setDefaults();
         $this->addMetaTags();
@@ -79,7 +79,7 @@ class ViewMeta extends BaseObject
         $this->registerTwitterMetaTags();
     }
 
-    public function setContent(ContentActiveRecord $content)
+    public function setContent(ContentActiveRecord $content): void
     {
         $this->content = $content;
     }
@@ -183,10 +183,8 @@ class ViewMeta extends BaseObject
 
     /**
      * Register metadata to preview the content on Facebook and other compatible websites
-     *
-     * @return void
      */
-    private function registerOpenGraphMetaTags()
+    private function registerOpenGraphMetaTags(): void
     {
         if (!isset($this->view->metaTags['og:url'])) {
             $this->view->registerMetaTag(['property' => 'og:url', 'content' => $this->url]);
@@ -212,10 +210,8 @@ class ViewMeta extends BaseObject
 
     /**
      * Register metadata to preview the content on Twitter
-     *
-     * @return void
      */
-    private function registerTwitterMetaTags()
+    private function registerTwitterMetaTags(): void
     {
         if (!isset($this->view->metaTags['twitter:url'])) {
             $this->view->registerMetaTag(['property' => 'twitter:url', 'content' => $this->url]);

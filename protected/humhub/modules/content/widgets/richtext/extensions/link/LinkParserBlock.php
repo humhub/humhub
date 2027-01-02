@@ -56,7 +56,7 @@ class LinkParserBlock extends Model
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->initImageOptions();
@@ -141,7 +141,7 @@ class LinkParserBlock extends Model
         $this->setUrl($url);
     }
 
-    public function setUrl(string $url)
+    public function setUrl(string $url): void
     {
         $this->block[static::BLOCK_KEY_URL] = $url;
     }
@@ -151,7 +151,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_TEXT] ?? null;
     }
 
-    public function setText(string $text)
+    public function setText(string $text): void
     {
         $this->block[static::BLOCK_KEY_TEXT] = $this->textToBlockFormat($text);
         $this->setParsedText($text);
@@ -162,7 +162,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_TITLE] ?? null;
     }
 
-    public function setTitle(?string $title = null)
+    public function setTitle(?string $title = null): void
     {
         $this->block[static::BLOCK_KEY_TITLE] = $title;
     }
@@ -172,7 +172,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_FILE_ID] ?? null;
     }
 
-    public function setFileId(?string $fileId = null)
+    public function setFileId(?string $fileId = null): void
     {
         $this->block[static::BLOCK_KEY_FILE_ID] = $fileId;
     }
@@ -182,7 +182,7 @@ class LinkParserBlock extends Model
         return $this->parsedText;
     }
 
-    public function setParsedText(string $text)
+    public function setParsedText(string $text): void
     {
         $this->parsedText = $text;
     }
@@ -192,7 +192,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_WIDTH] ?? null;
     }
 
-    public function setWidth($width)
+    public function setWidth($width): void
     {
         $this->block[static::BLOCK_KEY_WIDTH] = $width;
     }
@@ -202,7 +202,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_HEIGHT] ?? null;
     }
 
-    public function setHeight($height)
+    public function setHeight($height): void
     {
         $this->block[static::BLOCK_KEY_HEIGHT] = $height;
     }
@@ -212,7 +212,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_CLASS] ?? null;
     }
 
-    public function setClass($class)
+    public function setClass($class): void
     {
         $this->block[static::BLOCK_KEY_CLASS] = $class;
     }
@@ -222,7 +222,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_STYLE] ?? null;
     }
 
-    public function setStyle(array $style)
+    public function setStyle(array $style): void
     {
         $this->block[static::BLOCK_KEY_STYLE] ??= [];
 
@@ -279,7 +279,7 @@ class LinkParserBlock extends Model
         return $this->block[static::BLOCK_KEY_LOOP] ?? false;
     }
 
-    public function setBlock(string $text, string $url, ?string $title = null, $fileId = null)
+    public function setBlock(string $text, string $url, ?string $title = null, $fileId = null): void
     {
         $this->setUrl($url);
         $this->setText($text);
@@ -287,7 +287,7 @@ class LinkParserBlock extends Model
         $this->setFileId($fileId);
     }
 
-    public function invalidate()
+    public function invalidate(): void
     {
         $this->isValid = false;
     }
@@ -297,7 +297,7 @@ class LinkParserBlock extends Model
         return $this->result;
     }
 
-    public function setResult(string $result)
+    public function setResult(string $result): void
     {
         $this->result = $result;
     }

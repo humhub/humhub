@@ -156,7 +156,7 @@ class User extends \yii\web\User
      * The permission manager (its subject and its cached results) and the auth client service belong to
      * the identity they were created for: a login, a logout or a switch of the identity drops them.
      */
-    public function setIdentity($identity)
+    public function setIdentity($identity): void
     {
         $this->permissionManager = null;
         $this->authClientUserService = null;
@@ -164,7 +164,7 @@ class User extends \yii\web\User
         parent::setIdentity($identity);
     }
 
-    public function setCurrentAuthClient(ClientInterface $authClient)
+    public function setCurrentAuthClient(ClientInterface $authClient): void
     {
         Yii::$app->session->set('currentAuthClientId', $authClient->getId());
     }
@@ -187,7 +187,7 @@ class User extends \yii\web\User
     /**
      * @inheritdoc
      */
-    public function afterLogin($identity, $cookieBased, $duration)
+    public function afterLogin($identity, $cookieBased, $duration): void
     {
         $identity->updateAttributes(['last_login' => date('Y-m-d G:i:s')]);
 
@@ -252,7 +252,7 @@ class User extends \yii\web\User
      * @param array $config the [[Impersonation]] configuration, e.g. `['allowPrivateContentAccess' => true]`
      * @since 1.19
      */
-    public function setImpersonation(array $config)
+    public function setImpersonation(array $config): void
     {
         $this->_impersonation = $config;
     }
@@ -313,7 +313,7 @@ class User extends \yii\web\User
     /**
      * @inheritdoc
      */
-    public function switchIdentity($identity, $duration = 0)
+    public function switchIdentity($identity, $duration = 0): void
     {
         $this->trigger(self::EVENT_BEFORE_SWITCH_IDENTITY, new UserEvent(['user' => $identity]));
 
@@ -360,7 +360,7 @@ class User extends \yii\web\User
      *
      * @since 1.19.3
      */
-    public function setReturnUrl($url)
+    public function setReturnUrl($url): void
     {
         if (!Yii::$app instanceof WebApplication || !Yii::$app->has('session')) {
             return;

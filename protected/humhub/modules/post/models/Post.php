@@ -104,7 +104,7 @@ class Post extends ContentActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         parent::afterSave($insert, $changedAttributes);
         RichText::postProcess($this->message, $this, 'message');

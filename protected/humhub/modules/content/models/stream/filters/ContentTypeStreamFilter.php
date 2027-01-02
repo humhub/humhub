@@ -18,7 +18,7 @@ class ContentTypeStreamFilter extends StreamQueryFilter
 
     public $excludes;
 
-    public function init()
+    public function init(): void
     {
         $this->includes = $this->streamQuery->includes;
         $this->excludes = $this->streamQuery->excludes;
@@ -38,7 +38,7 @@ class ContentTypeStreamFilter extends StreamQueryFilter
         ];
     }
 
-    public function apply()
+    public function apply(): void
     {
         if (!empty($this->includes)) {
             if (is_string($this->includes)) {

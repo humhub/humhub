@@ -273,7 +273,7 @@ class Friendship extends ActiveRecord
      * @param User $user
      * @param User $friend
      */
-    public static function cancel($user, $friend)
+    public static function cancel($user, $friend): void
     {
         // Delete friends entry
         $myFriendship = Friendship::findOne(['user_id' => $user->id, 'friend_user_id' => $friend->id]);

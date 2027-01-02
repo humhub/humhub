@@ -50,7 +50,7 @@ class ContentContainerHelper
      * Can be used to manually set the current container context.
      * @since 1.7
      */
-    public static function setCurrent(?ContentContainerActiveRecord $container = null)
+    public static function setCurrent(?ContentContainerActiveRecord $container = null): void
     {
         static::$container = $container;
     }

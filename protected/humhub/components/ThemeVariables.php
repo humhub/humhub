@@ -101,7 +101,7 @@ class ThemeVariables extends Component
      *
      * @see ActiveThemeService::flush()
      */
-    public function flushCache()
+    public function flushCache(): void
     {
         $this->all = null;
 

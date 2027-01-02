@@ -44,7 +44,7 @@ class AccountRecoverPassword extends Model
     /**
      * Checks email for existing and if it can be recovered
      */
-    public function verifyEmail($attribute)
+    public function verifyEmail($attribute): void
     {
         if ($this->getErrors('captcha')) {
             // Don't start to check email while captcha code is wrong

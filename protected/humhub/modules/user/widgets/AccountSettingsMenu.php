@@ -25,7 +25,7 @@ class AccountSettingsMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->addEntry(new MenuLink([
             'label' => Yii::t('UserModule.account', 'General'),

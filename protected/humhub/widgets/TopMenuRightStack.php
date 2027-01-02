@@ -22,7 +22,7 @@ class TopMenuRightStack extends BaseStack
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->addWidget(MetaSearchWidget::class, [], ['sortOrder' => 100]);
         parent::init();

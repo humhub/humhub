@@ -19,7 +19,7 @@ class TestHelper extends Module
      * to use in acceptance and functional tests.
      * @param array $settings
      */
-    public function _beforeSuite($settings = [])
+    public function _beforeSuite($settings = []): void
     {
         include __DIR__ . '/../functional/_bootstrap.php';
     }

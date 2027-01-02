@@ -23,7 +23,7 @@ class SecurityPrivacySections extends SettingsSectionStack
      */
     public ?PrivacySettings $privacyModel = null;
 
-    public function init()
+    public function init(): void
     {
         $this->addWidget(PrivacySettingsSection::class, ['model' => $this->privacyModel], ['sortOrder' => 100]);
         $this->addWidget(ProfilePermissionsSection::class, [], ['sortOrder' => 200]);

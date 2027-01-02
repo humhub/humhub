@@ -36,7 +36,7 @@ class ContentTypePicker extends MultiSelect
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->placeholderMore = Yii::t('ContentModule.base', 'Select type...');
 

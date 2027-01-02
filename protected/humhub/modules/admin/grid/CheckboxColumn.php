@@ -26,7 +26,7 @@ class CheckboxColumn extends DataColumn
 
     public $headerOptions = ['style' => 'text-align:center'];
 
-    public function init()
+    public function init(): void
     {
         $this->value = function ($model) {
             /** @var ProfileField $model */

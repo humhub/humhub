@@ -99,7 +99,7 @@ class Session extends DbSession
     /**
      * @inheritdoc
      */
-    public function set($key, $value)
+    public function set($key, $value): void
     {
         if ($this->isBackgroundRequest() && $key === Yii::$app->user->authTimeoutParam) {
             return;

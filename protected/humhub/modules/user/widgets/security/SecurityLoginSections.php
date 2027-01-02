@@ -23,7 +23,7 @@ class SecurityLoginSections extends SettingsSectionStack
      */
     public ?Password $passwordModel = null;
 
-    public function init()
+    public function init(): void
     {
         $this->addWidget(ChangePasswordSection::class, ['model' => $this->passwordModel], ['sortOrder' => 100]);
         $this->addWidget(ConnectedAccountsSection::class, [], ['sortOrder' => 200]);

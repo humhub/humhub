@@ -126,7 +126,7 @@ class SpreadsheetExport extends Component
      * Initializes the grid.
      * This method will initialize required property values and instantiate [[columns]] objects.
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -160,7 +160,7 @@ class SpreadsheetExport extends Component
     /**
      * @param array|Formatter $formatter
      */
-    public function setFormatter($formatter)
+    public function setFormatter($formatter): void
     {
         $this->formatter = $formatter;
     }

@@ -45,7 +45,7 @@ class UserEditMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $isEdit = ControllerHelper::isActivePath('admin', 'user', 'edit');
         $tab = Yii::$app->request->get('tab', self::TAB_ACCOUNT);

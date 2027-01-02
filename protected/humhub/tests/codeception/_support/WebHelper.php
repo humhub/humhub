@@ -19,13 +19,13 @@ class WebHelper extends Module
      * to use in acceptance and functional tests.
      * @param array $settings
      */
-    public function _beforeSuite($settings = [])
+    public function _beforeSuite($settings = []): void
     {
         include __DIR__ . '/../acceptance/_bootstrap.php';
         $this->initModules();
     }
 
-    public function _before(\Codeception\TestInterface $test)
+    public function _before(\Codeception\TestInterface $test): void
     {
         ;
     }
@@ -44,7 +44,7 @@ class WebHelper extends Module
     /**
      * @inheritdoc
      */
-    public function _failed(TestInterface $test, $fail)
+    public function _failed(TestInterface $test, $fail): void
     {
         parent::_failed($test, $fail);
 

@@ -152,7 +152,7 @@ class ContentTag extends ActiveRecord
     /**
      * Validates
      */
-    public function validateUnique($attribute, $params, $validator)
+    public function validateUnique($attribute, $params, $validator): void
     {
         if (empty($this->contentcontainer_id)) {
             $query = static::find();
@@ -296,7 +296,7 @@ class ContentTag extends ActiveRecord
     /**
      * Sets a ContentTagAddition for this instance, note you'll have to call `$tag->save()` manually
      */
-    public function setAddition(ContentTagAddition $addition)
+    public function setAddition(ContentTagAddition $addition): void
     {
         $this->populateRelation('addition', $addition);
         $addition->setTag($this);
@@ -500,7 +500,7 @@ class ContentTag extends ActiveRecord
     /**
      * Deletes all tag relations of the given type for the given $content.
      */
-    public static function deleteContentRelations(Content $content, $includeGlobal = true)
+    public static function deleteContentRelations(Content $content, $includeGlobal = true): void
     {
         $relations = static::getTagContentRelations($content, $includeGlobal);
         foreach ($relations as $relation) {

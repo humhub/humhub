@@ -12,7 +12,7 @@ class ProfilePage extends BasePage
 {
     public $route = 'user/account';
 
-    public function clickAbout()
+    public function clickAbout(): void
     {
         $this->actor->click('About');
         $this->actor->waitForText('About this user', 30);

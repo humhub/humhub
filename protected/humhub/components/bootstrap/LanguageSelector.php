@@ -21,7 +21,7 @@ class LanguageSelector implements BootstrapInterface
     /**
      * @inheritdoc
      */
-    public function bootstrap($app)
+    public function bootstrap($app): void
     {
         mb_internal_encoding('UTF-8');
 

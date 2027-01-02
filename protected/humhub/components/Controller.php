@@ -235,7 +235,7 @@ class Controller extends \yii\web\Controller
     /**
      * @param string $title
      */
-    public function appendPageTitle($title)
+    public function appendPageTitle($title): void
     {
         $this->pageTitle .= empty($this->pageTitle) ? $title : ' - ' . $title;
     }
@@ -243,7 +243,7 @@ class Controller extends \yii\web\Controller
     /**
      * @param string $title
      */
-    public function prependPageTitle($title)
+    public function prependPageTitle($title): void
     {
         $this->pageTitle = empty($this->pageTitle) ? $title : $title . ' - ' . $this->pageTitle;
     }
@@ -264,7 +264,7 @@ class Controller extends \yii\web\Controller
      *            [action_id => action_page_title]
      * @param bool $prependActionTitles set to false if the action titles should rather be appended
      */
-    public function setActionTitles($map = [], $prependActionTitles = true)
+    public function setActionTitles($map = [], $prependActionTitles = true): void
     {
         $this->actionTitlesMap = is_array($map) ? $map : [];
         $this->prependActionTitles = $prependActionTitles;
@@ -290,7 +290,7 @@ class Controller extends \yii\web\Controller
      *
      * @since 1.2
      */
-    public function setJsViewStatus()
+    public function setJsViewStatus(): void
     {
         $moduleId = (Yii::$app->controller->module) ? Yii::$app->controller->module->id : '';
         $this->view->registerJs('humhub.modules.ui.view.setState("' . $moduleId . '", "' . Yii::$app->controller->id . '", "' . Yii::$app->controller->action->id . '");', \yii\web\View::POS_BEGIN);

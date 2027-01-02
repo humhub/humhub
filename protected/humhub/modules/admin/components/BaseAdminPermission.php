@@ -32,7 +32,7 @@ class BaseAdminPermission extends BasePermission
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->fixedGroups[] = Group::getAdminGroupId();
 

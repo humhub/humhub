@@ -22,7 +22,7 @@ class RemoveModuleJob extends ActiveJob implements ExclusiveJobInterface
         return "module.$this->moduleId.remove";
     }
 
-    public function run()
+    public function run(): void
     {
         $module = Yii::$app->moduleManager->getModule($this->moduleId);
         (new ModuleService($module))->remove();

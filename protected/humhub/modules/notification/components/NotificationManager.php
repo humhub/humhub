@@ -679,7 +679,7 @@ class NotificationManager extends Component
     /**
      * @deprecated since 1.20, use {@see NotificationSpaceService::resetSpaces()}
      */
-    public function resetSpaces()
+    public function resetSpaces(): void
     {
         (new NotificationSpaceService())->resetSpaces();
     }
@@ -687,7 +687,7 @@ class NotificationManager extends Component
     /**
      * @deprecated since 1.20, use {@see NotificationSpaceService::setSpaceSetting()}
      */
-    public function setSpaceSetting(User $user, Space $space, $follow = true)
+    public function setSpaceSetting(User $user, Space $space, $follow = true): void
     {
         (new NotificationSpaceService())->setSpaceSetting($user, $space, (bool)$follow);
     }

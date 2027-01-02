@@ -18,7 +18,7 @@ class PeActiveCheckJob extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         LicenceManager::get();
     }

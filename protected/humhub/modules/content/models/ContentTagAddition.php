@@ -19,7 +19,7 @@ use yii\db\ActiveRecord;
  */
 class ContentTagAddition extends ActiveRecord
 {
-    public function setTag(ContentTag $tag)
+    public function setTag(ContentTag $tag): void
     {
         $this->tag_id = $tag->id;
     }

@@ -18,7 +18,7 @@ class DebugModule extends \yii\debug\Module
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         $this->setBasePath(Yii::getAlias('@yii/debug'));
@@ -27,7 +27,7 @@ class DebugModule extends \yii\debug\Module
     /**
      * @inheritdoc
      */
-    public function renderToolbar($event)
+    public function renderToolbar($event): void
     {
         ob_start();
         parent::renderToolbar($event);

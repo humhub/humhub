@@ -48,7 +48,7 @@ class WallCreateContentFormFooter extends Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if ($this->submitButtonText == '') {
             $this->submitButtonText = Yii::t('ContentModule.base', 'Submit');

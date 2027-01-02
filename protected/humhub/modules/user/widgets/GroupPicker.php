@@ -17,7 +17,7 @@ class GroupPicker extends MultiSelect
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->initDefaultGroupFormOptions();
         parent::init();

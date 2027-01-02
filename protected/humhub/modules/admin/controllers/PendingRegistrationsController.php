@@ -28,7 +28,7 @@ class PendingRegistrationsController extends Controller
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         $this->subLayout = '@admin/views/layouts/user';
         $this->appendPageTitle(Yii::t('AdminModule.base', 'Pending user registrations'));

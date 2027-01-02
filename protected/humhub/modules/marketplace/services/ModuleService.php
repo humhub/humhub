@@ -40,7 +40,7 @@ class ModuleService
     /**
      * @param string|CoreModule|null $module Module or Module ID
      */
-    public function init($module = null)
+    public function init($module = null): void
     {
         if (is_string($module)) {
             $this->moduleId = $module;

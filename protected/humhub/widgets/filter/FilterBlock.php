@@ -71,7 +71,7 @@ class FilterBlock extends Widget
         ]);
     }
 
-    public function addFilter($filter)
+    public function addFilter($filter): void
     {
         $this->filters[] = $filter;
     }

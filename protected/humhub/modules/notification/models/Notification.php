@@ -94,7 +94,7 @@ class Notification extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if ($insert && $this->grouping_key === null) {
             $this->updateAttributes(['grouping_key' => $this->id]);

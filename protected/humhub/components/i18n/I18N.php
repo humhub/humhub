@@ -51,7 +51,7 @@ class I18N extends BaseI18N
     /**
      * Automatically sets the current locale and time zone
      */
-    public function autosetLocale()
+    public function autosetLocale(): void
     {
         if (!Yii::$app->installationState->hasState(InstallationState::STATE_INSTALLED) || Yii::$app->user->isGuest) {
             $this->setGuestLocale();
@@ -66,7 +66,7 @@ class I18N extends BaseI18N
      *
      * @param \humhub\modules\user\models\User $user
      */
-    public function setUserLocale($user)
+    public function setUserLocale($user): void
     {
         if ($user === null) {
             throw new InvalidArgumentException('User cannot be null!');
@@ -98,7 +98,7 @@ class I18N extends BaseI18N
      *
      * The language is determined by the a cookie
      */
-    public function setGuestLocale()
+    public function setGuestLocale(): void
     {
         if (is_a(Yii::$app, 'yii\console\Application')) {
             $this->setDefaultLocale();
@@ -122,7 +122,7 @@ class I18N extends BaseI18N
     /**
      * Sets the system default locale
      */
-    public function setDefaultLocale()
+    public function setDefaultLocale(): void
     {
         $this->setLocale(Yii::$app->settings->get('defaultLanguage'));
     }

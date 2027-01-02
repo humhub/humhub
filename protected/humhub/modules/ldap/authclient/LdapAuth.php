@@ -166,7 +166,7 @@ class LdapAuth extends BaseFormClient
         return $attributes;
     }
 
-    public function setNormalizeUserAttributeMap($normalizeUserAttributeMap)
+    public function setNormalizeUserAttributeMap($normalizeUserAttributeMap): void
     {
         // Merge HumHub auto mapping with config-provided overrides
         parent::setNormalizeUserAttributeMap(

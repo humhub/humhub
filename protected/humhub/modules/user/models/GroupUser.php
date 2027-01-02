@@ -80,7 +80,7 @@ class GroupUser extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if ($insert && $this->group instanceof Group && $this->user instanceof User) {
             foreach ($this->group->getAllGroupSpaces()->each() as $groupSpace) {
@@ -96,7 +96,7 @@ class GroupUser extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function afterDelete()
+    public function afterDelete(): void
     {
         if ($this->user instanceof User) {
             BaseTypeVirtual::flushCache($this->user);
@@ -128,7 +128,7 @@ class GroupUser extends ActiveRecord
     /**
      * Validator for group field during registration
      */
-    public function validateGroupId()
+    public function validateGroupId(): void
     {
         if ($this->scenario == self::SCENARIO_REGISTRATION) {
             if ($this->group_id != '') {

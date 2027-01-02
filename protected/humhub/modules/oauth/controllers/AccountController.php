@@ -50,7 +50,7 @@ class AccountController extends BaseAccountController
         ]);
     }
 
-    public function init()
+    public function init(): void
     {
         $this->setActionTitles([
             'create-token' => Yii::t('OauthModule.base', 'Create token'),

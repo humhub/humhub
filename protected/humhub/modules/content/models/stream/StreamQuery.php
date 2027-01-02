@@ -211,7 +211,7 @@ class StreamQuery extends Model
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         $this->_query = Content::find();
         // Set default user after initialization so it's avialable without assambling the query.
@@ -740,7 +740,7 @@ class StreamQuery extends Model
      * @param bool $exclude Exclude from further adding
      * @since 1.6
      */
-    public function removeFilterHandler($handlerToRemove, bool $exclude = true)
+    public function removeFilterHandler($handlerToRemove, bool $exclude = true): void
     {
         $result = [];
         $handlerToRemoveClass = is_string($handlerToRemove) ? $handlerToRemove : $handlerToRemove::class;

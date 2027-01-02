@@ -17,7 +17,7 @@ class BlockedUsersStreamFilter extends StreamQueryFilter
      */
     private ?array $blockedUsers = null;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -26,7 +26,7 @@ class BlockedUsersStreamFilter extends StreamQueryFilter
         }
     }
 
-    public function apply()
+    public function apply(): void
     {
         if (empty($this->blockedUsers)) {
             return;

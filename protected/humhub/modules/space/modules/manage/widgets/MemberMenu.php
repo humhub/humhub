@@ -31,7 +31,7 @@ class MemberMenu extends PillTabs
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
 
         $this->addEntry(new MenuLink([

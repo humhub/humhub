@@ -1,6 +1,11 @@
 HumHub Changelog
 ================
 
+1.21.0 (Unreleased)
+-------------------
+- Chg #9018: Code: native `void` return type on public methods that return nothing; a module overriding one of them adds `: void` (see `docs/develop/module-migrate-1.21.md`)
+
+
 1.20.0 (Unreleased)
 -------------------
 - Enh #9038: Dev: PHPStan also analyzes the views

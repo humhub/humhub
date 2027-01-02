@@ -41,7 +41,7 @@ class AccountTopMenu extends Menu
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         if (Yii::$app->user->isGuest) {
 

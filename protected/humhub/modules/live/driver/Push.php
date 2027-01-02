@@ -59,7 +59,7 @@ class Push extends BaseDriver
      *
      * @throws InvalidConfigException if [[redis]] is invalid.
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
 
@@ -121,7 +121,7 @@ class Push extends BaseDriver
     /**
      * @inheritdoc
      */
-    public function onContentContainerLegitimationChanged(User $user, $legitimation = [])
+    public function onContentContainerLegitimationChanged(User $user, $legitimation = []): void
     {
         $this->send(new LegitimationChanged(['contentContainerId' => $user->contentcontainer_id, 'userId' => $user->id, 'legitimation' => $legitimation]));
     }

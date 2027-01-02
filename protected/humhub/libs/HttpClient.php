@@ -21,7 +21,7 @@ class HttpClient extends Client
     /**
      * @inheritDoc
      */
-    public function init()
+    public function init(): void
     {
         $this->transport = new CurlTransport();
         parent::init();

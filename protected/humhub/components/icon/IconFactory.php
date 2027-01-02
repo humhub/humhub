@@ -61,7 +61,7 @@ class IconFactory extends Component
      * Adds a provider to this factory, if `$isDefault` is set to true the current default IconProvider
      * will be overwritten.
      */
-    public static function registerProvider(IconProvider $instance, $isDefault = false)
+    public static function registerProvider(IconProvider $instance, $isDefault = false): void
     {
         static::$provider[$instance->getId()] = $instance;
         if ($isDefault) {
@@ -72,7 +72,7 @@ class IconFactory extends Component
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $tablerIconProvider = new TablerIconProvider();
         static::registerProvider($tablerIconProvider, true);

@@ -22,7 +22,7 @@ class OriginatorStreamFilter extends StreamQueryFilter
         ];
     }
 
-    public function init()
+    public function init(): void
     {
         parent::init();
         if ($this->streamQuery->originator) {
@@ -30,7 +30,7 @@ class OriginatorStreamFilter extends StreamQueryFilter
         }
     }
 
-    public function apply()
+    public function apply(): void
     {
 
         if (empty($this->originators)) {

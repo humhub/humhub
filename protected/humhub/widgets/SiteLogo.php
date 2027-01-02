@@ -13,7 +13,7 @@ class SiteLogo extends \yii\base\Widget
     public string $id = 'img-logo';
     public string $class = 'rounded';
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

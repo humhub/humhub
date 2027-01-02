@@ -32,7 +32,7 @@ class Events extends BaseObject
     /**
      * Callback when a user is soft deleted.
      */
-    public static function onUserSoftDelete(UserEvent $event)
+    public static function onUserSoftDelete(UserEvent $event): void
     {
         // Prevent accidental removal of unrelated or global content
         if (!$event->user->contentcontainer_id) {
@@ -51,7 +51,7 @@ class Events extends BaseObject
      *
      * @param \yii\base\Event $event
      */
-    public static function onUserDelete($event)
+    public static function onUserDelete($event): void
     {
         $user = $event->sender;
         foreach (Content::findAll(['created_by' => $user->id]) as $content) {
@@ -65,7 +65,7 @@ class Events extends BaseObject
      *
      * @param \yii\base\Event $event
      */
-    public static function onSpaceDelete($event)
+    public static function onSpaceDelete($event): void
     {
         // Prevent accidental removal of unrelated or global content
         if (!$event->sender->contentContainerRecord->id) {
@@ -82,7 +82,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onIntegrityCheck($event)
+    public static function onIntegrityCheck($event): void
     {
         /** @var IntegrityController $integrityController */
         $integrityController = $event->sender;
@@ -111,7 +111,7 @@ class Events extends BaseObject
      *
      * @param Event $event
      */
-    public static function onWallEntryAddonInit($event)
+    public static function onWallEntryAddonInit($event): void
     {
         $event->sender->addWidget(
             widgets\WallEntryLinks::class,
@@ -127,7 +127,7 @@ class Events extends BaseObject
      *
      * @param \yii\base\Event $event
      */
-    public static function onContentAfterDelete($event)
+    public static function onContentAfterDelete($event): void
     {
         /** @var Content $content */
         $content = $event->sender;
@@ -135,7 +135,7 @@ class Events extends BaseObject
         (new ContentSearchService($content))->delete();
     }
 
-    public static function onFileAfterNewStoredFile($event)
+    public static function onFileAfterNewStoredFile($event): void
     {
         /** @var File $file */
         $file = $event->sender;

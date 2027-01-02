@@ -55,7 +55,7 @@ class Comments extends VueWidget
 
     protected ?string $assetBundle = CommentVueAsset::class;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
 

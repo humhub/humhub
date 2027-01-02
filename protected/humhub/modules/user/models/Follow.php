@@ -54,7 +54,7 @@ class Follow extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         // Set send_notifications to 0 by default
         $this->send_notifications ??= 0;
@@ -92,7 +92,7 @@ class Follow extends ActiveRecord
      * @inheritdoc
      * @throws InvalidConfigException
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         if ($insert && $this->send_notifications && $this->object_model == User::class) {
             FollowedNotification::send($this->getTarget(), $this, $this->user);

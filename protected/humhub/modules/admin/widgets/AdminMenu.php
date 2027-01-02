@@ -59,7 +59,7 @@ class AdminMenu extends SectionMenu
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->title = Yii::t('AdminModule.base', 'Administration');
 
@@ -156,7 +156,7 @@ class AdminMenu extends SectionMenu
     /**
      * Resets the caching, if the current user can see the AdminMenu.
      */
-    public static function reset()
+    public static function reset(): void
     {
         if (Yii::$app instanceof Application) {
             Yii::$app->session->remove(static::SESSION_CAN_SEE_ADMIN_SECTION);
@@ -167,7 +167,7 @@ class AdminMenu extends SectionMenu
      * @inheritDoc
      * @notice If the MenuEntry has not specified visibility, the Permission ManageModules is automatically used.
      */
-    public function addEntry(MenuEntry $entry)
+    public function addEntry(MenuEntry $entry): void
     {
         if (!$entry->isVisibilitySet()) {
             $entry->setIsVisible(Yii::$app->user->can(ManageModules::class));

@@ -51,7 +51,7 @@ class DefaultStreamFilter extends StreamQueryFilter
         ];
     }
 
-    public function init()
+    public function init(): void
     {
         $this->filters = $this->streamQuery->filters;
         parent::init();

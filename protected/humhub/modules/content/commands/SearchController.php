@@ -24,7 +24,7 @@ class SearchController extends Controller
     /**
      * Optimizes the search index
      */
-    public function actionOptimize()
+    public function actionOptimize(): void
     {
         print 'Optimizing search index: ';
         $driver = (new SearchDriverService())->getDriver();
@@ -35,7 +35,7 @@ class SearchController extends Controller
     /**
      * Rebuilds the search index
      */
-    public function actionRebuild()
+    public function actionRebuild(): void
     {
         $driver = (new SearchDriverService())->getDriver();
         $driver->purge();
@@ -50,7 +50,7 @@ class SearchController extends Controller
     /**
      * Queue search index rebuild
      */
-    public function actionQueueRebuild()
+    public function actionQueueRebuild(): void
     {
         $job = new SearchRebuildIndex();
         if (QueueHelper::isQueued($job)) {
@@ -66,7 +66,7 @@ class SearchController extends Controller
      *
      * @param string $searchString
      */
-    public function actionFind($keyword)
+    public function actionFind($keyword): void
     {
         /** @var Module $module */
         $module = Yii::$app->getModule('content');

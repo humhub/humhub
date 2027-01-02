@@ -28,7 +28,7 @@ use yii\helpers\Url;
  */
 class CoreJsConfig extends Widget
 {
-    public function run()
+    public function run(): void
     {
 
         if (!Yii::$app->user->isGuest) {

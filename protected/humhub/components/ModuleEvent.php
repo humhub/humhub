@@ -16,7 +16,7 @@ class ModuleEvent extends \yii\base\Event
      */
     public $module;
 
-    public function init()
+    public function init(): void
     {
         parent::init();
         if ($this->module) {

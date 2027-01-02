@@ -31,7 +31,7 @@ class AdminUserCardMenu extends DropdownMenu
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         $this->addEntry(new MenuLink([
             'id' => 'export-csv',

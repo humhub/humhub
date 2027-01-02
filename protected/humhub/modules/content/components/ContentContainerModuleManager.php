@@ -220,7 +220,7 @@ class ContentContainerModuleManager extends Component
      * Flushes the cache of available modules.
      * @since 1.3.11
      */
-    public function flushCache()
+    public function flushCache(): void
     {
         $this->_available = null;
         $this->_states = null;
@@ -260,7 +260,7 @@ class ContentContainerModuleManager extends Component
      * @param string $id the module id
      * @param int $state the state
      */
-    public static function setDefaultState($class, $id, $state)
+    public static function setDefaultState($class, $id, $state): void
     {
         $reflect = new ReflectionClass($class);
         Yii::$app->getModule($id)->settings->set('moduleManager.defaultState.' . $reflect->getShortName(), $state);

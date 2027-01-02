@@ -27,7 +27,7 @@ class CheckForNewVersion extends ActiveJob
     /**
      * @inheritdoc
      */
-    public function run()
+    public function run(): void
     {
         /** @var Module $adminModule */
         $adminModule = Yii::$app->getModule('admin');

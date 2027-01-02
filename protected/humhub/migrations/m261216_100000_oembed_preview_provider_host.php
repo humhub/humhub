@@ -17,7 +17,7 @@ class m261216_100000_oembed_preview_provider_host extends Migration
     /**
      * {@inheritdoc}
      */
-    public function safeUp()
+    public function safeUp(): void
     {
         $lastUrl = '';
         do {

@@ -185,7 +185,7 @@ class Upload extends Widget
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         if (!$this->id) {
@@ -239,7 +239,7 @@ class Upload extends Widget
      * If condition is true, this upload component won't include any files for the input and preview component.
      * @param bool $condition
      */
-    public function reset($condition = true)
+    public function reset($condition = true): void
     {
         $this->reset = $condition;
     }

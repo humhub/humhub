@@ -92,7 +92,7 @@ class DatabaseForm extends Model
      *
      * @param string $attribute
      */
-    public function validateHostOfFixedPassword($attribute)
+    public function validateHostOfFixedPassword($attribute): void
     {
         if ($this->isFixed('password') && !$this->isFixed('hostname')) {
             $this->addError($attribute, Yii::t('InstallerModule.base', 'The database password is set in the configuration, so the hostname must be set there as well.'));

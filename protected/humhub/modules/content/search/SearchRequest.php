@@ -47,7 +47,7 @@ class SearchRequest extends Model
 
     public ?SearchQuery $searchQuery = null;
 
-    public function init()
+    public function init(): void
     {
         if (!$this->user instanceof User) {
             $this->user = Yii::$app->user->getIdentity();
@@ -87,7 +87,7 @@ class SearchRequest extends Model
     /**
      * @inheritdoc
      */
-    public function afterValidate()
+    public function afterValidate(): void
     {
         parent::afterValidate();
 

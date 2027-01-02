@@ -52,7 +52,7 @@ class SettingsManager extends BaseSettingsManager
      *
      * @noinspection PhpUnused
      */
-    public function flushContentContainer(?ContentContainerActiveRecord $container = null)
+    public function flushContentContainer(?ContentContainerActiveRecord $container = null): void
     {
         if (!$container instanceof ContentContainerActiveRecord) {
             $containers = $this->contentContainers;
