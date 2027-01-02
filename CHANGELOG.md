@@ -3,6 +3,8 @@ HumHub Changelog
 
 1.20.0 (Unreleased)
 -------------------
+- Enh #9068: Dev: PHPStan runs on level 1
+- Fix #9068: `FileDownload::file()` no longer throws an exception when it shows the file size
 - Enh #9038: Dev: PHPStan also analyzes the views
 - Enh #9039: Dev: PHPStan also analyzes the tests
 - Enh #9037: Code: fixed the syntax and types of `@var` annotations, placed below the imports in views
